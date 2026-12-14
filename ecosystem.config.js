@@ -1,6 +1,6 @@
 module.exports = {
   apps: [{
-    name: 'fStikBot',
+    name: 'Boom-Stik-Bot',
     script: './index.js',
     max_memory_restart: '2000M',
     watch: false,

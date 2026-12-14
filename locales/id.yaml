@@ -1,6 +1,6 @@
 ---
 language_name: '🇮🇩 Bahasa Indonesia'
-name: fStik — Stiker & Emoji
+name: Boom-Stik-Bot — Stiker & Emoji
 description:
   long: |
     Buat stiker dan emoji dari foto, video, dan GIF. Tanpa konversi manual — bot yang urus semuanya. Lebih mudah daripada @Stickers.
@@ -169,7 +169,7 @@ cmd:
       <b>🤏 Stiker terlalu kecil?</b>
       Potong gambar jadi persegi (1:1) sebelum dikirim.
 
-      <b>🔗 Cara menghapus "_by_fStikBot" dari tautan?</b>
+      <b>🔗 Cara menghapus "_by_BoomStikBot" dari tautan?</b>
       Tidak bisa. Telegram mewajibkan akhiran ini untuk menandai bot pembuat paket. Ini aturan platform, bukan aturan kami.
 
       <b>💎 Perlu Premium?</b>

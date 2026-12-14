@@ -1,6 +1,6 @@
 ---
 language_name: '🇹🇷 Türkçe'
-name: fStik — Çıkartmalar ve İfadeler
+name: Boom-Stik-Bot — Çıkartmalar ve İfadeler
 description:
   long: |
     Fotoğraf, video ve GIF'lerden çıkartma ve ifade oluştur. Elle dönüştürmeye gerek yok — bot her şeyi kendisi halleder. @Stickers'tan daha kolay.
@@ -169,7 +169,7 @@ cmd:
       <b>🤏 Çıkartma çok mu küçük?</b>
       Göndermeden önce görseli kare (1:1) olacak şekilde kırp.
 
-      <b>🔗 Bağlantıdaki "_by_fStikBot" nasıl kaldırılır?</b>
+      <b>🔗 Bağlantıdaki "_by_BoomStikBot" nasıl kaldırılır?</b>
       Kaldırılamaz. Telegram, paketi hangi botun oluşturduğunu belirlemek için bu eki zorunlu tutar. Bu bizim değil, platformun kuralı.
 
       <b>💎 Premium gerekli mi?</b>

@@ -4,9 +4,8 @@ Drop brand imagery here. Referenced from templates as `./assets/<file>`.
 
 ## Required
 
-- **`mascot.png`** — the fStikBot yellow-star icon, ≥512×512, ideally
-  transparent background (square with built-in bg also works — the template
-  masks it to a rounded shape).
+- **`mascot.jpg`** — the Boom-Stik-Bot lightning-sticker icon, ≥512×512,
+  square with rounded tile framing applied by the template.
 
   Shortcut to save from macOS clipboard:
   ```

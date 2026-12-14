@@ -1,7 +1,7 @@
 # Banners
 
 Build-time generated hero banners that sit above `/start` and section entry
-messages. Built from HTML+CSS with Puppeteer, shipped as PNGs in `dist/`,
+messages. Built from templates and Sharp SVG rendering, shipped as PNGs in `dist/`,
 uploaded to Telegram on first send, then reused by `file_id`.
 
 ## Layout
@@ -14,11 +14,11 @@ banners/
 │   ├── catalog.html        # search_catalog
 │   ├── new-pack.html       # (available, not yet wired)
 │   └── assets/
-│       ├── mascot.jpg      # fStikBot app icon
+│       ├── mascot.jpg      # Boom-Stik-Bot app icon
 │       └── pattern.svg     # doodle wallpaper (Tabler Icons, MIT)
 ├── dist/                   # committed PNG output
-│   └── *.png               # 2400×800 (retina), ship these
-├── build.js                # Puppeteer → PNG export
+│   └── *.png               # 1920×720 (retina), ship these
+├── build.js                # Sharp SVG → PNG export
 └── index.js                # bot runtime: sendBanner / editBanner / replyOrEditBanner
 ```
 

@@ -23,7 +23,7 @@ services:
       timeout: 5s
       retries: 3
 
-  fstikbot:
+  boom-stik-bot:
     build: .
     depends_on:
       mongo:

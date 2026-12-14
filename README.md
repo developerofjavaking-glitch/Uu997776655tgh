@@ -1,6 +1,6 @@
-# fStikBot
+# Boom-Stik-Bot
 
-Telegram sticker bot. Make packs, copy packs, edit stickers, search a public catalog. Runs [@fStikBot](https://t.me/fStikBot).
+Telegram sticker bot and web bot builder. Make packs, copy packs, edit stickers, search a public catalog, or launch your own live bot instance from a BotFather token.
 
 ## What it does
 
@@ -11,19 +11,20 @@ Telegram sticker bot. Make packs, copy packs, edit stickers, search a public cat
 - Co-edit packs with other users
 - Group-mode packs and boosts
 - Admin panel and broadcasts
+- Built-in web studio to launch & manage multiple Telegram sticker bots
 
 ## Stack
 
-Node.js, [telegraf](https://github.com/telegraf/telegraf) for Bot API, [gram.js](https://github.com/gram-js/gramjs) MTProto for sticker-set owner lookup, MongoDB, Redis + Bull for queues, Sharp for image work.
+Node.js, [telegraf](https://github.com/telegraf/telegraf) for Bot API, [gram.js](https://github.com/gram-js/gramjs) MTProto for sticker-set owner lookup, MongoDB (with automatic in-memory fallback), Redis + Bull for queues, Sharp for image and banner work.
 
 ## Run it
 
 ```bash
-git clone https://github.com/LyoSU/fStikBot.git
-cd fStikBot
+git clone <repo-url>
+cd Boom-Stik-Bot
 cp .env.example .env
 cp config.example.json config.json
-# fill in BOT_TOKEN and friends
+# fill in BOT_TOKEN and friends (or launch bots from the Web Studio on port 3000)
 docker compose up -d
 ```
 

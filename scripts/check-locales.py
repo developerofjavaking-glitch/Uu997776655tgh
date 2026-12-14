@@ -54,7 +54,7 @@ def strip_markup(s):
     s = PLACEHOLDER_RE.sub(' ', s)
     s = re.sub(r'https?://\S+|\S+\.\S+/\S*|@\w+|/\w+|#\w+', ' ', s)
     # Latin-letter boundaries, not \b: Japanese has no spaces, so "Boostで" has no \b
-    s = re.sub(r'(?<![A-Za-z])(fStik\w*|Boost|Unicode|Telegram|Stars?|GIF|WebM|TGS|MP4|PNG|WEBP|Android|WebApp|BiRefNet|Inline|lite|medium|rounded|circle)(?![A-Za-z])', ' ', s, flags=re.I)
+    s = re.sub(r'(?<![A-Za-z])(Boom-?Stik-?Bot\w*|fStik\w*|Boost|Unicode|Telegram|Stars?|GIF|WebM|TGS|MP4|PNG|WEBP|Android|WebApp|BiRefNet|Inline|lite|medium|rounded|circle)(?![A-Za-z])', ' ', s, flags=re.I)
     return s
 
 

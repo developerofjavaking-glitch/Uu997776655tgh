@@ -199,7 +199,7 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
   return server
 }
 
-function startServer ({ manager, port = parseInt(process.env.PORT, 10) || 3000, host = '0.0.0.0', webhookHandler = null, webhookPath = null }) {
+function startServer ({ manager, port = parseInt(process.env.APP_PORT, 10) || 3000, host = '0.0.0.0', webhookHandler = null, webhookPath = null }) {
   const server = createAppServer({ manager, webhookHandler, webhookPath })
   return new Promise((resolve, reject) => {
     server.once('error', reject)

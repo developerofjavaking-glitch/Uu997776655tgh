@@ -78,7 +78,7 @@ module.exports = async function launch (bot, { isShuttingDown = () => false } = 
     // Keep the original raw-token path — server nginx is configured to
     // proxy exactly this route to the bot port. Changing to sha256(token)
     // requires a coordinated nginx update; revisit as a separate change.
-    const hookPath = `/fStikBot:${process.env.BOT_TOKEN}`
+    const hookPath = `/Boom-Stik-Bot:${process.env.BOT_TOKEN}`
     let domain = process.env.BOT_DOMAIN
     if (domain.startsWith('https://') || domain.startsWith('http://')) {
       domain = new URL(domain).host

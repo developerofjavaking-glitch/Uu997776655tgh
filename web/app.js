@@ -69,7 +69,7 @@ const STRINGS = {
     'action.remove': 'Remove',
     'common.close': 'Close',
     'commands.title': 'Built-in Bot Commands & Studio Tools',
-    'commands.subtitle': 'Every bot created here automatically runs the full fStikBot handler pipeline and localized menus.',
+    'commands.subtitle': 'Every bot created here automatically runs the full Boom-Stik-Bot handler pipeline and localized menus.',
     'cmd.new': 'Guided wizard to create regular sticker, custom emoji, or inline packs.',
     'cmd.packs': 'Switch active packs, rename, hide, boost, share co-edit links, or restore packs.',
     'cmd.mosaic': 'Split any image into a multi-tile sticker or emoji mosaic grid.',
@@ -152,7 +152,7 @@ const STRINGS = {
     'action.remove': 'মুছুন',
     'common.close': 'বন্ধ',
     'commands.title': 'বিল্ট-ইন বট কমান্ড ও স্টুডিও টুলস',
-    'commands.subtitle': 'এখান থেকে তৈরি প্রতিটি বটেই সম্পূর্ণ fStikBot ফিচার ও কমান্ড সিস্টেম সক্রিয় থাকে।',
+    'commands.subtitle': 'এখান থেকে তৈরি প্রতিটি বটেই সম্পূর্ণ Boom-Stik-Bot ফিচার ও কমান্ড সিস্টেম সক্রিয় থাকে।',
     'cmd.new': 'নতুন স্টিকার প্যাক, কাস্টম ইমোজি বা ইনলাইন প্যাক তৈরির ধাপে ধাপে গাইড।',
     'cmd.packs': 'সক্রিয় প্যাক পরিবর্তন, নাম বদলানো, কো-এডিট লিংক ও রিস্টোর সুবিধা।',
     'cmd.mosaic': 'যেকোনো ছবিকে একাধিক স্টিকার বা ইমোজির মোজাইক গ্রিডে ভাগ করুন।',
@@ -190,7 +190,7 @@ const LOCALE_NAMES = {
 }
 
 const state = {
-  lang: localStorage.getItem('fstik_builder_lang') === 'bn' ? 'bn' : 'en',
+  lang: (localStorage.getItem('boom_stik_builder_lang') || localStorage.getItem('fstik_builder_lang')) === 'bn' ? 'bn' : 'en',
   view: 'create',
   filter: 'all',
   search: '',
@@ -630,7 +630,7 @@ function bindEvents () {
   qsa('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.lang = btn.getAttribute('data-lang') === 'bn' ? 'bn' : 'en'
-      localStorage.setItem('fstik_builder_lang', state.lang)
+      localStorage.setItem('boom_stik_builder_lang', state.lang)
       applyTranslations()
     })
   })

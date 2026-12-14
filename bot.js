@@ -63,13 +63,13 @@ let httpServer = null
 
 ;(async () => {
   const webhookPath = process.env.BOT_DOMAIN && hasPrimaryToken
-    ? `/fStikBot:${process.env.BOT_TOKEN}`
+    ? `/Boom-Stik-Bot:${process.env.BOT_TOKEN}`
     : null
   const webhookHandler = webhookPath ? bot.webhookCallback(webhookPath) : null
 
   httpServer = await startServer({
     manager,
-    port: parseInt(process.env.PORT, 10) || 3000,
+    port: parseInt(process.env.APP_PORT, 10) || 3000,
     host: '0.0.0.0',
     webhookPath,
     webhookHandler

@@ -54,7 +54,7 @@ Doesn't modify any docs. Useful when sizing ops work.
 To run against a different DB, override inline:
 
 ```bash
-MONGODB_URI='mongodb://.../fStikBot?...' node scripts/inspect-db.js
+MONGODB_URI='mongodb://.../BoomStikBot?...' node scripts/inspect-db.js
 ```
 
 ## `prune-stickers.js`

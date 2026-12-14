@@ -1,6 +1,6 @@
 # pack-ops
 
-Publishing a draft of a sticker pack (fStik Studio) as a resumable commit.
+Publishing a draft of a sticker pack (Boom-Stik-Bot Studio) as a resumable commit.
 Design: `fstik_app/docs/superpowers/specs/2026-10-23-studio-design.md`,
 sections 2.3 (publish) and 2.4 (conflicts); Bot API behaviour it relies on is
 in section 7.1 there.

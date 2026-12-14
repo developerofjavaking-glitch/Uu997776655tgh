@@ -1,6 +1,6 @@
 ---
 language_name: '🇧🇷 Português'
-name: fStik — Stickers e Emojis
+name: Boom-Stik-Bot — Stickers e Emojis
 description:
   long: |
     Crie stickers e emojis a partir de fotos, vídeos e GIFs. Sem conversão manual — o bot faz tudo sozinho. Mais fácil que o @Stickers.
@@ -169,7 +169,7 @@ cmd:
       <b>🤏 O sticker ficou pequeno demais?</b>
       Corte a imagem em formato quadrado (1:1) antes de enviar.
 
-      <b>🔗 Como tirar o "_by_fStikBot" do link?</b>
+      <b>🔗 Como tirar o "_by_BoomStikBot" do link?</b>
       Não tem como. O Telegram exige esse sufixo para identificar qual bot criou o pacote. É uma regra da plataforma, não nossa.
 
       <b>💎 Preciso do Premium?</b>

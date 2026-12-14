@@ -1,6 +1,6 @@
 ---
 language_name: '🇺🇿 Oʻzbekcha'
-name: fStik — Stikerlar va emoji
+name: Boom-Stik-Bot — Stikerlar va emoji
 description:
   long: |
     Rasm, video va GIF-lardan stikerlar hamda emoji yarating. Qoʻlda konvertatsiya qilish shart emas — bot hammasini oʻzi bajaradi. @Stickers botidan ham osonroq.
@@ -169,7 +169,7 @@ cmd:
       <b>🤏 Stiker juda kichikmi?</b>
       Yuborishdan oldin rasmni kvadrat (1:1) shaklida qirqing.
 
-      <b>🔗 Havoladan "_by_fStikBot" ni qanday olib tashlash mumkin?</b>
+      <b>🔗 Havoladan "_by_BoomStikBot" ni qanday olib tashlash mumkin?</b>
       Iloji yoʻq. Telegram toʻplam qaysi bot tomonidan yaratilganini aniqlash uchun bu qoʻshimchani talab qiladi. Bu bizning emas, platformaning qoidasi.
 
       <b>💎 Premium kerakmi?</b>
