@@ -1,0 +1,979 @@
+---
+language_name: '🇩🇪 Deutsch'
+name: fStik — Sticker & Emoji
+description:
+  long: |
+    Erstelle Sticker und Emoji aus Fotos, Videos und GIFs. Keine manuelle Konvertierung — der Bot erledigt alles von selbst. Einfacher als @Stickers.
+
+    Funktionen:
+    • Pakete verwalten
+    • Video-Sticker & angepasste Emoji
+    • Originaldateien herunterladen
+    • Sticker/Video/GIF in Bild umwandeln
+    • Sticker-Katalog
+
+    Sticker suchen: play.google.com/store/apps/details?id=app.fstik 🇺🇦
+  short: |
+    Erstelle Sticker und Emoji aus Fotos, Videos, GIFs. Sticker-Katalog und Suche. 🇺🇦
+ratelimit: Nicht so oft!
+cmd:
+  start:
+    enter: |
+      Hallo ${name}!
+      Ich erstelle Sticker und Emoji aus Fotos, Videos und GIFs.
+
+      💬 @fStikCommunity
+    group: |
+      Hallo ${groupTitle}! Ich erstelle Sticker und Emoji.
+
+      Um einen Sticker zum Gruppen-Paket hinzuzufügen, antworte mit /ss auf ein Foto, Video, GIF oder einen Sticker.
+    catalog: |
+      <b>🔍 Sticker-Katalog</b>
+
+      Suche Pakete nach Stichwörtern oder stöbere in den beliebtesten.
+      Bewerte Pakete, damit andere die besten finden.
+    search_catalog: |
+      <b>🌐 Paket-Katalog</b>
+
+      Stöbere in den Paketen anderer oder veröffentliche deine eigenen:
+    commands:
+      ss: '➕ Ins Gruppen-Paket'
+      start: '📜 Menü'
+      help: '❓ Hilfe'
+      packs: '📁 Meine Pakete'
+      new: '➕ Neues Paket'
+      search_catalog: '🌐 Katalog'
+      catalog: '🌐 Katalog'
+      publish: '📤 Veröffentlichen'
+      delete: '🗑 Sticker löschen'
+      original: '🔎 Herkunft finden'
+      restore: '♻️ Paket wiederherstellen'
+      copy: '📋 Paket kopieren'
+      emoji: '😀 Emoji ändern'
+      round: '⭕ Rundes Video'
+      clear: '✂️ Hintergrund entfernen'
+      info: '🔎 Wessen Sticker'
+      user_about: '👤 Über den Ersteller'
+      lang: '🌐 Sprache'
+      report: '🚨 Melden'
+      donate: '⭐ Unterstützen'
+      add_to_group: '👥 Zur Gruppe hinzufügen'
+      privacy: '🔒 Datenschutz'
+      guide: '❓ Hilfe'
+    btn:
+      new: '➕ Neues Paket'
+      catalog: '🔍 Katalog'
+      catalog_mini: '🔍 Katalog'
+      catalog_browser: '🌐 Im Browser öffnen'
+      catalog_browser_mini: '🌐 Im Browser'
+      catalog_app: '📱 Für Android laden'
+      catalog_app_mini: '📱 Android-App'
+    current_pack: '📦 Sticker landen in: <a href="${link}">${title}</a>'
+    hint: 'Sende ein Foto, Video, GIF oder einen Sticker – ich füge ihn zu <a href="${link}">${title}</a> hinzu.'
+  guide:
+    web: |
+      <b>📖 So funktioniert’s</b>
+
+      1. /new — Paket erstellen
+      2. Sende Fotos, Videos, GIFs oder Sticker — auch als ganzes Album
+      3. /packs — deine Pakete und Einstellungen
+
+      Anleitungen, Tipps und FAQ findest du auf der Website.
+    menu: |
+      <b>❓ Hilfe</b>
+
+      Wähle ein Thema:
+    create: |
+      <b>🎨 Sticker erstellen</b>
+
+      1. Sende /new, um ein Paket zu erstellen
+      2. Wähle den Typ: normal, Video oder Emoji
+      3. Sende Fotos, Videos oder GIFs
+      4. Fertig! Der Bot konvertiert alles automatisch
+
+      <b>Nützliche Befehle:</b>
+      • /clear — Hintergrund vom Foto entfernen
+      • /round — Video in eine Videonachricht (Kreis) umwandeln
+      • /frame — Form des Video-Stickers:
+        └ lite, medium, rounded, square, circle
+
+      <b>💡 Tipp:</b> Sende PNGs als <b>Datei</b> (📎), damit die Transparenz erhalten bleibt. Im Modus „Foto“ wird das Bild komprimiert und die Transparenz geht verloren.
+    manage: |
+      <b>📁 Pakete verwalten</b>
+
+      <b>Befehle:</b>
+      • /packs — Liste deiner Pakete
+      • /delete — Sticker löschen
+      • /copy — Paket kopieren
+      • /restore — ausgeblendete Pakete wiederherstellen
+      • /original — Original eines Stickers finden
+      • /about — Infos zu Paket und Ersteller
+
+      <b>Emoji ändern:</b>
+      Sende den Sticker → sende das neue Emoji.
+      Oder sende das Emoji direkt nach dem Hinzufügen.
+
+      <b>Standard-Emoji:</b>
+      /emoji 🔥 — alle neuen Sticker bekommen dieses Emoji.
+
+      <b>In Gruppen:</b>
+      /ss (als Antwort auf ein Medium) — schnell zum Gruppen-Paket hinzufügen.
+
+      <b>Inline-Pakete:</b>
+      Deine persönliche Sammlung: Sende gespeicherte Sticker, GIFs, Fotos und Videos in jedem Chat — tippe @botname und wähle das Passende aus.
+      • Zu deinen Telegram-Stickern wird nichts hinzugefügt — alles wird im Bot gespeichert
+      • Kann Sticker, Fotos, GIFs und Videos enthalten
+      • Erstellen unter /packs → Tab „Inline“
+      • Mit GIF-Suchmodus (über Tenor)
+
+      <b>Gemeinsam bearbeiten:</b>
+      Tippe auf ein Paket → Freigabe → du bekommst einen Link.
+      Jeder mit dem Link kann Sticker hinzufügen und löschen.
+      Setze den Link zurück, um den Zugriff für alle zu widerrufen.
+
+      <b>Paket-Optionen:</b>
+      Tippe in /packs auf ein Paket → umbenennen, boosten, Freigabe, löschen.
+    catalog: |
+      <b>🔍 Katalog</b>
+
+      • /catalog — beliebte Pakete
+      • /publish — eigenes Paket veröffentlichen
+      • Bewerte Pakete, damit gute nach oben kommen
+    boost: |
+      <b>⚡ Boost</b>
+
+      • Ohne "${titleSuffix}" im Namen
+      • Bevorzugte Videoverarbeitung
+      • Videos bis zu 35 Sek.
+      • Mehrere Sticker gleichzeitig
+
+      <b>🎨 Adaptive Emoji</b> — eigener Paket-Typ in /new: Die Emoji passen ihre Farbe an den Text an
+
+      Holen → /donate
+    problems: |
+      <b>❓ FAQ</b>
+
+      <b>⚫ Hintergrund ist schwarz geworden?</b>
+      Telegram entfernt die Transparenz, wenn du ein Bild als „Foto“ sendest.
+      → Sende PNGs als <b>Datei</b> (📎 Büroklammer).
+
+      <b>🔄 Änderungen nicht sichtbar?</b>
+      Telegram speichert Sticker im Cache. Warte ca. 1 Stunde oder starte die App neu.
+
+      <b>📹 Video wird nicht animiert?</b>
+      Wahrscheinlich ein ungewöhnliches Format. Konvertiere es in MP4 oder sende es als Datei statt als Video.
+
+      <b>🗑 Wie lösche ich einen Sticker?</b>
+      Sende /delete und tippe dann auf den Sticker.
+
+      <b>🤏 Sticker zu klein?</b>
+      Schneide das Bild vor dem Senden quadratisch (1:1) zu.
+
+      <b>🔗 Wie entferne ich "_by_fStikBot" aus dem Link?</b>
+      Gar nicht. Telegram verlangt dieses Suffix, um zu erkennen, welcher Bot das Paket erstellt hat. Das ist eine Regel der Plattform, nicht unsere.
+
+      <b>💎 Brauche ich Premium?</b>
+      • Pakete erstellen: kostenlos
+      • Sticker verwenden: kostenlos
+      • Angepasste Emoji senden: nur mit Premium (Telegram-Regel)
+
+      <b>Noch Fragen?</b> @fStikCommunity
+    btn:
+      open: '📖 Anleitung öffnen'
+      create: '🎨 Sticker erstellen'
+      manage: '📁 Pakete verwalten'
+      catalog: '🔍 Suchen & Teilen'
+      boost: '⚡ Boost & Vorteile'
+      problems: '❓ Probleme?'
+      back: '← Zurück'
+  inline:
+    switch_pm: '📁 Paket auswählen'
+  lang:
+    choose: |
+      🌐 Wähle deine Sprache
+
+      Hilf beim Übersetzen: https://crwd.in/fStikBot
+  restore: |
+    <b>♻️ Paket wiederherstellen</b>
+
+    Sende den Link zum Paket, das du wiederherstellen möchtest.
+  copy: |
+    <b>📋 Paket kopieren</b>
+
+    Sende den Link zum Paket, das du kopieren möchtest.
+  report: |
+    <b>🚨 Melden</b>
+
+    Ein Paket gefunden, das gegen die Regeln verstößt? Sende den Link an @StickersReportBot
+  packs:
+    info: |
+      <b>📁 Meine Pakete</b>
+    types:
+      regular: Sticker
+      custom_emoji: Emoji
+      inline: Inline
+      shared: '👥 Geteilt'
+    empty: |
+      Noch keine Pakete. Erstelle dein erstes → /new
+    inline_title: Inline-Paket
+    select_group_pack_info: |
+      <b>📁 Paket auswählen</b>
+
+      Administratoren können über den Button unten ein Paket für die Gruppe auswählen.
+    select_group_pack: Paket auswählen
+    hidden_btn: '🗄 Ausgeblendet'
+    hidden_info: |
+      <b>🗄 Ausgeblendete Pakete</b>
+
+      Tippe auf ein Paket, um es wiederherzustellen oder zu löschen.
+    hidden_empty: 'Hier gibt es keine ausgeblendeten Pakete.'
+    group_admin_only: 'Nur Gruppen-Administratoren können das Gruppen-Paket auswählen.'
+  emoji:
+    info: |
+      Um das Standard-Emoji für das aktuelle Paket zu ändern, sende <code>/emoji</code> und das Emoji, getrennt durch ein Leerzeichen
+
+      Zum Beispiel: <code>/emoji 🌟</code>
+    no_pack_selected: |
+      Wähle zuerst ein Paket über /packs — dann /emoji 🌟
+    done: Emoji geändert.
+    error: Beim Ändern des Emojis ist ein Fehler aufgetreten!
+  round_video:
+    enabled: |
+      Videos haben ab jetzt abgerundete Ecken
+    disabled: |
+      Videos haben ab jetzt keine abgerundeten Ecken mehr
+  paysupport: |
+    <b>💳 Fragen zur Zahlung</b>
+
+    Schreib dem Entwickler: @ly_oBot
+  mosaic:
+    enter: |
+      🧩 Mosaik für <b>${packTitle}</b>
+
+      Sende ein Foto — ich schneide es in ein Emoji-Raster.
+    no_pack: |
+      Mosaik funktioniert mit einem Paket angepasster Emoji.
+      Wähle unten eines deiner Pakete oder erstelle ein neues.
+    choose_grid: |
+      📐 Wähle die Rastergröße:
+    btn:
+      recommended: "✅ ${rows}×${cols}"
+      option: "${rows}×${cols} · ${total} Stk."
+      custom: "✏️ Eigene Größe"
+      cancel: "← Abbrechen"
+      exit: "🚪 Mosaik beenden"
+      undo: "🗑 Mosaik löschen"
+    custom_prompt: |
+      Gib die Rastergröße ein (z. B. 3x4):
+    custom_invalid: |
+      Ungültiges Format. Beispiel: 3x4. Zeilen 1–10, Spalten 1–10, maximal 50 insgesamt.
+    no_space: |
+      Nicht genug Platz im Paket. ${freeSlots} Plätze frei, ${total} benötigt.
+      Wähle ein kleineres Raster oder erstelle ein neues Paket mit /new.
+    blurry_warning: |
+      ⚠️ Das Bild ist zu klein — bei dieser Rastergröße kann das Ergebnis unscharf werden.
+    uploading: "⏳ Wird hochgeladen: ${current}/${total}..."
+    done: |
+      ✅ Mosaik ${rows}×${cols} zum Paket hinzugefügt!
+    done_link: "📦 Paket verwenden"
+    undo_done: |
+      🗑 Mosaik gelöscht (${count} Emoji aus dem Paket entfernt).
+    undo_failed: |
+      ❌ Einige Emoji konnten nicht gelöscht werden. Versuche, sie manuell zu löschen.
+    wait_photo: |
+      Sende ein weiteres Foto oder tippe auf „Mosaik beenden“.
+    reject_animated: |
+      Animierte und Video-Sticker werden noch nicht unterstützt. Sende einen statischen Sticker, ein Foto oder eine PNG-/JPEG-/WebP-Datei.
+    reject_document: |
+      Es werden nur Bilder unterstützt (JPEG/PNG/WebP). Sende eine Datei in einem dieser Formate.
+    reject_media: |
+      Animationen und Videos werden noch nicht unterstützt. Sende einen statischen Sticker, ein Foto oder eine PNG-/JPEG-/WebP-Datei.
+donate:
+  menu: |
+    <b>⭐ Bot unterstützen</b>
+
+    <b>Guthaben:</b> ${balance} Credits
+    1 Credit = Boost für ein Paket
+
+    <b>Vorteile mit Boost:</b>
+    • Kein "<code>${titleSuffix}</code>" im Namen
+    • Name bis zu 64 Zeichen (statt 35)
+    • Videos bis zu 35 Sekunden
+    • Vorrang in der Warteschlange
+    • Mehrere Sticker gleichzeitig
+    • Keine Werbung
+
+    <b>Wie viele Credits möchtest du kaufen?</b>
+  invoice_title: '${amount} Credits'
+  btn:
+    donate: '☕ Spenden'
+  topup: |
+    <b>Gib die Anzahl der Credits ein, die du kaufen möchtest:</b>
+  description: |
+    Mit dem Kauf von Credits unterstützt du die Entwicklung des Bots und schaltest zusätzliche Funktionen frei
+  update: |
+    <b>🔄 Guthaben aktualisiert</b>
+
+    Guthaben: <code>${balance}</code> Credits (<code>${amount}</code> Credits hinzugefügt)
+  error:
+    already_donated: |
+      Du hast für diese Zahlung bereits Credits erhalten
+    already_paid: Zahlung bereits abgeschlossen
+    not_found: Zahlung nicht gefunden
+    user_not_found: Nutzer nicht gefunden
+    error: |
+      Bei der Verarbeitung der Zahlung ist ein Fehler aufgetreten
+    canceled: |
+      Zahlung abgebrochen
+coedit:
+  info: |
+    <b>👥 Gemeinsam bearbeiten</b> <a href="${link}">${title}</a>
+
+    Wer diesen Link öffnet, tritt dem Paket bei:
+    <code>${colink}</code>
+
+    <b>Neue Mitglieder:</b> ${defaultRole}
+    <b>Mitglieder:</b> ${count}
+  no_editors: |
+    keine
+  btn:
+    send: '📤 Link senden'
+    reset: '🔁 Neuer Link'
+    activity: '🧾 Verlauf'
+    default_role: '⚙️ Neu: ${role}'
+    clear: '🧹 Alle entfernen'
+    clear_confirm: '⚠️ Ja, alle entfernen'
+    role_editor: '✏️ Hinzufügen & löschen'
+    role_contributor: '➕ Nur hinzufügen'
+    remove: '🚫 Zugriff entfernen'
+    leave: '🚪 Paket verlassen'
+    back: '‹ Zurück'
+  roles:
+    editor: 'hinzufügen und löschen'
+    contributor: 'nur hinzufügen'
+  share: |
+    Öffne den Link und tippe auf „Start“, um das Paket „${title}“ gemeinsam zu bearbeiten
+  reset: |
+    <b>🔁 Neuer Link.</b> Der alte funktioniert nicht mehr; bisherige Mitglieder behalten ihren Zugriff.
+  member: |
+    <b>👤 ${name}</b>
+
+    <b>Rolle:</b> ${role}
+    <b>Beigetreten:</b> ${date}
+    <b>Aktionen in den letzten 30 Tagen:</b> ${actions}
+  clear_confirm: |
+    Alle Mitglieder (${count}) aus <b>${title}</b> entfernen? Der Link wird ebenfalls zurückgesetzt.
+  cleared: 'Alle Mitglieder wurden entfernt und der Link wurde zurückgesetzt.'
+  joined: '👥 Du bist <b>${title}</b> beigetreten. Deine Rolle: ${role}.'
+  joined_notice: |
+    👥 ${name} ist <a href="${link}">${title}</a> über den Einladungslink beigetreten.
+
+    Mitglieder verwalten: /packs → das Paket → 👥 Freigabe
+  left: '🚪 Du hast <b>${title}</b> verlassen.'
+  left_notice: '🚪 ${name} hat <b>${title}</b> verlassen.'
+  removed_notice: 'Du wurdest aus der gemeinsamen Bearbeitung von <b>${title}</b> entfernt.'
+  role_notice: 'Deine Rolle in <b>${title}</b> ist jetzt: ${role}.'
+  no_access: 'Du hast keinen Zugriff mehr auf dieses Paket. Wähle unter /packs ein anderes.'
+  no_rights: 'Deine Rolle in diesem Paket erlaubt das nicht.'
+  your_role: '👥 Deine Rolle: ${role}'
+  activity: |
+    <b>🧾 Verlauf</b> — <a href="${link}">${title}</a>
+
+    ${entries}
+  activity_empty: '<i>Noch nichts.</i>'
+  actions:
+    add: '➕ Sticker hinzugefügt: ${count}'
+    delete: '🗑 Sticker gelöscht'
+    restore: '♻️ Sticker wiederhergestellt'
+    emoji: '😀 Emoji geändert'
+    join: '👋 beigetreten'
+    leave: '🚪 verlassen'
+    removed: '🚫 ${target} entfernt'
+    role: '🔧 ${target}: ${role}'
+    reset: '🔁 Link zurückgesetzt'
+    clear: '🧹 alle entfernt (${count})'
+callback:
+  pack:
+    answerCbQuer:
+      not_found: Paket nicht gefunden
+      not_owner: Das ist nicht dein Paket
+      hidden: Paket ausgeblendet
+      restored: Paket wiederhergestellt
+    set_pack: |
+      ✅ <a href="${link}">${title}</a> ausgewählt
+
+      Sende ein Foto, Video oder einen Sticker, um ihn hinzuzufügen.
+    set_inline_pack: |
+      ✅ <u>${title}</u> ausgewählt
+
+      So nutzt du es: <code>@${botUsername} </code>in jedem Chat.
+    boost:
+      info: |
+        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
+      status:
+        on: aktiv
+        off: inaktiv
+    hidden: Paket <a href="${link}">${title}</a> wurde aus deiner Liste ausgeblendet.
+    restored: Paket <a href="${link}">${title}</a> wurde in deiner Liste wiederhergestellt.
+    studio_hint: 'Das Studio ist optional: Das geht alles auch hier im Bot.'
+    btn:
+      hide: '👁 Paket ausblenden'
+      delete: '🗑 Paket löschen'
+      restore: '✅ Wiederherstellen'
+      use_pack: '📦 Paket verwenden'
+      boost: '⚡ Boost'
+      frame: '🖼 Form'
+      rename: '✏️ Umbenennen'
+      search_gif: '🔎 GIF-Suche'
+      coedit: '👥 Freigabe'
+      open_studio: '🎨 Im Studio öffnen'
+      catalog_add: '🗂 In den Katalog'
+      catalog_edit: '📝 Katalog-Eintrag'
+      catalog_delete: '🗑 Aus dem Katalog'
+      catalog_share: '🔗️️ Teilen'
+      catalog_open: '📂 Im Katalog öffnen'
+      mosaic: '🧩 Mosaik'
+    error:
+      not_found: |
+        Sticker konnte nicht gefunden werden.
+      invalid_png: |
+        Die Datei ist kein gültiges PNG-Bild. Konvertiere sie vor dem Senden ins PNG-Format.
+      invalid_dimensions: |
+        Die Maße des Stickers sind ungültig. Sticker müssen 512x512 Pixel groß sein.
+      invalid_animated: |
+        Animierte Sticker akzeptiert Telegram nur im TGS-Format. Sende GIFs oder MP4s als Video — der Bot macht daraus einen Video-Sticker.
+      invalid_video: |
+        Die Videodatei hat das falsche Format (WEBM erforderlich).
+      restore: |
+        Paket kann nicht wiederhergestellt werden.
+      copy: |
+        Paket kann nicht gefunden werden.
+    select_group:
+      success: |
+        Paket <a href="${link}">${title}</a> für die Gruppe ausgewählt.
+      access_rights:
+        add: Wer darf Sticker zum Gruppen-Paket hinzufügen?
+        delete: Wer darf Sticker aus dem Gruppen-Paket löschen?
+        rights:
+          all: Alle
+          admins: Nur Administratoren
+      error: |
+        Paket nicht gefunden.
+  sticker:
+    answerCbQuery:
+      in_progress: |
+        ⏳ Wird hinzugefügt…
+      delete: Sticker aus dem Paket gelöscht.
+      restored: Sticker im aktuellen Paket gespeichert.
+    delete: Sticker aus dem Paket gelöscht.
+    restored: Sticker im aktuellen Paket gespeichert.
+    btn:
+      delete: '🗑 Löschen'
+      copy: '🌟 Kopieren'
+      restore: '✅ Wiederherstellen'
+    error:
+      not_found: |
+        Sticker konnte nicht gefunden werden.
+      invalid_png: |
+        Die Datei ist kein gültiges PNG-Bild. Konvertiere sie vor dem Senden ins PNG-Format.
+      invalid_dimensions: |
+        Die Maße des Stickers sind ungültig. Sticker müssen 512x512 Pixel groß sein.
+      invalid_animated: |
+        Animierte Sticker akzeptiert Telegram nur im TGS-Format. Sende GIFs oder MP4s als Video — der Bot macht daraus einen Video-Sticker.
+      invalid_video: |
+        Die Videodatei hat das falsche Format (WEBM erforderlich).
+  group_settings:
+    success: |
+      Gruppeneinstellungen aktualisiert.
+sticker:
+  add:
+    rate_limit_wait: |
+      ⏳ Telegram bittet, ${seconds} Sek. zu warten. Ich füge es selbst hinzu – du musst nichts erneut senden.
+    ok: |
+      ✅ Zu <a href="${link}">${title}</a> hinzugefügt
+
+      <i>Du kannst ein Emoji für diesen Sticker senden</i>
+    ok_inline: |
+      ✅ Zu <u>${title}</u> hinzugefügt
+    ok_repainting_notice: |
+      ⚠️ Das ist ein einfarbiges Emoji: In einem normalen Paket bleibt es weiß und ist auf hellem Hintergrund kaum zu sehen.
+      Damit es sich an die Textfarbe anpasst, erstelle über /new ein eigenes Paket „🎨 Adaptive Emoji“.
+    send_emoji: Sende ein Emoji für diesen Sticker
+    converting_process: |
+      ⏳ Wird konvertiert: ${progress}/${total}
+
+      <i>Boost = Vorrang → /donate</i>
+    catalog_offer: |
+      Möchtest du <a href="${link}">${title}</a> teilen?
+      Füge es zum Katalog hinzu, damit andere es finden können.
+    quote: |
+      Nutze @QuotlyBot, um aus dieser Nachricht ein Zitat zu erstellen
+    error:
+      rate_limit_long: |
+        ⏳ Telegram hat das Hinzufügen von Stickern zu deinen Paketen für etwa ${minutes} Min. pausiert. Das ist ein Limit von Telegram selbst, nicht vom Bot. Sende die Dateien später erneut.
+      in_progress: |
+        ⏳ Diese Datei wird gerade zum Paket hinzugefügt – das Ergebnis erscheint hier. Du musst sie nicht erneut senden.
+      unconfirmed: |
+        ⚠️ Telegram hat das Hinzufügen nicht bestätigt – der Sticker ist vielleicht schon im Paket. Schau im Paket nach, bevor du die Datei erneut sendest.
+      reply: |
+        Antworte auf einen Sticker.
+      no_selected_pack: |
+        <b>Zuerst brauchst du ein Paket für deine Sticker</b>
+
+        Erstelle eins — dann füge ich diese Datei sofort hinzu.
+      no_selected_group_pack: |
+        <b>Du hast kein Gruppen-Paket ausgewählt</b>
+
+        Wähle ein Paket mit /packs
+      no_rights: |
+        Du darfst keine Sticker zu diesem Paket hinzufügen.
+      stickers_too_much: |
+        Dieses Paket hat die maximale Anzahl an Stickern erreicht.
+
+        Erstelle ein neues Paket mit /new.
+      have_already: |
+        <b>Dieser Sticker ist bereits im Paket</b>
+
+        Um das Emoji zu ändern, sende es als nächste Nachricht.
+      stickerset_invalid: |
+        Der Bot hat keinen Zugriff auf das ausgewählte Sticker-Paket.
+
+        Erstelle (/new) oder wähle (/packs) ein anderes Sticker-Paket.
+      invalid_png: |
+        Die Datei ist kein gültiges PNG-Bild. Konvertiere sie vor dem Senden ins PNG-Format.
+      invalid_dimensions: |
+        Die Maße des Stickers sind ungültig. Sticker müssen 512x512 Pixel groß sein.
+      invalid_animated: |
+        Animierte Sticker akzeptiert Telegram nur im TGS-Format. Sende GIFs oder MP4s als Video — der Bot macht daraus einen Video-Sticker.
+      animated_too_big: |
+        Nach der Anpassung an das Paket-Format überschreitet dieser animierte Sticker das Telegram-Limit von 64 KB und kann nicht übertragen werden.
+      invalid_video: |
+        Die Videodatei hat das falsche Format (WEBM erforderlich).
+      file_type:
+        unknown: |
+          Dieser Dateityp wird nicht unterstützt.
+
+          Sende ein Foto, Video, GIF, einen Sticker oder ein Bild als Datei.
+      wait_load: |
+        ⏳ Die vorherige Datei wird noch verarbeitet...
+      timeout: |
+        ⚠️ Gerade ist die Auslastung sehr hoch. Versuche es in ein paar Minuten erneut.
+      convert: |
+        Das Video konnte nicht konvertiert werden.
+
+        Versuche es im MP4-Format oder sende es erneut.
+      too_big: |
+
+        Die Datei ist zu groß für die Verarbeitung. Verringere vor dem Senden Qualität und Länge.
+      sticker_not_found: |
+
+        Dieser Sticker wurde nicht gefunden. Prüfe, ob er im richtigen Paket ist, oder füge ihn erneut hinzu.
+      invalid_image: |
+
+        Dieses Bild konnte nicht verarbeitet werden. Versuche es mit einer anderen Datei oder einem anderen Format.
+      queue_full: '⏳ Zu viele Dateien auf einmal. Warte kurz, bis die aktuellen verarbeitet sind, und sende dann den Rest.'
+    album_progress: '⏳ Album wird hinzugefügt: ${current}/${total}'
+    album_done: '✅ ${added} von ${total} zu <a href="${link}">${title}</a> hinzugefügt'
+    album_converting: '⏳ ${count} weitere sind Videos: Ich konvertiere sie und antworte auf jedes, sobald es fertig ist.'
+    album_duplicates: '♻️ Schon im Paket: ${count}.'
+    album_failed: '⚠️ Konnte nicht hinzugefügt werden: ${count}.'
+  link:
+    btn_add: '➕ In mein Paket'
+    btn_pack: '📦 Ganzes Paket'
+    pack_not_found: |
+      Dieses Paket gibt es nicht mehr: Es wurde gelöscht oder umbenannt.
+    sticker_not_found: |
+      Dieser Sticker ist nicht mehr in <a href="${link}">${title}</a>.
+news:
+  join: |
+    📢 <a href="${link}">Abonniere den Kanal</a> — News, Updates und neue Funktionen.
+  join_btn: '📢 Abonnieren'
+  not_joined: '🙅 Du hast den Kanal nicht abonniert'
+  continue: '✅ Weiter'
+userAbout:
+  help: |
+    <b>🧑‍🎨 Über den Nutzer</b>
+
+    Hier siehst du Infos über einen Nutzer und seine Sticker-Pakete.
+
+    Tippe auf den Button unten oder leite eine Nachricht von ihm weiter.
+  result: |
+    <b>🧑‍🎨 Nutzerinfo</b>
+    <b>🆔 Nutzer-ID:</b> <code>${userId}</code>
+    <b>🎨 Pakete dieses Erstellers:</b>
+    ${packs}
+  no_packs: |
+    <i>Keine Infos über Pakete dieses Erstellers vorhanden</i>
+  forward_hidden: |
+    Dieser Nutzer hat das Weiterleiten von Nachrichten eingeschränkt. Nutze den Button unten, um seine Sticker-Pakete anzusehen.
+  select_user: '🧑‍🎨 Nutzer auswählen'
+scenes:
+  new_pack:
+    pack_type: |
+      <b>Welches Paket erstellen wir?</b>
+
+      <b>🖼 Sticker</b> — klassische Sticker für Chats.
+      <b>✨ Emoji</b> — angepasste Emoji im Text. Können nur Nutzer mit Telegram Premium senden.
+      <b>🎨 Adaptive Emoji</b> — einfarbig: Sie passen ihre Farbe automatisch an den Text an.
+    regular: '🖼 Sticker'
+    custom_emoji: '✨ Emoji'
+    custom_emoji_adaptive: '🎨 Adaptive Emoji'
+    pack_title: |
+      <b>Name des Pakets</b>
+
+      Diesen Namen sehen alle. Schreib einen eigenen oder wähle einen Vorschlag unten.
+      <i>Den Link zum Paket erstelle ich aus dem Namen.</i>
+    pack_name: |
+      <b>Paket-Link</b>
+
+      Nur lateinische Buchstaben, Ziffern und <code>_</code>. Beispiel: t.me/addstickers/<u>MeineSticker</u>
+    ok: |
+      ✅ Paket erstellt: <a href="${link}">${title}</a>
+
+      Sende ein Foto, Video oder einen Sticker, um ihn hinzuzufügen.
+    error:
+      title_long: Der Name darf höchstens ${max} Zeichen lang sein.
+      name_long: Der Link darf höchstens ${max} Zeichen lang sein.
+      inline_exists: |
+        Du hast bereits ein Inline-Paket — <b>${title}</b>.
+
+        Es kann nur ein Inline-Paket geben: Ein neues würde dieses löschen.
+        Es ist bereits ausgewählt, du kannst also einfach weiter Sticker hinzufügen.
+      telegram:
+        name_invalid: Dieser Link kann nicht verwendet werden.
+        name_occupied: Dieser Link ist bereits vergeben. Wähle einen anderen.
+        upload_failed: |
+          Der Bot kann keine Sticker zu Telegram hochladen.
+
+          Versuche es später erneut.
+    btn:
+      custom_link: '🔗 Eigener Link'
+    custom_link_on: 'Alles klar — sende den Namen, danach frage ich nach dem Link.'
+  copy:
+    enter: |
+      Erstellen wir zuerst ein neues Paket für die Kopie.
+    progress: |
+      ⏳ Wird kopiert: ${current}/${total}
+    done: |
+      ✅ In <a href="${link}">${title}</a> kopiert
+    done_partial: |
+      ⚠️ In <a href="${link}">${title}</a> kopiert
+
+      ${success} Sticker kopiert, ${failed} konnten nicht kopiert werden.
+    done_pending: |
+      ✅ In <a href="${link}">${title}</a> kopiert
+
+      ${success} Sticker kopiert, ${pending} Videos werden noch verarbeitet.
+    done_partial_pending: |
+      ⚠️ In <a href="${link}">${title}</a> kopiert
+
+      ${success} Sticker kopiert, ${failed} fehlgeschlagen, ${pending} Videos werden noch verarbeitet.
+    pay: |
+      <b>Paket-Konvertierung</b>
+
+      Die Umwandlung eines Pakets in einen anderen Typ kostet 1 Credit
+
+      <b>Aktuelles Guthaben:</b> ${balance} Credits
+
+      Credits kaufen: /donate
+    pay_btn: '✅ Bestätigen'
+    error:
+      all_failed: |
+        ❌ Aus <a href="${originalLink}">${originalTitle}</a> konnte kein einziger Sticker kopiert werden.
+
+        Das Paket wurde nicht erstellt.
+      premium: |
+        Diese Funktion steht nur Unterstützern des Bots zur Verfügung.
+
+        Du kannst den Bot über /donate unterstützen.
+    title: |
+      <b>📋 Kopiere <a href="${originalLink}">${originalTitle}</a></b> (${count})
+
+      Name für deine Kopie — schreib einen eigenen oder wähle unten einen aus.
+    btn:
+      change_type: '🔄 Paket-Typ ändern'
+    created: |
+      ✅ Paket erstellt: <a href="${link}">${title}</a>
+
+      Ich kopiere die Sticker — ich gebe Bescheid, sobald alles fertig ist.
+  original:
+    enter: |
+      <b>🔎 Original finden</b>
+
+      Sende einen Sticker — ich zeige dir, aus welchem Paket er kopiert wurde.
+      Wird kein Original gefunden, bekommst du die Originaldatei (PNG/WEBM).
+    source_found: |
+      🔎 Kopiert aus: <a href="${link}">${title}</a>
+    error:
+      not_found: |
+        Original nicht gefunden. Hier ist die Originaldatei:
+  delete:
+    enter: |
+      <b>🗑 Sticker löschen</b>
+
+      Sende einen Sticker — ich lösche ihn sofort aus seinem Paket (du kannst ihn wiederherstellen). Du kannst beliebig viele senden.
+    confirm: |
+      Diesen Sticker aus dem Paket löschen?
+    error:
+      not_found: |
+        Sticker nicht in der Datenbank gefunden. Vielleicht wurde er nicht mit diesem Bot erstellt.
+  rename:
+    enter_name: |
+      Neuer Name für <a href="${link}">${title}</a>:
+    success: |
+      ✅ Umbenannt: <a href="${link}">${title}</a>
+    boost_notice: |
+      Ein Boost entfernt "${titleSuffix}" → /donate
+  packAbout:
+    enter: |
+      <b>🔎 Wessen Sticker</b>
+
+      Sende einen Sticker — ich zeige dir das Paket, den Ersteller und seine anderen Pakete.
+      Oder leite eine Nachricht weiter — ich zeige dir die Pakete dieser Person.
+    not_found: |
+      Sticker nicht gefunden.
+    btn:
+      download: '📎 Originaldatei'
+      show_all_packs: '📦 Alle Pakete (${count})'
+    result: |
+      <b>📦 Paket:</b> <a href="${link}">${name}</a>
+      🔢 Sticker: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
+
+      🧑‍🎨 Ersteller-ID: <code>${ownerId}</code>
+      ${mention}
+
+      <b>🎨 Weitere Pakete dieses Erstellers:</b>
+      ${otherPacks}
+    no_other_packs: |
+      <i>Keine weiteren Pakete dieses Erstellers bekannt</i>
+    unknown_owner: '<i>Unbekannt</i>'
+    hidden: '<i>[ausgeblendet]</i>'
+  boost:
+    sure: |
+      <a href="${link}">${title}</a> boosten?
+
+      <b>Preis:</b> 1 Credit
+      <b>Guthaben:</b> ${balance}
+    btn:
+      buy: '⭐ Credits kaufen'
+      yes: '⚡ Boost'
+      no: Abbrechen
+    canceled: |
+      Abgebrochen
+    success: |
+      ⚡ <a href="${link}">${title}</a> — Boost aktiviert!
+
+      <b>Freigeschaltet:</b>
+      • Name ohne das Suffix „${titleSuffix}“ — nach dem Umbenennen
+      • Bis zu 64 Zeichen im Namen (statt 35)
+      • Videos bis zu 35 Sekunden
+      • Vorrang bei der Konvertierung
+      • Mehrere Sticker gleichzeitig
+
+      <i>Um das Suffix zu entfernen, tippe im Paket-Menü auf „✏️ Umbenennen“.</i>
+    error:
+      too_fast: Nicht so schnell — versuche es in einer Sekunde erneut.
+      not_enough_credits: |
+        Nicht genug Credits. /donate
+      already_boosted: |
+        Bereits geboostet.
+  catalog:
+    publish:
+      publish_new: |
+        👌 <b>Sende einen Sticker aus dem Paket, das du veröffentlichen möchtest</b>
+
+        <i>Du kannst jedes deiner Pakete veröffentlichen, auch wenn es woanders erstellt wurde</i>
+      owner_proof: |
+        <b>Um zu bestätigen, dass dir dieses Paket gehört:</b>
+        1. Öffne den Bot @Stickers
+        2. Sende den Befehl <code>/packstats</code>
+        3. Suche und wähle das gewünschte Paket aus
+        4. Leite mir die erhaltene Nachricht weiter
+      publish_new_access_denied: |
+        Das ist nicht dein Paket.
+
+        Du kannst nur eigene Pakete veröffentlichen
+      banned: |
+        Du wurdest für diese Funktion gesperrt.
+        Wende dich an den Administrator.
+      enter: |
+        <a href="${link}">${title}</a> im Katalog veröffentlichen?
+
+        Andere Nutzer können dein Paket dann über den Namen oder Tags finden.
+
+        <b>Regeln:</b>
+        • Nur hochwertige Pakete für ein breites Publikum
+        • Keine privaten Fotos oder persönlichen Inhalte
+        • Nichts Illegales
+      continue_button: Weiter
+      enter_description: |
+        <b>Beschreibe dein Paket kurz, damit andere es finden können</b>
+
+        <i>Du kannst Hashtags zur Kategorisierung verwenden [#]</i>
+        <i>Zum Beispiel: #anime #meme #animals #cute #kpop #funny #cat #game</i>
+      current_description: |
+
+        <b>Aktuelle Beschreibung:</b> <i>${description}</i>
+      keep_description: '✅ Beschreibung behalten'
+      select_language: |
+        <b>Wähle die Sprachen, für die dein Paket gedacht ist:</b>
+        <i>Du kannst mehrere auswählen</i>
+      button_all_languages: Alle Sprachen
+      button_confirm_language: Bestätigen
+      set_safe: |
+        <b>Ist dein Paket für alle unbedenklich?</b>
+        <i>Also ohne Erotik, Gewalt oder andere Inhalte ab 18</i>
+      button_safe:
+        safe: '✅ Ja, ohne 18+'
+        not_safe: '🔞 Nein, enthält 18+'
+      no_tags: nicht angegeben
+      confirm: |
+        <b>Veröffentlichung des Sticker-Pakets „<a href="${link}">${title}</a>“ bestätigen</b>
+
+        <b>Beschreibung:</b> <i>${description}</i>
+
+        <b>Tags:</b> ${tags}
+        <b>Sprachen:</b> ${languages}
+      button_confirm: '✅ Veröffentlichen'
+      success: |
+        Glückwunsch! Dein Paket ist jetzt im Katalog veröffentlicht und kann von anderen gefunden werden!
+
+        Die Infos zum Paket kannst du über /packs bearbeiten.
+
+        <i>Die Statistik deines Pakets siehst du im offiziellen Bot @Stickers</i>
+    unpublish:
+      success: |
+        Paket aus dem Katalog entfernt.
+  delete_pack:
+    enter: |
+      ⚠️ <a href="${link}">${title}</a> endgültig löschen?
+
+      Tippe zur Bestätigung auf „${confirm}“ oder auf „Abbrechen“.
+    confirm: Ja, löschen
+    success: |
+      🗑 Paket gelöscht
+    error:
+      - Etwas ist schiefgelaufen.
+  frame:
+    no_sticker_set: |
+      Du hast noch kein Paket ausgewählt. Wähle eins über /packs und wiederhole den Befehl.
+    no_video: |
+      Die Form kannst du nur bei Video-Paketen anpassen.
+    select_type: |
+      <a href="${example}">&#8203;</a><b>Wähle die Form des Stickers:</b>
+
+      <code>leicht</code> — fast keine Abrundung
+      <code>mittel</code> — leicht abgerundete Ecken
+      <code>abgerundet</code> — stark abgerundete Ecken
+      <code>quadratisch</code> — gerade Ecken ohne Abrundung
+      <code>rund</code> — Sticker in Kreisform
+
+      <i>Die Form kannst du mit dem Befehl /frame ändern</i>
+    types:
+      lite: '1. Leicht'
+      medium: '2. Mittel'
+      rounded: '3. Abgerundet'
+      square: '4. Quadratisch'
+      circle: '5. Rund'
+    selected: |
+      <b>Ausgewählte Form:</b> ${type}
+  photoClear:
+    enter: |
+      <b>✂️ Hintergrund entfernen</b>
+
+      Sende ein Foto — du bekommst ein PNG ohne Hintergrund.
+      <i>Modell für deine Fotos:</i>
+    enter_anime: |
+      <b>✂️ Hintergrund entfernen</b>
+
+      Sende ein Foto — du bekommst ein PNG ohne Hintergrund.
+      <i>Funktioniert am besten mit Anime.</i>
+    choose_model: |
+      Modell:
+    web_app: WebApp — für Fotos mit Personen
+    model:
+      ordinary: Standard — für Fotos mit Personen
+      general: Allgemein — für alle Fotos
+      anime: Anime — für Anime-Bilder
+      birefnet_general: BirefNet — für alle Fotos
+    add_to_set_btn: '🌟 Ins Paket'
+    error: |
+      Ups, etwas ist schiefgelaufen. Versuche es erneut.
+    error_timeout: |
+      ⏱ Die Verarbeitung hat zu lange gedauert. Versuche es später erneut oder mit einem kleineren Foto.
+    error_queue_disabled: |
+      Diese Funktion ist vorübergehend nicht verfügbar. Versuche es später erneut.
+    not_image: 'Sende ein Foto oder ein Bild als Datei (PNG, JPEG, WebP).'
+  videoRound:
+    enter: |
+      <b>⭕ Video zur Videonachricht</b>
+
+      Sende ein Video — ich mache daraus eine Videonachricht (Kreis).
+    not_video: |
+      Sende ein Video, ein GIF, einen Video-Sticker oder ein animiertes Bild.
+    error: |
+      Konvertierung fehlgeschlagen. Versuche es mit einem anderen Video.
+    forbidden: |
+      Ich kann dir keine Videonachricht senden. Prüfe deine Datenschutzeinstellungen (Sprachnachrichten müssen erlaubt sein).
+    processing: |
+      ⏳ Wird konvertiert: ${position}/${total}
+
+      <i>Boost = Vorrang → /donate</i>
+    file_too_big: |
+      Die Datei ist zu groß (max. 20 MB). Sende ein kleineres Video.
+  search:
+    error:
+      not_found: |
+        Nichts gefunden. Versuche es mit anderen Stichwörtern.
+    enter: |
+      <b>🔍 Sticker suchen</b>
+
+      Gib Stichwörter ein — ich suche passende Pakete im Katalog.
+  error:
+    notFound: Paket nicht gefunden
+  leave: |
+    Abgebrochen
+  btn:
+    cancel: '← Abbrechen'
+  unexpected: 'Gerade erwarte ich etwas anderes — folge dem Schritt oben oder tippe auf „← Abbrechen“.'
+error:
+  stickerset_invalid: |
+    Das Paket ist nicht verfügbar. Vielleicht wurde es in Telegram gelöscht.
+  telegram_reasons:
+    telegram_unavailable: |
+      Telegram hat gerade Störungen, die Datei wurde nicht hinzugefügt. Sende sie in einer Minute erneut.
+    sticker_not_in_set: |
+      Der Sticker ist nicht mehr im Paket — vielleicht wurde er schon gelöscht.
+    pack_invalid: |
+      Das Sticker-Paket ist nicht verfügbar. Vielleicht wurde es in Telegram gelöscht.
+    pack_full: |
+      Das Paket ist voll (Telegram-Limit erreicht). Lösche ein paar Sticker und versuche es erneut.
+    not_pack_owner: |
+      Dieses Paket gehört einem anderen Nutzer — du kannst es nicht ändern.
+    pack_name_taken: |
+      Dieser Paket-Link ist bereits vergeben. Wähle einen anderen Namen.
+    pack_name_invalid: |
+      Der Paket-Link hat ein ungültiges Format. Erlaubt sind nur lateinische Buchstaben, Ziffern und der Unterstrich (_).
+    invalid_sticker_format: |
+      Die Datei eignet sich nicht als Sticker: falsches Format oder falsche Größe.
+    invalid_emoji: |
+      Ungültiges Emoji. Sende ein Standard-Unicode-Emoji.
+    rate_limited: |
+      Telegram bittet um eine Pause — versuche es in ein paar Sekunden erneut.
+    cannot_reach_user: |
+      Ich kann dem Nutzer nicht schreiben: Der Bot ist blockiert oder der Chat ist nicht verfügbar.
+  file_too_big: |
+    Die Datei ist zu groß (max. 20 MB).
+  download: |
+    Die Datei konnte nicht heruntergeladen werden. Versuche es erneut.
+  banned: |
+    🚫 Zugriff verweigert. Fragen → @ly_oBot
+  access_denied: Zugriff verweigert
+  unknown: |
+    Etwas ist schiefgelaufen. Versuche es erneut.
+
+    Hilft das nicht? Schreib an @Ly_oBot
+  rate_limit: |
+    ⏳ Zu viele Anfragen. Warte kurz und versuche es erneut.
+  rate_limit_seconds: |
+    ⏳ Zu viele Anfragen. Warte ${seconds} Sekunden.

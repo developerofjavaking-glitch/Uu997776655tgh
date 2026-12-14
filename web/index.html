@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fStikBot Studio — Create a Telegram Sticker Bot</title>
+  <meta name="description" content="Launch a full-featured Telegram sticker, custom emoji, mosaic, and media editing bot in seconds from your BotFather token.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#create" class="brand" data-nav="create">fStikBot Studio</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#create" class="topnav-link is-active" data-nav="create" data-i18n="nav.create">Create Bot</a>
+      <a href="#bots" class="topnav-link" data-nav="bots" data-i18n="nav.bots">Active Bots</a>
+      <a href="#commands" class="topnav-link" data-nav="commands" data-i18n="nav.commands">Commands</a>
+      <a href="/privacy" class="topnav-link" data-i18n="nav.privacy">Privacy</a>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-primary" id="topLaunchBtn" data-i18n="nav.cta">Launch Bot</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <p class="sidebar-label" data-i18n="sidebar.workspace">Workspace</p>
+        <div class="sidebar-nav">
+          <button type="button" class="side-link is-active" data-nav="create" data-i18n="nav.create">Create Bot</button>
+          <button type="button" class="side-link" data-nav="bots">
+            <span data-i18n="nav.bots">Active Bots</span>
+            <span class="side-count tabular-nums" id="sideBotsCount">0</span>
+          </button>
+          <button type="button" class="side-link" data-nav="commands" data-i18n="nav.commands">Commands</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label" data-i18n="sidebar.language">Interface Language</p>
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button type="button" class="lang-btn is-active" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section sidebar-runtime">
+        <p class="sidebar-label" data-i18n="sidebar.runtime">Runtime</p>
+        <dl class="runtime-list">
+          <div class="runtime-row">
+            <dt data-i18n="runtime.storage">Storage</dt>
+            <dd id="capStorage" class="tabular-nums">In-Memory</dd>
+          </div>
+          <div class="runtime-row">
+            <dt data-i18n="runtime.locales">Locales</dt>
+            <dd id="capLocales" class="tabular-nums">17</dd>
+          </div>
+          <div class="runtime-row">
+            <dt data-i18n="runtime.image">Image Engine</dt>
+            <dd id="capSharp">Sharp</dd>
+          </div>
+          <div class="runtime-row">
+            <dt data-i18n="runtime.queues">Queues</dt>
+            <dd id="capQueues">Standby</dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="breadcrumb-bar">
+        <span class="breadcrumb-trail" id="breadcrumbText">Workspace / Create Bot</span>
+        <span class="breadcrumb-meta tabular-nums" id="runtimeSummary">Polling · 17 locales · Sharp ready</span>
+      </div>
+
+      <!-- VIEW 1: CREATE BOT -->
+      <section id="view-create" class="view is-active" aria-labelledby="createHeading">
+        <div class="page-head">
+          <h1 id="createHeading" data-i18n="create.title">Launch a Telegram Sticker Bot from Your Token</h1>
+          <p class="page-sub" data-i18n="create.subtitle">
+            Paste a BotFather HTTP API token to verify it with Telegram and immediately run a complete sticker, custom emoji, mosaic, and media editing bot.
+          </p>
+        </div>
+
+        <div class="create-grid">
+          <div class="panel">
+            <form id="createBotForm" class="form-stack" novalidate>
+              <div class="field">
+                <div class="field-head">
+                  <label for="tokenInput" data-i18n="form.tokenLabel">Telegram Bot Token</label>
+                  <button type="button" class="text-btn" id="toggleTokenBtn" data-i18n="form.show">Show</button>
+                </div>
+                <div class="token-row">
+                  <input
+                    id="tokenInput"
+                    name="token"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="1234567890:AAH..."
+                    required
+                  >
+                  <button type="button" class="btn btn-secondary" id="verifyBtn" data-i18n="form.verify">Verify</button>
+                </div>
+                <p class="field-hint" data-i18n="form.tokenHint">
+                  Tokens stay on the server and are never exposed back in dashboard responses.
+                </p>
+              </div>
+
+              <div id="verifyPreview" class="verify-box hidden" aria-live="polite">
+                <div class="verify-head">
+                  <span class="state-tag state-running" data-i18n="form.verified">Verified</span>
+                  <span class="verify-name" id="previewName"></span>
+                </div>
+                <div class="verify-meta font-mono tabular-nums" id="previewMeta"></div>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="localeSelect" data-i18n="form.localeLabel">Default Bot Language</label>
+                  <select id="localeSelect" name="defaultLocale"></select>
+                </div>
+                <div class="field">
+                  <label for="adminIdInput" data-i18n="form.adminLabel">Admin Telegram ID (Optional)</label>
+                  <input
+                    id="adminIdInput"
+                    name="adminId"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="66478514"
+                  >
+                </div>
+              </div>
+
+              <label class="checkbox-row" for="syncCommandsInput">
+                <input id="syncCommandsInput" name="syncCommands" type="checkbox" checked>
+                <span data-i18n="form.syncLabel">Register Telegram command menu (/start, /new, /packs, /clear) on launch</span>
+              </label>
+
+              <div id="formFeedback" class="feedback hidden" role="status" aria-live="polite"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="launchSubmitBtn" data-i18n="form.launch">
+                  Create &amp; Launch Bot
+                </button>
+              </div>
+            </form>
+
+            <div id="launchSuccess" class="success-panel hidden" aria-live="polite">
+              <div class="success-head">
+                <span class="state-tag state-running" data-i18n="status.running">Running</span>
+                <h2 id="launchedBotTitle"></h2>
+              </div>
+              <p class="success-desc" id="launchedBotDesc"></p>
+              <div class="success-actions">
+                <a id="openTelegramLink" href="https://t.me" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="success.open">
+                  Open in Telegram
+                </a>
+                <button type="button" class="btn btn-secondary" id="goToFleetBtn" data-i18n="success.manage">
+                  Manage Active Bots
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel guide-panel">
+            <div class="banner-frame">
+              <img
+                src="/banners/welcome.png"
+                alt="fStikBot sticker studio welcome banner"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+              >
+              <div class="banner-fallback">
+                <span class="banner-fallback-title">fStikBot Studio</span>
+                <span class="banner-fallback-sub">Stickers · Custom Emoji · Mosaic · Frames</span>
+              </div>
+            </div>
+
+            <div class="guide-block">
+              <h2 data-i18n="guide.title">How to Get a Bot Token</h2>
+              <ol class="guide-steps">
+                <li>
+                  <strong data-i18n="guide.step1Title">01. Open @BotFather in Telegram</strong>
+                  <span data-i18n="guide.step1Desc">Start a chat with @BotFather and send the /newbot command.</span>
+                </li>
+                <li>
+                  <strong data-i18n="guide.step2Title">02. Choose a Name and Username</strong>
+                  <span data-i18n="guide.step2Desc">Pick any display name and a username ending in "bot" (for example, my_sticker_bot).</span>
+                </li>
+                <li>
+                  <strong data-i18n="guide.step3Title">03. Paste the Token Here</strong>
+                  <span data-i18n="guide.step3Desc">Copy the HTTP API token provided by BotFather, verify it, and click Create &amp; Launch Bot.</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="guide-divider"></div>
+
+            <div class="guide-block">
+              <h3 data-i18n="guide.includedTitle">Included Automatically</h3>
+              <ul class="capability-list">
+                <li data-i18n="guide.cap1">Create static, animated, video &amp; custom emoji packs</li>
+                <li data-i18n="guide.cap2">Copy or restore existing Telegram sticker packs</li>
+                <li data-i18n="guide.cap3">Photo border framing, mosaic splitting &amp; background tools</li>
+                <li data-i18n="guide.cap4">Co-editing links and 17 built-in user interface languages</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVE BOTS -->
+      <section id="view-bots" class="view hidden" aria-labelledby="botsHeading">
+        <div class="page-head-row">
+          <div>
+            <h1 id="botsHeading" data-i18n="bots.title">Active Bot Instances</h1>
+            <p class="page-sub" data-i18n="bots.subtitle">
+              Monitor live polling bots, sync their Telegram command menus, or stop and remove instances.
+            </p>
+          </div>
+          <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Filter bots by status">
+              <button type="button" class="seg-btn is-active" data-filter="all" data-i18n="filter.all">All</button>
+              <button type="button" class="seg-btn" data-filter="running" data-i18n="filter.running">Running</button>
+              <button type="button" class="seg-btn" data-filter="stopped" data-i18n="filter.stopped">Stopped</button>
+            </div>
+            <input type="search" id="botSearchInput" class="search-input" placeholder="Search @username..." aria-label="Search bots">
+            <button type="button" class="btn btn-secondary" id="refreshBotsBtn" data-i18n="bots.refresh">Refresh</button>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div id="botsEmpty" class="empty-state hidden">
+            <h2 data-i18n="bots.emptyTitle">No Bots Launched Yet</h2>
+            <p data-i18n="bots.emptyDesc">
+              Enter a @BotFather token in the Create Bot workspace to start your first live Telegram sticker bot.
+            </p>
+            <button type="button" class="btn btn-primary" id="emptyCreateBtn" data-i18n="bots.emptyAction">
+              Create First Bot
+            </button>
+          </div>
+
+          <div class="table-wrap" id="botsTableWrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="table.bot">Bot</th>
+                  <th data-i18n="table.id">Bot ID</th>
+                  <th data-i18n="table.token">Token</th>
+                  <th data-i18n="table.locale">Locale</th>
+                  <th class="num" data-i18n="table.updates">Updates</th>
+                  <th data-i18n="table.status">Status</th>
+                  <th class="actions-col" data-i18n="table.actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="botsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="activityPanel" class="panel activity-panel hidden">
+          <div class="activity-head">
+            <h2 id="activityTitle">Recent Activity</h2>
+            <button type="button" class="text-btn" id="closeActivityBtn" data-i18n="common.close">Close</button>
+          </div>
+          <ul id="activityList" class="activity-list font-mono"></ul>
+        </div>
+      </section>
+
+      <!-- VIEW 3: COMMANDS & TOOLS -->
+      <section id="view-commands" class="view hidden" aria-labelledby="commandsHeading">
+        <div class="page-head">
+          <h1 id="commandsHeading" data-i18n="commands.title">Built-in Bot Commands &amp; Studio Tools</h1>
+          <p class="page-sub" data-i18n="commands.subtitle">
+            Every bot created here automatically runs the full fStikBot handler pipeline and localized menus.
+          </p>
+        </div>
+
+        <div class="banner-strip">
+          <div class="banner-card">
+            <div class="banner-frame">
+              <img src="/banners/new-pack.png" alt="New sticker pack wizard banner" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="banner-fallback"><span class="banner-fallback-title">/new</span></div>
+            </div>
+            <div class="banner-card-body">
+              <h3>/new</h3>
+              <p data-i18n="cmd.new">Guided wizard to create regular sticker, custom emoji, or inline packs.</p>
+            </div>
+          </div>
+          <div class="banner-card">
+            <div class="banner-frame">
+              <img src="/banners/packs.png" alt="Sticker pack manager banner" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="banner-fallback"><span class="banner-fallback-title">/packs</span></div>
+            </div>
+            <div class="banner-card-body">
+              <h3>/packs</h3>
+              <p data-i18n="cmd.packs">Switch active packs, rename, hide, boost, share co-edit links, or restore packs.</p>
+            </div>
+          </div>
+          <div class="banner-card">
+            <div class="banner-frame">
+              <img src="/banners/mosaic.png" alt="Mosaic grid sticker splitter banner" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="banner-fallback"><span class="banner-fallback-title">/mosaic</span></div>
+            </div>
+            <div class="banner-card-body">
+              <h3>/mosaic</h3>
+              <p data-i18n="cmd.mosaic">Split any image into a multi-tile sticker or emoji mosaic grid.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="commands.colCommand">Command</th>
+                <th data-i18n="commands.colScope">Chat Scope</th>
+                <th data-i18n="commands.colPurpose">Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-mono">/start</td>
+                <td>Private · Group</td>
+                <td data-i18n="commands.startDesc">Opens the welcome screen, current pack shortcut, and navigation buttons.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/clear</td>
+                <td>Private</td>
+                <td data-i18n="commands.clearDesc">Prepares and clears background on sent photos for sticker upload.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/frame</td>
+                <td>Private</td>
+                <td data-i18n="commands.frameDesc">Applies rounded or square frame styles to stickers added to the active pack.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/round</td>
+                <td>Private</td>
+                <td data-i18n="commands.roundDesc">Converts video clips into circular video notes or round stickers.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/original</td>
+                <td>Private</td>
+                <td data-i18n="commands.originalDesc">Extracts the original file or document from an existing Telegram sticker.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/lang</td>
+                <td>Private</td>
+                <td data-i18n="commands.langDesc">Lets each Telegram user switch between 17 localized bot languages.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/ss</td>
+                <td>Group</td>
+                <td data-i18n="commands.ssDesc">Quote-reply any image or sticker in a group to save it directly into the group pack.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

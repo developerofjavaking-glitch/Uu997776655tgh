@@ -1,0 +1,137 @@
+const Markup = require('telegraf/markup')
+const escapeHTML = require('./html-escape')
+const { matchTelegramErrorReason, extractRetryAfterSeconds, rateLimitText } = require('./telegram-error')
+const { isTransientError } = require('./transient-error')
+const { logError } = require('./error-line')
+const { logUid } = require('./log-uid')
+
+const i18n = require('./i18n')
+
+// Known Telegram API error description substrings → i18n key.
+// Order matters only when substrings overlap — currently disjoint.
+// Add a new known error = add a row. No branching in the rendering code.
+const TELEGRAM_ERROR_MAP = [
+  ['TOO_MUCH', 'sticker.add.error.stickers_too_much'],
+  ['STICKERSET_INVALID', 'sticker.add.error.stickerset_invalid'],
+  ['file is too big', 'sticker.add.error.too_big'],
+  ['STICKER_VIDEO_BIG', 'sticker.add.error.too_big'],
+  ['STICKER_PNG_NOPNG', 'sticker.add.error.invalid_png'],
+  ['STICKER_PNG_DIMENSIONS', 'sticker.add.error.invalid_dimensions'],
+  ['STICKER_TGS_NOTGS', 'sticker.add.error.invalid_animated'],
+  ['STICKER_VIDEO_NOWEBM', 'sticker.add.error.invalid_video'],
+  ['sticker not found', 'sticker.add.error.sticker_not_found']
+]
+
+// The user only reads "something went wrong"; what Telegram actually said
+// goes to the log, so the cause can be counted instead of guessed.
+const logUnknown = (error, meta) => logError(error?.telegram || error?.message || 'unnamed add failure', {
+  kind: 'add_unknown',
+  where: meta.where || 'add-sticker',
+  level: 'warn',
+  fields: { uid: logUid(meta.userId), format: meta.format }
+})
+
+/**
+ * @param {Object} [meta] who and where, for the log line when the user gets
+ *   the generic error: `userId` (hashed), `where`, `format`; `private` when the
+ *   reply goes to a private chat (enables the "new pack / my packs" buttons)
+ */
+module.exports = (addStickerResult, lang, meta = {}) => {
+  let messageText = ''
+  let replyMarkup = {}
+
+  if (addStickerResult.ok) {
+    if (addStickerResult.ok.inline) {
+      messageText = i18n.t(lang, 'sticker.add.ok_inline', {
+        title: escapeHTML(addStickerResult.ok.stickerSet.title)
+      })
+
+      replyMarkup = Markup.inlineKeyboard([
+        Markup.switchToChatButton(i18n.t(lang, 'callback.pack.btn.use_pack'), '')
+      ])
+    } else {
+      messageText = i18n.t(lang, 'sticker.add.ok', {
+        title: escapeHTML(addStickerResult.ok.title),
+        link: addStickerResult.ok.link
+      })
+
+      // Monochrome (needs_repainting) emoji added to a regular pack stays
+      // white-on-transparent — say so, or a light-theme user sees a "blank"
+      // sticker and assumes the bot broke it.
+      if (addStickerResult.ok.repainting) {
+        messageText += '\n' + i18n.t(lang, 'sticker.add.ok_repainting_notice')
+      }
+
+      replyMarkup = Markup.inlineKeyboard([
+        Markup.urlButton(i18n.t(lang, 'callback.pack.btn.use_pack'), addStickerResult.ok.link)
+      ])
+    }
+  } else if (addStickerResult.error) {
+    if (addStickerResult.error.type === 'unconfirmed') {
+      messageText = i18n.t(lang, 'sticker.add.error.unconfirmed')
+      if (addStickerResult.error.link) {
+        replyMarkup = Markup.inlineKeyboard([
+          Markup.urlButton(i18n.t(lang, 'callback.pack.btn.use_pack'), addStickerResult.error.link)
+        ])
+      }
+    } else if (addStickerResult.error.type === 'in_progress') {
+      // The same file is still on its way into this pack (a video converting).
+      messageText = i18n.t(lang, 'sticker.add.error.in_progress')
+    } else if (addStickerResult.error.type === 'duplicate') {
+      messageText = i18n.t(lang, 'sticker.add.error.have_already')
+
+      if (addStickerResult.error.sticker) {
+        replyMarkup = Markup.inlineKeyboard([
+          { ...Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.delete'), `delete_sticker:${addStickerResult.error.sticker.fileUniqueId}`), style: 'danger' },
+          { ...Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.copy'), `restore_sticker:${addStickerResult.error.sticker.fileUniqueId}`), style: 'primary' }
+        ])
+      }
+    } else if (addStickerResult.error.i18nKey) {
+      // Data-driven inline-error path: addSticker short-circuited with a
+      // known i18n key (download failed, too big, queue full, etc.).
+      // Adding a new inline error = add an i18n key, no code change here.
+      messageText = i18n.t(lang, addStickerResult.error.i18nKey)
+    } else if (addStickerResult.error.telegram) {
+      const errDescription = addStickerResult.error.telegram.description || ''
+      if (matchTelegramErrorReason(addStickerResult.error.telegram) === 'rate_limited') {
+        // addStickerToSet 429 with retry_after > maxWait fails fast; the user
+        // used to read the raw "Too Many Requests: retry after 10".
+        messageText = rateLimitText((key, vars) => i18n.t(lang, key, vars), extractRetryAfterSeconds(addStickerResult.error.telegram))
+      } else if (isTransientError(addStickerResult.error.telegram)) {
+        // A 502/504 or a dropped connection, with retries already spent (and,
+        // for the add itself, the set checked): Telegram's moment, not the
+        // file's — say so instead of "something went wrong".
+        messageText = i18n.t(lang, 'error.telegram_reasons.telegram_unavailable')
+      } else {
+        // Only what we have words for reaches the user. Raw text never does:
+        // a network error's message once carried the bot token into the chat
+        // (2026-10-27), and Telegram's descriptions are not for people.
+        const hit = errDescription && TELEGRAM_ERROR_MAP.find(([needle]) => errDescription.includes(needle))
+        const reason = matchTelegramErrorReason(addStickerResult.error.telegram)
+        messageText = hit
+          ? i18n.t(lang, hit[1])
+          : reason ? i18n.t(lang, `error.telegram_reasons.${reason}`) : i18n.t(lang, 'error.unknown')
+        if (!hit && !reason) logUnknown(addStickerResult.error, meta)
+
+        // A full or vanished pack: the fix is another pack, one tap away.
+        // Private chats only: those callbacks are private-chat actions.
+        if (meta.private && (reason === 'pack_full' || reason === 'pack_invalid')) {
+          replyMarkup = Markup.inlineKeyboard([[
+            Markup.callbackButton(i18n.t(lang, 'cmd.start.btn.new'), 'new_pack:null'),
+            Markup.callbackButton(i18n.t(lang, 'cmd.start.commands.packs'), 'packs:null')
+          ]])
+        }
+      }
+    } else {
+      // uploadSticker's internal { error: { message } } and anything else
+      // unnamed: the cause is in the log, the user gets plain words.
+      messageText = i18n.t(lang, 'error.unknown')
+      logUnknown(addStickerResult.error, meta)
+    }
+  }
+
+  return {
+    messageText,
+    replyMarkup
+  }
+}

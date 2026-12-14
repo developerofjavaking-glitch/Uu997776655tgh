@@ -1,0 +1,172 @@
+const collections = require('./models')
+const { connection } = require('./connection')
+const { createMemoryModels } = require('./memory-db')
+const { firstPlaceholderCheck } = require('../utils/placeholder-schedule')
+
+// Truncate string to max length
+const truncate = (str, maxLength) => {
+  if (!str) return null
+  return str.length > maxLength ? str.slice(0, maxLength) : str
+}
+
+function attachDbHelpers (targetDb) {
+  targetDb.User.getData = async (tgUser) => {
+    let telegramId
+
+    if (tgUser.telegram_id) telegramId = tgUser.telegram_id
+    else telegramId = tgUser.id
+
+    // Optimized: single populate call with select for only needed fields
+    let user = await targetDb.User.findOne({ telegram_id: telegramId })
+      .populate({
+        path: 'stickerSet',
+        select: '_id name title packType inline create emojiSuffix frameType boost hide owner ownerTelegramId passcode public publishDate placeholderFileUniqueId'
+      })
+      .populate({
+        path: 'inlineStickerSet',
+        select: '_id name title inline'
+      })
+
+    if (!user) {
+      user = new targetDb.User()
+      user.telegram_id = tgUser.id
+    }
+
+    return user
+  }
+
+  targetDb.StickerSet.newSet = async (stickerSetInfo) => {
+    const oldStickerSet = await targetDb.StickerSet.findOneAndDelete({ name: stickerSetInfo.name })
+
+    if (oldStickerSet) {
+      // Rows already deleted keep their date: a restore of the old pack reads them.
+      await targetDb.Sticker.updateMany(
+        { stickerSet: oldStickerSet._id, deleted: { $ne: true } },
+        { $set: { deleted: true, deletedAt: new Date() } }
+      )
+    }
+
+    const stickerSet = new targetDb.StickerSet()
+
+    stickerSet.owner = stickerSetInfo.owner
+    stickerSet.ownerTelegramId = stickerSetInfo.ownerTelegramId
+    stickerSet.name = stickerSetInfo.name
+    stickerSet.title = stickerSetInfo.title
+    stickerSet.inline = stickerSetInfo.inline || false
+    stickerSet.packType = stickerSetInfo.packType || 'regular'
+    stickerSet.emojiSuffix = stickerSetInfo.emojiSuffix
+    stickerSet.create = stickerSetInfo.create || false
+    stickerSet.boost = stickerSetInfo.boost || false
+    stickerSet.placeholderFileUniqueId = stickerSetInfo.placeholderFileUniqueId
+    if (stickerSetInfo.placeholderFileUniqueId) {
+      // First look by the sweeper (utils/placeholder-sweeper.js).
+      stickerSet.placeholderCheckAt = firstPlaceholderCheck()
+      stickerSet.placeholderChecks = 0
+    }
+    if (stickerSetInfo.moderated) stickerSet.moderated = stickerSetInfo.moderated
+    if (stickerSetInfo.aiModeration) stickerSet.aiModeration = stickerSetInfo.aiModeration
+    if (stickerSetInfo.about) stickerSet.about = stickerSetInfo.about
+    await stickerSet.save()
+
+    // Increment user's pack count
+    if (stickerSetInfo.owner && stickerSetInfo.create) {
+      const countField = stickerSetInfo.inline
+        ? 'packsCount.inline'
+        : `packsCount.${stickerSetInfo.packType || 'regular'}`
+      await targetDb.User.updateOne(
+        { _id: stickerSetInfo.owner },
+        { $inc: { [countField]: 1 } }
+      )
+    }
+
+    return stickerSet
+  }
+
+  /**
+   * Add a new sticker to the database
+   * Uses optimized flat structure for new documents (backwards-compatible)
+   */
+  targetDb.Sticker.addSticker = async (stickerSet, emojisText = '', info, originalFile = null) => {
+    if (!info || !info.file_unique_id) {
+      throw new Error('Sticker info with file_unique_id is required')
+    }
+
+    const emojis = Array.isArray(emojisText)
+      ? emojisText.join(' ')
+      : truncate(emojisText, 150)
+
+    const stickerData = {
+      stickerSet,
+      fileUniqueId: info.file_unique_id,
+      emojis,
+
+      // New flat fields (optimized storage)
+      fileId: info.file_id,
+      stickerType: info.stickerType || null,
+      caption: truncate(info.caption, 150)
+    }
+
+    // Store original only if provided AND different from current
+    if (originalFile && originalFile.file_id && originalFile.file_id !== info.file_id) {
+      stickerData.original = {
+        fileId: originalFile.file_id,
+        fileUniqueId: originalFile.file_unique_id,
+        stickerType: originalFile.stickerType || null
+      }
+    }
+
+    const sticker = new targetDb.Sticker(stickerData)
+    await sticker.save()
+
+    return sticker
+  }
+
+  return targetDb
+}
+
+const mongoDb = {
+  connection
+}
+Object.keys(collections).forEach((collectionName) => {
+  mongoDb[collectionName] = connection.model(collectionName, collections[collectionName])
+})
+attachDbHelpers(mongoDb)
+
+const defaultMemoryDb = attachDbHelpers(createMemoryModels(collections))
+
+// Adaptive proxy: uses real MongoDB when connected (readyState === 1),
+// otherwise routes transparently to the in-memory store.
+const db = {
+  get connection () {
+    return connection.readyState === 1 ? connection : defaultMemoryDb.connection
+  }
+}
+
+Object.keys(collections).forEach((collectionName) => {
+  const realModel = mongoDb[collectionName]
+  const memModel = defaultMemoryDb[collectionName]
+
+  db[collectionName] = new Proxy(realModel, {
+    construct (_, args, newTarget) {
+      const target = connection.readyState === 1 ? realModel : memModel
+      return Reflect.construct(target, args, target === realModel ? newTarget : target)
+    },
+    get (_, prop) {
+      const target = connection.readyState === 1 ? realModel : memModel
+      const value = target[prop]
+      return typeof value === 'function' ? value.bind(target) : value
+    }
+  })
+})
+
+function createBotDb () {
+  if (connection.readyState === 1) return mongoDb
+  return attachDbHelpers(createMemoryModels(collections))
+}
+
+module.exports = {
+  db,
+  mongoDb,
+  createBotDb,
+  attachDbHelpers
+}

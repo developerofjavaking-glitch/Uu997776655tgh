@@ -1,0 +1,979 @@
+---
+language_name: '🇯🇵 日本語'
+name: fStik — ステッカーと絵文字
+description:
+  long: |
+    写真・動画・GIFからステッカーや絵文字を作成できます。手動での変換は不要。ボットがすべて自動で行います。@Stickers よりも簡単です。
+
+    主な機能：
+    • パックの管理
+    • 動画ステッカーとカスタム絵文字
+    • 元ファイルのダウンロード
+    • ステッカー・動画・GIFの画像変換
+    • ステッカーカタログ
+
+    ステッカーを検索：play.google.com/store/apps/details?id=app.fstik 🇺🇦
+  short: |
+    写真・動画・GIFからステッカーや絵文字を作成。ステッカーカタログと検索も利用できます。🇺🇦
+ratelimit: 操作が早すぎます！
+cmd:
+  start:
+    enter: |
+      こんにちは、${name}さん！
+      写真・動画・GIFからステッカーや絵文字を作成できます。
+
+      💬 @fStikCommunity
+    group: |
+      こんにちは、${groupTitle}！ステッカーや絵文字を作成するボットです。
+
+      グループパックにステッカーを追加するには、写真・動画・GIF・ステッカーに返信して /ss を送信してください。
+    catalog: |
+      <b>🔍 ステッカーカタログ</b>
+
+      キーワードでパックを検索したり、人気のパックを閲覧したりできます。
+      評価をつけて、みんなが素敵なパックを見つけられるよう協力してください。
+    search_catalog: |
+      <b>🌐 パックカタログ</b>
+
+      他のユーザーのパックを見たり、自分のパックを公開したりできます：
+    commands:
+      ss: '➕ グループパックに追加'
+      start: '📜 メニュー'
+      help: '❓ ヘルプ'
+      packs: '📁 マイパック'
+      new: '➕ 新規パック'
+      search_catalog: '🌐 カタログ'
+      catalog: '🌐 カタログ'
+      publish: '📤 公開'
+      delete: '🗑 ステッカーを削除'
+      original: '🔎 スタンプの出どころ'
+      restore: '♻️ パックを復元'
+      copy: '📋 パックをコピー'
+      emoji: '😀 絵文字を変更'
+      round: '⭕ 丸い動画'
+      clear: '✂️ 背景を削除'
+      info: '🔎 ステッカーの作者'
+      user_about: '👤 作者について'
+      lang: '🌐 言語'
+      report: '🚨 通報'
+      donate: '⭐ 支援する'
+      add_to_group: '👥 グループに追加'
+      privacy: '🔒 プライバシー'
+      guide: '❓ ヘルプ'
+    btn:
+      new: '➕ 新規パック'
+      catalog: '🔍 カタログ'
+      catalog_mini: '🔍 カタログ'
+      catalog_browser: '🌐 ブラウザで開く'
+      catalog_browser_mini: '🌐 ブラウザ'
+      catalog_app: '📱 Android版をダウンロード'
+      catalog_app_mini: '📱 Androidアプリ'
+    current_pack: '📦 ステッカーの追加先：<a href="${link}">${title}</a>'
+    hint: '写真・動画・GIF・ステッカーを送信すると、<a href="${link}">${title}</a> に追加します。'
+  guide:
+    web: |
+      <b>📖 使い方</b>
+
+      1. /new — パックを作成
+      2. 写真、動画、GIF、ステッカーを送信（アルバムも可）
+      3. /packs — パック一覧と設定
+
+      詳しいガイドやヒント、よくある質問は公式サイトでご覧いただけます。
+    menu: |
+      <b>❓ ヘルプ</b>
+
+      トピックを選択してください：
+    create: |
+      <b>🎨 ステッカーの作成</b>
+
+      1. /new を送信してパックを作成
+      2. 種類を選択：通常、動画、絵文字
+      3. 写真、動画、GIFを送信
+      4. 完了！変換はボットが自動で行います
+
+      <b>便利なコマンド：</b>
+      • /clear — 写真の背景を削除
+      • /round — 動画を丸いビデオメッセージに変換
+      • /frame — 動画ステッカーのフレーム：
+        └ lite, medium, rounded, square, circle
+
+      <b>💡 ヒント：</b>透過を維持するには、PNGを<b>ファイル</b>（📎）として送信してください。「写真」として送ると圧縮され、透過が失われます。
+    manage: |
+      <b>📁 パックの管理</b>
+
+      <b>コマンド：</b>
+      • /packs — パック一覧
+      • /delete — ステッカーを削除
+      • /copy — パックをコピー
+      • /restore — 非表示のパックを復元
+      • /original — ステッカーの元ファイルを検索
+      • /about — パックと作者の情報
+
+      <b>絵文字の変更：</b>
+      ステッカーを送信 → 新しい絵文字を送信。
+      または、ステッカー追加直後に絵文字を送信してください。
+
+      <b>デフォルト絵文字：</b>
+      /emoji 🔥 — 新しく追加するすべてのステッカーにこの絵文字が設定されます。
+
+      <b>グループ内：</b>
+      /ss（メディアへの返信）— グループパックにすばやく追加。
+
+      <b>インラインパック：</b>
+      あなた専用のコレクションです。保存したステッカー、GIF、写真、動画を、どのチャットでも @botname と入力して選ぶだけで送信できます。
+      • Telegramのステッカーには追加されず、すべてボット内に保存されます
+      • ステッカー、写真、GIF、動画を保存可能
+      • /packs →「インライン」タブで作成
+      • GIF検索モード（Tenor経由）も搭載
+
+      <b>共同編集：</b>
+      パックをタップ →「共同編集」→ リンクを取得。
+      リンクを知っている人なら誰でもステッカーの追加・削除ができます。
+      リンクをリセットすると、すべての共同編集者のアクセス権を削除できます。
+
+      <b>パックのオプション：</b>
+      /packs でパックをタップ → 名前変更、Boost、共同編集、削除。
+    catalog: |
+      <b>🔍 カタログ</b>
+
+      • /catalog — 人気のパック
+      • /publish — 自分のパックを公開
+      • 評価をつけて素敵なパックを広めましょう
+    boost: |
+      <b>⚡ Boost</b>
+
+      • パック名に「${titleSuffix}」が付かない
+      • 動画の優先変換
+      • 最長35秒の動画
+      • 複数のステッカーを同時に追加
+
+      <b>🎨 アダプティブ絵文字</b> — /new で作成できる専用パック：テキストの色に合わせて絵文字の色が変わります
+
+      利用する → /donate
+    problems: |
+      <b>❓ よくある質問</b>
+
+      <b>⚫ 背景が黒くなってしまう？</b>
+      「写真」として送信すると、Telegramによって透過が削除されます。
+      → PNGを<b>ファイル</b>（📎 クリップ）として送信してください。
+
+      <b>🔄 変更が反映されない？</b>
+      Telegramがステッカーをキャッシュしています。約1時間待つか、アプリを再起動してください。
+
+      <b>📹 動画が動かない？</b>
+      対応していない形式の可能性があります。MP4に変換するか、「動画」ではなく「ファイル」として送信してみてください。
+
+      <b>🗑 ステッカーを削除するには？</b>
+      /delete を送信し、削除したいステッカーをタップしてください。
+
+      <b>🤏 ステッカーが小さすぎる？</b>
+      送信前に画像を正方形（1:1）にトリミングしてください。
+
+      <b>🔗 リンクから「_by_fStikBot」を削除できますか？</b>
+      削除できません。どのボットで作成されたかを識別するため、Telegramの仕様で必須となっています。当ボットではなくプラットフォーム側のルールです。
+
+      <b>💎 Premiumは必要ですか？</b>
+      • パックの作成：無料
+      • ステッカーの使用：無料
+      • カスタム絵文字の送信：Premium限定（Telegramの仕様）
+
+      <b>他にご質問がありますか？</b> @fStikCommunity
+    btn:
+      open: '📖 ガイドを開く'
+      create: '🎨 ステッカー作成'
+      manage: '📁 パック管理'
+      catalog: '🔍 検索と公開'
+      boost: '⚡ Boostと機能'
+      problems: '❓ お困りですか？'
+      back: '← 戻る'
+  inline:
+    switch_pm: '📁 パックを選択'
+  lang:
+    choose: |
+      🌐 言語を選択してください
+
+      翻訳に参加する：https://crwd.in/fStikBot
+  restore: |
+    <b>♻️ パックの復元</b>
+
+    復元したいパックのリンクを送信してください。
+  copy: |
+    <b>📋 パックのコピー</b>
+
+    コピーしたいパックのリンクを送信してください。
+  report: |
+    <b>🚨 通報</b>
+
+    規約に違反するパックを見つけましたか？リンクを @StickersReportBot に送信してください。
+  packs:
+    info: |
+      <b>📁 マイパック</b>
+    types:
+      regular: ステッカー
+      custom_emoji: 絵文字
+      inline: インライン
+      shared: '👥 共有'
+    empty: |
+      パックはまだありません。最初のパックを作成しましょう → /new
+    inline_title: インラインパック
+    select_group_pack_info: |
+      <b>📁 パックを選択</b>
+
+      管理者は下のボタンからグループ用パックを選択できます。
+    select_group_pack: パックを選択
+    hidden_btn: '🗄 非表示'
+    hidden_info: |
+      <b>🗄 非表示のパック</b>
+
+      パックをタップすると、復元または削除できます。
+    hidden_empty: '非表示のパックはありません。'
+    group_admin_only: 'グループパックを選択できるのは管理者のみです。'
+  emoji:
+    info: |
+      現在のパックのデフォルト絵文字を変更するには、<code>/emoji</code> の後に半角スペースを空けて絵文字を送信してください
+
+      例：<code>/emoji 🌟</code>
+    no_pack_selected: |
+      まず /packs でパックを選択してから、/emoji 🌟 を送信してください
+    done: 絵文字を変更しました。
+    error: 絵文字の変更中にエラーが発生しました！
+  round_video:
+    enabled: |
+      動画の角が丸くなります
+    disabled: |
+      動画の角を丸くしません
+  paysupport: |
+    <b>💳 お支払いに関するお問い合わせ</b>
+
+    開発者にご連絡ください：@ly_oBot
+  mosaic:
+    enter: |
+      🧩 <b>${packTitle}</b> のモザイク
+
+      写真を送信してください。絵文字のグリッドに分割します。
+    no_pack: |
+      モザイク機能はカスタム絵文字パックで使用できます。
+      以下からご自身のパックを選択するか、新規作成してください。
+    choose_grid: |
+      📐 グリッドサイズを選択してください：
+    btn:
+      recommended: "✅ ${rows}×${cols}"
+      option: "${rows}×${cols} · ${total}個"
+      custom: "✏️ サイズ指定"
+      cancel: "← キャンセル"
+      exit: "🚪 モザイクを終了"
+      undo: "🗑 モザイクを削除"
+    custom_prompt: |
+      グリッドサイズを入力してください（例：3x4）：
+    custom_invalid: |
+      形式が正しくありません。例：3x4。行1〜10、列1〜10、合計50個までです。
+    no_space: |
+      パックの空き枠が足りません。空き：${freeSlots}枠、必要：${total}枠。
+      より小さいグリッドを選択するか、/new で新しいパックを作成してください。
+    blurry_warning: |
+      ⚠️ 画像が小さすぎます。このグリッドサイズでは粗くなる可能性があります。
+    uploading: "⏳ アップロード中 ${current}/${total}..."
+    done: |
+      ✅ ${rows}×${cols} のモザイクをパックに追加しました！
+    done_link: "📦 パックを使う"
+    undo_done: |
+      🗑 モザイクを削除しました（パックから絵文字 ${count} 個を削除）。
+    undo_failed: |
+      ❌ 一部の絵文字を削除できませんでした。手動で削除してください。
+    wait_photo: |
+      別の写真を送信するか、「モザイクを終了」をタップしてください。
+    reject_animated: |
+      アニメーションステッカーや動画ステッカーには対応していません。静止画ステッカー、写真、またはPNG/JPEG/WebPファイルを送信してください。
+    reject_document: |
+      対応しているのは画像（JPEG/PNG/WebP）のみです。対応形式のファイルを送信してください。
+    reject_media: |
+      アニメーションや動画には対応していません。静止画ステッカー、写真、またはPNG/JPEG/WebPファイルを送信してください。
+donate:
+  menu: |
+    <b>⭐ ボットを支援</b>
+
+    <b>残高：</b>${balance} クレジット
+    1クレジット = パック1つをブースト
+
+    <b>Boostの特典：</b>
+    • パック名に「<code>${titleSuffix}</code>」が付かない
+    • パック名を最大64文字まで設定可能（通常は35文字）
+    • 最長35秒の動画
+    • 優先変換キュー
+    • 複数のステッカーを同時に追加
+    • 広告の非表示
+
+    <b>何クレジット購入しますか？</b>
+  invoice_title: '${amount} クレジット'
+  btn:
+    donate: '☕ 支援する'
+  topup: |
+    <b>購入するクレジット数を入力してください：</b>
+  description: |
+    クレジットを購入すると、ボットの開発を支援しながら追加機能をご利用いただけます
+  update: |
+    <b>🔄 残高の更新</b>
+
+    残高：<code>${balance}</code> クレジット（<code>${amount}</code> クレジット追加）
+  error:
+    already_donated: |
+      このお支払いのクレジットはすでに受け取り済みです
+    already_paid: お支払いはすでに完了しています
+    not_found: お支払いが見つかりません
+    user_not_found: ユーザーが見つかりません
+    error: |
+      お支払いの処理中にエラーが発生しました
+    canceled: |
+      お支払いがキャンセルされました
+coedit:
+  info: |
+    <b>👥 共同編集</b> <a href="${link}">${title}</a>
+
+    このリンクを開いた人は誰でもパックに参加できます：
+    <code>${colink}</code>
+
+    <b>新規メンバーの権限：</b>${defaultRole}
+    <b>メンバー数：</b>${count}
+  no_editors: |
+    なし
+  btn:
+    send: '📤 リンクを送信'
+    reset: '🔁 リンクをリセット'
+    activity: '🧾 履歴'
+    default_role: '⚙️ 新規：${role}'
+    clear: '🧹 全員を削除'
+    clear_confirm: '⚠️ 全員を削除する'
+    role_editor: '✏️ 追加と削除'
+    role_contributor: '➕ 追加のみ'
+    remove: '🚫 アクセス権を削除'
+    leave: '🚪 パックから退出'
+    back: '‹ 戻る'
+  roles:
+    editor: '追加と削除'
+    contributor: '追加のみ'
+  share: |
+    リンクを開いて「開始」をタップすると、パック「${title}」を共同編集できます
+  reset: |
+    <b>🔁 リンクをリセットしました。</b>古いリンクは無効化されましたが、参加済みのメンバーはそのまま利用できます。
+  member: |
+    <b>👤 ${name}</b>
+
+    <b>権限：</b>${role}
+    <b>参加日：</b>${date}
+    <b>過去30日間の操作：</b>${actions}
+  clear_confirm: |
+    <b>${title}</b> からすべてのメンバー（${count}人）を削除しますか？リンクもリセットされます。
+  cleared: 'メンバー全員を削除し、リンクをリセットしました。'
+  joined: '👥 <b>${title}</b> に参加しました。あなたの権限：${role}。'
+  joined_notice: |
+    👥 ${name} さんが共同編集リンクから <a href="${link}">${title}</a> に参加しました。
+
+    メンバー管理：/packs → パックを選択 → 👥 共同編集
+  left: '🚪 <b>${title}</b> から退出しました。'
+  left_notice: '🚪 ${name} さんが <b>${title}</b> から退出しました。'
+  removed_notice: '<b>${title}</b> の共同編集から削除されました。'
+  role_notice: '<b>${title}</b> での権限が「${role}」に変更されました。'
+  no_access: 'このパックへのアクセス権がなくなりました。/packs で別のパックを選択してください。'
+  no_rights: 'このパックでの権限では、この操作を実行できません。'
+  your_role: '👥 あなたの権限：${role}'
+  activity: |
+    <b>🧾 履歴</b> — <a href="${link}">${title}</a>
+
+    ${entries}
+  activity_empty: '<i>まだ履歴はありません。</i>'
+  actions:
+    add: '➕ ステッカーを追加：${count}'
+    delete: '🗑 ステッカーを削除'
+    restore: '♻️ ステッカーを復元'
+    emoji: '😀 絵文字を変更'
+    join: '👋 参加'
+    leave: '🚪 退出'
+    removed: '🚫 ${target} を削除'
+    role: '🔧 ${target}：${role}'
+    reset: '🔁 リンクをリセット'
+    clear: '🧹 全員を削除（${count}）'
+callback:
+  pack:
+    answerCbQuer:
+      not_found: パックが見つかりません
+      not_owner: あなたのパックではありません
+      hidden: パックを非表示にしました
+      restored: パックを復元しました
+    set_pack: |
+      ✅ <a href="${link}">${title}</a> を選択しました
+
+      写真・動画・ステッカーを送信して追加してください。
+    set_inline_pack: |
+      ✅ <u>${title}</u> を選択しました
+
+      使い方：どのチャットでも <code>@${botUsername} </code>と入力してください。
+    boost:
+      info: |
+        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>：${boostStatus}
+      status:
+        on: 有効
+        off: 無効
+    hidden: パック <a href="${link}">${title}</a> を一覧から非表示にしました。
+    restored: パック <a href="${link}">${title}</a> を一覧に復元しました。
+    studio_hint: 'スタジオは任意です。これはすべてこのボットでもできます。'
+    btn:
+      hide: '👁 パックを非表示'
+      delete: '🗑 パックを削除'
+      restore: '✅ 復元'
+      use_pack: '📦 パックを使う'
+      boost: '⚡ Boost'
+      frame: '🖼 フレーム'
+      rename: '✏️ 名前を変更'
+      search_gif: '🔎 GIF検索'
+      coedit: '👥 共同編集'
+      open_studio: '🎨 スタジオで開く'
+      catalog_add: '🗂 カタログに公開'
+      catalog_edit: '📝 カタログで編集'
+      catalog_delete: '🗑 カタログから削除'
+      catalog_share: '🔗️️ 共有'
+      catalog_open: '📂 カタログで開く'
+      mosaic: '🧩 モザイク'
+    error:
+      not_found: |
+        ステッカーが見つかりませんでした。
+      invalid_png: |
+        有効なPNG画像ではありません。PNGに変換してから送信してください。
+      invalid_dimensions: |
+        ステッカーのサイズが無効です。ステッカーは512×512ピクセルである必要があります。
+      invalid_animated: |
+        TelegramのアニメーションステッカーはTGS形式のみ対応しています。GIFやMP4は動画として送信してください（動画ステッカーに変換されます）。
+      invalid_video: |
+        動画ファイルの形式が正しくありません（WEBM形式が必要です）。
+      restore: |
+        パックを復元できません。
+      copy: |
+        パックが見つかりません。
+    select_group:
+      success: |
+        パック <a href="${link}">${title}</a> をグループ用に選択しました。
+      access_rights:
+        add: グループパックにステッカーを追加できるのは誰ですか？
+        delete: グループパックからステッカーを削除できるのは誰ですか？
+        rights:
+          all: 全員
+          admins: 管理者のみ
+      error: |
+        パックが見つかりません。
+  sticker:
+    answerCbQuery:
+      in_progress: |
+        ⏳ 追加中…
+      delete: パックからステッカーを削除しました。
+      restored: 現在のパックにステッカーを保存しました。
+    delete: パックからステッカーを削除しました。
+    restored: 現在のパックにステッカーを保存しました。
+    btn:
+      delete: '🗑 削除'
+      copy: '🌟 コピー'
+      restore: '✅ 復元'
+    error:
+      not_found: |
+        ステッカーが見つかりませんでした。
+      invalid_png: |
+        有効なPNG画像ではありません。PNGに変換してから送信してください。
+      invalid_dimensions: |
+        ステッカーのサイズが無効です。ステッカーは512×512ピクセルである必要があります。
+      invalid_animated: |
+        TelegramのアニメーションステッカーはTGS形式のみ対応しています。GIFやMP4は動画として送信してください（動画ステッカーに変換されます）。
+      invalid_video: |
+        動画ファイルの形式が正しくありません（WEBM形式が必要です）。
+  group_settings:
+    success: |
+      グループ設定を更新しました。
+sticker:
+  add:
+    rate_limit_wait: |
+      ⏳ Telegramから${seconds}秒待つよう求められています。自動で追加するので、もう一度送る必要はありません。
+    ok: |
+      ✅ <a href="${link}">${title}</a> に追加しました
+
+      <i>このステッカーに設定する絵文字を送信できます</i>
+    ok_inline: |
+      ✅ <u>${title}</u> に追加しました
+    ok_repainting_notice: |
+      ⚠️ これは単色絵文字です。通常のパックでは白いままなので、明るい背景ではほとんど見えなくなります。
+      テキストの色に合わせて色が変わるようにするには、/new から「🎨 アダプティブ絵文字」パックを個別に作成してください。
+    send_emoji: このステッカーに設定する絵文字を送信してください
+    converting_process: |
+      ⏳ 変換中：${progress}/${total}
+
+      <i>Boostで優先処理 → /donate</i>
+    catalog_offer: |
+      <a href="${link}">${title}</a> を共有しませんか？
+      カタログに公開すると、他のユーザーが見つけられるようになります。
+    quote: |
+      このメッセージから引用ステッカーを作成するには @QuotlyBot を使用してください
+    error:
+      rate_limit_long: |
+        ⏳ Telegramがあなたのパックへのステッカー追加を約${minutes}分間一時停止しています。これはボットではなくTelegram自体の制限です。しばらくしてからファイルを送り直してください。
+      in_progress: |
+        ⏳ このファイルは現在パックに追加中です。結果はここに届きます。もう一度送る必要はありません。
+      unconfirmed: |
+        ⚠️ Telegramが追加を確認できませんでした。ステッカーはすでにパックに入っているかもしれません。ファイルを送り直す前にパックを確認してください。
+      reply: |
+        ステッカーに返信してください。
+      no_selected_pack: |
+        <b>まずはステッカー用のパックを選びましょう</b>
+
+        新規作成すると、すぐにこのファイルが追加されます。
+      no_selected_group_pack: |
+        <b>グループパックが選択されていません</b>
+
+        /packs でパックを選択してください
+      no_rights: |
+        このパックにステッカーを追加する権限がありません。
+      stickers_too_much: |
+        このパックのステッカー数が上限に達しました。
+
+        /new で新しいパックを作成できます。
+      have_already: |
+        <b>このステッカーはすでにパックに含まれています</b>
+
+        絵文字を変更する場合は、次のメッセージで絵文字を送信してください。
+      stickerset_invalid: |
+        選択中のステッカーパックにアクセスできません。
+
+        別のステッカーパックを作成（/new）または選択（/packs）してください。
+      invalid_png: |
+        有効なPNG画像ではありません。PNGに変換してから送信してください。
+      invalid_dimensions: |
+        ステッカーのサイズが無効です。ステッカーは512×512ピクセルである必要があります。
+      invalid_animated: |
+        TelegramのアニメーションステッカーはTGS形式のみ対応しています。GIFやMP4は動画として送信してください（動画ステッカーに変換されます）。
+      animated_too_big: |
+        パックのサイズに合わせると、このアニメーションステッカーはTelegramの上限（64 KB）を超えてしまうため、追加できません。
+      invalid_video: |
+        動画ファイルの形式が正しくありません（WEBM形式が必要です）。
+      file_type:
+        unknown: |
+          対応していないファイル形式です。
+
+          写真、動画、GIF、ステッカー、または画像ファイルを送信してください。
+      wait_load: |
+        ⏳ 前のファイルを処理中です...
+      timeout: |
+        ⚠️ 現在アクセスが集中しています。数分後にもう一度お試しください。
+      convert: |
+        動画を変換できませんでした。
+
+        MP4形式を試すか、もう一度送信してください。
+      too_big: |
+
+        ファイルが大きすぎて処理できません。画質を下げるか、再生時間を短くしてから送信してください。
+      sticker_not_found: |
+
+        ステッカーが見つかりませんでした。正しいパックにあるか確認するか、もう一度追加してみてください。
+      invalid_image: |
+
+        この画像を処理できませんでした。別のファイルまたは形式でお試しください。
+      queue_full: '⏳ 一度に送信されたファイルが多すぎます。処理中のファイルが終わるのを待ってから、残りを送信してください。'
+    album_progress: '⏳ アルバムを追加中：${current}/${total}'
+    album_done: '✅ ${total}件中${added}件を <a href="${link}">${title}</a> に追加しました'
+    album_converting: '⏳ 残り${count}件は動画です：変換が完了次第、1件ずつお知らせします。'
+    album_duplicates: '♻️ すでにパックにあるもの：${count}件'
+    album_failed: '⚠️ 追加できなかったもの：${count}件'
+  link:
+    btn_add: '➕ 自分のパックに追加'
+    btn_pack: '📦 パック全体'
+    pack_not_found: |
+      このパックはもうありません。削除されたか、名前が変わりました。
+    sticker_not_found: |
+      このステッカーは <a href="${link}">${title}</a> にもうありません。
+news:
+  join: |
+    📢 <a href="${link}">チャンネルを登録</a> — ニュース、最新情報、新機能をお届けします。
+  join_btn: '📢 登録する'
+  not_joined: '🙅 チャンネルに登録されていません'
+  continue: '✅ 続ける'
+userAbout:
+  help: |
+    <b>🧑‍🎨 ユーザー情報</b>
+
+    ユーザーとそのステッカーパックの情報を確認できます
+
+    ユーザーの情報を確認するには、下のボタンを使うか、そのユーザーのメッセージを転送してください
+  result: |
+    <b>🧑‍🎨 ユーザー情報</b>
+    <b>🆔 ユーザーID：</b><code>${userId}</code>
+    <b>🎨 このユーザーのパック：</b>
+    ${packs}
+  no_packs: |
+    <i>この作者のパック情報はありません</i>
+  forward_hidden: |
+    このユーザーは転送メッセージからのリンクを非公開にしています。下のボタンからステッカーパックを確認してください。
+  select_user: '🧑‍🎨 ユーザーを選択'
+scenes:
+  new_pack:
+    pack_type: |
+      <b>どの種類のパックを作成しますか？</b>
+
+      <b>🖼 ステッカー</b> — チャットで送信する通常のステッカーです。
+      <b>✨ 絵文字</b> — テキスト内で使用できるカスタム絵文字です。送信できるのはTelegram Premiumユーザーのみです。
+      <b>🎨 アダプティブ絵文字</b> — 単色で描かれ、テキストの色に合わせて自動で色が変わる絵文字です。
+    regular: '🖼 ステッカー'
+    custom_emoji: '✨ 絵文字'
+    custom_emoji_adaptive: '🎨 アダプティブ絵文字'
+    pack_title: |
+      <b>パックの名前</b>
+
+      全員に公開されます。名前を入力するか、下の候補から選んでください。
+      <i>この名前をもとにパックのリンクを生成します。</i>
+    pack_name: |
+      <b>パックのリンク</b>
+
+      半角英数字と <code>_</code> のみ使用できます。例：t.me/addstickers/<u>MyStickers</u>
+    ok: |
+      ✅ パックを作成しました：<a href="${link}">${title}</a>
+
+      写真・動画・ステッカーを送信して追加してください。
+    error:
+      title_long: 名前は${max}文字以内にしてください。
+      name_long: リンクは${max}文字以内にしてください。
+      inline_exists: |
+        インラインパック <b>${title}</b> はすでに存在します。
+
+        インラインパックは1つしか作成できません。新しく作成すると現在のパックが上書きされます。
+        現在選択されていますので、そのままステッカーを追加してください。
+      telegram:
+        name_invalid: このリンクは使用できません。
+        name_occupied: このリンクはすでに使用されています。別のリンクをお試しください。
+        upload_failed: |
+          Telegramにステッカーをアップロードできません。
+
+          しばらくしてからもう一度お試しください。
+    btn:
+      custom_link: '🔗 リンクを自分で指定'
+    custom_link_on: '了解しました — パックの名前を送信してください。その後にリンクをお聞きします。'
+  copy:
+    enter: |
+      まず、コピー先となる新しいパックを作成しましょう。
+    progress: |
+      ⏳ コピー中：${current}/${total}
+    done: |
+      ✅ <a href="${link}">${title}</a> にコピーしました
+    done_partial: |
+      ⚠️ <a href="${link}">${title}</a> にコピーしました
+
+      ${success}個のステッカーをコピーしました（${failed}個失敗）。
+    done_pending: |
+      ✅ <a href="${link}">${title}</a> にコピーしました
+
+      ${success}個のステッカーをコピーしました（${pending}本の動画を処理中）。
+    done_partial_pending: |
+      ⚠️ <a href="${link}">${title}</a> にコピーしました
+
+      ${success}個のステッカーをコピーしました（${failed}個失敗、${pending}本の動画を処理中）。
+    pay: |
+      <b>パックの変換</b>
+
+      パックの種類を変更するには1クレジットが必要です
+
+      <b>現在の残高：</b>${balance} クレジット
+
+      クレジットを購入：/donate
+    pay_btn: '✅ 確定する'
+    error:
+      all_failed: |
+        ❌ <a href="${originalLink}">${originalTitle}</a> からステッカーを1つもコピーできませんでした。
+
+        パックは作成されませんでした。
+      premium: |
+        申し訳ありません。この機能はボットを支援していただいた方のみご利用いただけます。
+
+        /donate からご支援いただけます。
+    title: |
+      <b>📋 <a href="${originalLink}">${originalTitle}</a> をコピー</b>（${count}）
+
+      コピー先の名前を入力するか、以下から選択してください。
+    btn:
+      change_type: '🔄 パックの種類を変更'
+    created: |
+      ✅ パックを作成しました：<a href="${link}">${title}</a>
+
+      ステッカーをコピーしています — 完了次第お知らせします。
+  original:
+    enter: |
+      <b>🔎 元ファイルを探す</b>
+
+      ステッカーを送信してください — どのパックからコピーされたかをお調べします。
+      元ファイルが見つからない場合は、ファイル（PNG/WEBM）をお送りします。
+    source_found: |
+      🔎 コピー元：<a href="${link}">${title}</a>
+    error:
+      not_found: |
+        元ファイルが見つかりませんでした。ステッカーのファイルはこちらです：
+  delete:
+    enter: |
+      <b>🗑 ステッカーを削除</b>
+
+      ステッカーを送信すると、すぐにパックから削除します（後から復元可能）。続けて何枚でも送信できます。
+    confirm: |
+      このステッカーをパックから削除しますか？
+    error:
+      not_found: |
+        データベースにステッカーが見つかりません。このボットで作成されたものではない可能性があります。
+  rename:
+    enter_name: |
+      <a href="${link}">${title}</a> の新しい名前：
+    success: |
+      ✅ 名前を変更しました：<a href="${link}">${title}</a>
+    boost_notice: |
+      Boostで「${titleSuffix}」を削除できます → /donate
+  packAbout:
+    enter: |
+      <b>🔎 ステッカーの作者</b>
+
+      ステッカーを送信すると、パック、作者、その作者の他のパックを表示します。
+      メッセージを転送すると、その人のパックを表示します。
+    not_found: |
+      ステッカーが見つかりませんでした。
+    btn:
+      download: '📎 ファイルを保存'
+      show_all_packs: '📦 すべてのパック（${count}）'
+    result: |
+      <b>📦 パック：</b><a href="${link}">${name}</a>
+      🔢 ステッカー数：<code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
+
+      🧑‍🎨 作者ID：<code>${ownerId}</code>
+      ${mention}
+
+      <b>🎨 この作者の他のパック：</b>
+      ${otherPacks}
+    no_other_packs: |
+      <i>この作者の他のパック情報はありません</i>
+    unknown_owner: '<i>不明</i>'
+    hidden: '<i>[非公開]</i>'
+  boost:
+    sure: |
+      <a href="${link}">${title}</a> をブーストしますか？
+
+      <b>価格：</b>1クレジット
+      <b>残高：</b>${balance} クレジット
+    btn:
+      buy: '⭐ クレジットを購入'
+      yes: '⚡ Boost'
+      no: 'キャンセル'
+    canceled: |
+      キャンセルしました
+    success: |
+      ⚡ <a href="${link}">${title}</a> — Boostを有効にしました！
+
+      <b>解放された機能：</b>
+      • 名前の変更後に末尾の「${titleSuffix}」が付かなくなります
+      • パック名を最大64文字まで設定可能（通常は35文字）
+      • 最長35秒の動画
+      • 優先変換キュー
+      • 複数のステッカーを同時に追加
+
+      <i>末尾の表記を外すには、パックのメニューで「✏️ 名前を変更」をタップしてください。</i>
+    error:
+      too_fast: 操作が早すぎます — 1秒待ってから再試行してください。
+      not_enough_credits: |
+        クレジットが足りません。/donate
+      already_boosted: |
+        すでにブーストされています。
+  catalog:
+    publish:
+      publish_new: |
+        👌 <b>公開したいパックのステッカーを送信してください</b>
+
+        <i>他で作成されたものでも、ご自身のパックであれば公開できます</i>
+      owner_proof: |
+        <b>このパックの作者であることを確認するため、以下の手順を行ってください：</b>
+        1. @Stickers ボットを開く
+        2. <code>/packstats</code> コマンドを送信
+        3. 対象のパックを選択
+        4. 受信したメッセージを当ボットに転送
+      publish_new_access_denied: |
+        これはあなたのパックではありません。
+
+        公開できるのはご自身のパックのみです
+      banned: |
+        この機能の利用が制限されています。
+        管理者にお問い合わせください。
+      enter: |
+        <a href="${link}">${title}</a> をカタログに公開しますか？
+
+        他のユーザーが名前やタグからあなたのパックを見つけられるようになります。
+
+        <b>ルール：</b>
+        • 幅広いユーザー向けの質の高いパックのみ
+        • 個人写真やプライベートな内容は禁止
+        • 違法な内容は禁止
+      continue_button: '続ける'
+      enter_description: |
+        <b>他のユーザーが見つけやすいように、パックの簡単な説明を入力してください</b>
+
+        <i>ハッシュタグでカテゴリーを指定することもできます [#]</i>
+        <i>例：#アニメ #ミーム #動物 #かわいい #kpop #おもしろ #猫 #ゲーム</i>
+      current_description: |
+
+        <b>現在の説明：</b><i>${description}</i>
+      keep_description: '✅ 現在の説明を維持'
+      select_language: |
+        <b>パックの対象言語を選択してください：</b>
+        <i>複数選択できます</i>
+      button_all_languages: 'すべての言語'
+      button_confirm_language: '確定'
+      set_safe: |
+        <b>このパックは誰でも安心して見られますか？</b>
+        <i>成人向け（18+）、暴力表現、その他の過激なコンテンツを含まないことを確認してください</i>
+      button_safe:
+        safe: '✅ はい（18+なし）'
+        not_safe: '🔞 いいえ（18+コンテンツあり）'
+      no_tags: 未設定
+      confirm: |
+        <b>ステッカーパック「<a href="${link}">${title}</a>」の公開確認</b>
+
+        <b>説明：</b><i>${description}</i>
+
+        <b>タグ：</b>${tags}
+        <b>言語：</b>${languages}
+      button_confirm: '✅ 公開を確定'
+      success: |
+        公開が完了しました！カタログに登録され、他のユーザーが見つけられるようになりました。
+
+        パック情報は /packs から編集できます。
+
+        <i>パックの利用統計は公式の @Stickers ボットで確認できます</i>
+    unpublish:
+      success: |
+        パックをカタログから削除しました。
+  delete_pack:
+    enter: |
+      ⚠️ <a href="${link}">${title}</a> を完全に削除しますか？
+
+      確定するには「${confirm}」を、中止する場合は「キャンセル」をタップしてください。
+    confirm: 'はい、削除します'
+    success: |
+      🗑 パックを削除しました
+    error:
+      - エラーが発生しました。
+  frame:
+    no_sticker_set: |
+      パックが選択されていません。/packs でパックを選択してから再度コマンドを実行してください。
+    no_video: |
+      フレームは動画パックにのみ追加できます。
+    select_type: |
+      <a href="${example}">&#8203;</a><b>ステッカーのフレームを選択してください：</b>
+
+      <code>lite</code> — 角丸ほぼなし
+      <code>medium</code> — 少し丸い角
+      <code>rounded</code> — 大きく丸い角
+      <code>square</code> — 角丸なし（四角形）
+      <code>circle</code> — 円形
+
+      <i>フレームは /frame コマンドでいつでも変更できます</i>
+    types:
+      lite: '1. Lite'
+      medium: '2. Medium'
+      rounded: '3. Rounded'
+      square: '4. 四角'
+      circle: '5. Circle'
+    selected: |
+      <b>選択したフレーム：</b>${type}
+  photoClear:
+    enter: |
+      <b>✂️ 背景を削除</b>
+
+      写真を送信すると、背景を削除したPNGをお返しします。
+      <i>写真用モデル：</i>
+    enter_anime: |
+      <b>✂️ 背景を削除</b>
+
+      写真を送信すると、背景を削除したPNGをお返しします。
+      <i>アニメ画像に最適です。</i>
+    choose_model: |
+      モデル：
+    web_app: WebApp — 人物写真向け
+    model:
+      ordinary: 標準 — 人物写真向け
+      general: 汎用 — あらゆる写真向け
+      anime: アニメ — アニメ画像向け
+      birefnet_general: BirefNet — あらゆる写真向け
+    add_to_set_btn: '🌟 パックに追加'
+    error: |
+      エラーが発生しました。もう一度お試しください。
+    error_timeout: |
+      ⏱ 処理に時間がかかりすぎました。時間をおいてから、またはより小さい写真でお試しください。
+    error_queue_disabled: |
+      この機能は一時的にご利用いただけません。しばらくしてからお試しください。
+    not_image: '写真、または画像ファイル（PNG、JPEG、WebP）を送信してください。'
+  videoRound:
+    enter: |
+      <b>⭕ 丸い動画に変換</b>
+
+      動画を送信すると、丸いビデオメッセージに変換します。
+    not_video: |
+      動画、GIF、動画ステッカー、またはアニメーション画像を送信してください。
+    error: |
+      変換できませんでした。別の動画をお試しください。
+    forbidden: |
+      ビデオメッセージを送信できません。プライバシー設定を確認してください（ボイスメッセージの受信許可が必要です）。
+    processing: |
+      ⏳ 変換中：${position}/${total}
+
+      <i>Boostで優先処理 → /donate</i>
+    file_too_big: |
+      ファイルサイズが大きすぎます（最大20 MB）。より小さい動画を送信してください。
+  search:
+    error:
+      not_found: |
+        見つかりませんでした。別のキーワードをお試しください。
+    enter: |
+      <b>🔍 ステッカーを検索</b>
+
+      キーワードを入力してください — カタログからパックを検索します。
+  error:
+    notFound: パックが見つかりません
+  leave: |
+    キャンセルしました
+  btn:
+    cancel: '← キャンセル'
+  unexpected: '別の操作の待機中です。上の指示に従うか、「← キャンセル」をタップしてください。'
+error:
+  stickerset_invalid: |
+    パックをご利用いただけません。Telegram側で削除された可能性があります。
+  telegram_reasons:
+    telegram_unavailable: |
+      Telegramが現在不安定なため、ファイルは追加されませんでした。1分後にもう一度送ってください。
+    sticker_not_in_set: |
+      このステッカーはパックに存在しません。すでに削除された可能性があります。
+    pack_invalid: |
+      ステッカーパックをご利用いただけません。Telegram側で削除された可能性があります。
+    pack_full: |
+      パックの空きがありません（Telegramの上限に達しました）。ステッカーをいくつか削除してから再試行してください。
+    not_pack_owner: |
+      このパックは他のユーザーのものです。編集はできません。
+    pack_name_taken: |
+      このパックのリンクはすでに使用されています。別の名前を選択してください。
+    pack_name_invalid: |
+      パックのリンク形式が無効です。半角英数字とアンダースコア（_）のみ使用できます。
+    invalid_sticker_format: |
+      このファイルはステッカーとして使用できません。形式またはサイズが正しくありません。
+    invalid_emoji: |
+      無効な絵文字です。標準のUnicode絵文字を送信してください。
+    rate_limited: |
+      Telegramの制限がかかっています。数秒待ってから再試行してください。
+    cannot_reach_user: |
+      ユーザーにメッセージを送信できません。ボットがブロックされているか、チャットを利用できません。
+  file_too_big: |
+    ファイルサイズが大きすぎます（最大20 MB）。
+  download: |
+    ファイルをダウンロードできませんでした。もう一度お試しください。
+  banned: |
+    🚫 アクセスが制限されています。お問い合わせ → @ly_oBot
+  access_denied: アクセスが拒否されました
+  unknown: |
+    エラーが発生しました。もう一度お試しください。
+
+    解決しない場合は @ly_oBot までお問い合わせください。
+  rate_limit: |
+    ⏳ リクエストが多すぎます。しばらく待ってから再試行してください。
+  rate_limit_seconds: |
+    ⏳ リクエストが多すぎます。${seconds}秒お待ちください。

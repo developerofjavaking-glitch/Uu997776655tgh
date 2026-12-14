@@ -1,0 +1,14 @@
+{
+  "mainAdminId": 66478514,
+  "logChatId": -1001665705393,
+  "stickerLinkPrefix": "t.me/addstickers/",
+  "emojiLinkPrefix": "t.me/addemoji/",
+  "charTitleMax": 35,
+  "premiumCharTitleMax": 64,
+  "catalogUrl": "https://t.me/fStikBot/catalog",
+  "catalogAppUrl": "https://play.google.com/store/search?q=fStik&c=apps",
+  "ruNewsChannel": {
+    "id": -1001653692678,
+    "link": "https://t.me/+mEtcpmaPWXcxNjFi"
+  }
+}

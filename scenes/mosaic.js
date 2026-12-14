@@ -1,0 +1,608 @@
+const Scene = require('telegraf/scenes/base')
+const Markup = require('telegraf/markup')
+const I18n = require('telegraf-i18n')
+const { getGridSuggestions } = require('../utils/mosaic-grid')
+const { generatePreview } = require('../utils/mosaic-preview')
+const { splitImage, checkMinCellSize } = require('../utils/mosaic-split')
+const { getStickerCooldown } = require('../utils/sticker-cooldown')
+const { removePlaceholderIfPending } = require('../utils/placeholder')
+const escapeHTML = require('../utils/html-escape')
+const downloadFileByUrl = require('../utils/download-file-by-url')
+const { resolveOwnerId } = require('../utils/add-sticker')
+const coedit = require('../utils/coedit')
+const sharp = require('sharp')
+
+const { match } = I18n
+
+const mosaic = new Scene('mosaic')
+
+const FALLBACK_EMOJI = ['🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜', '🔲']
+
+// Helper: build inline keyboard for grid selection
+const buildGridKeyboard = (ctx, suggestions) => {
+  const { recommended, alternatives } = suggestions
+  const buttons = []
+
+  // Row 1: recommended
+  buttons.push([
+    Markup.callbackButton(
+      ctx.i18n.t('cmd.mosaic.btn.recommended', { rows: recommended.rows, cols: recommended.cols }),
+      `mosaic:grid:${recommended.rows}:${recommended.cols}`
+    )
+  ])
+
+  // Row 2: alternatives
+  if (alternatives.length > 0) {
+    buttons.push(alternatives.map(alt =>
+      Markup.callbackButton(
+        ctx.i18n.t('cmd.mosaic.btn.option', { rows: alt.rows, cols: alt.cols, total: alt.total }),
+        `mosaic:grid:${alt.rows}:${alt.cols}`
+      )
+    ))
+  }
+
+  // Row 3: custom + cancel
+  buttons.push([
+    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.custom'), 'mosaic:custom'),
+    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.cancel'), 'mosaic:cancel')
+  ])
+
+  // Row 4: exit
+  buttons.push([
+    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.exit'), 'mosaic:exit')
+  ])
+
+  return Markup.inlineKeyboard(buttons)
+}
+
+// Not a dead end: the user's emoji packs to pick from (opening one selects it,
+// and its menu has the Mosaic button), or a new one.
+const replyNoEmojiPack = async (ctx) => {
+  const packs = await ctx.db.StickerSet.find({
+    owner: ctx.session.userInfo.id,
+    packType: 'custom_emoji',
+    create: true,
+    hide: { $ne: true },
+    deleted: { $ne: true }
+  }).sort({ updatedAt: -1 }).limit(5).select('_id title').lean()
+
+  return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.no_pack'), {
+    reply_markup: Markup.inlineKeyboard([
+      ...packs.map((pack) => [Markup.callbackButton(pack.title, `set_pack:${pack._id}`)]),
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:custom_emoji')]
+    ])
+  })
+}
+
+// --- Enter handler ---
+
+// Mosaic adds cells on behalf of the pack owner, so Telegram no longer stops a
+// non-owner: check the co-edit right here, as the regular add path does. The
+// shared public demo pack is refused outright — a grid would bypass its
+// one-write-a-minute limit.
+const canAddMosaic = async (ctx, stickerSet) => {
+  if (!stickerSet || stickerSet.deleted) return false
+  if (coedit.idOf(stickerSet.owner) === coedit.idOf(ctx.session.userInfo)) return true
+  const access = await coedit.getAccess(ctx, stickerSet)
+  return !!access && access.role !== 'public' && coedit.can(access, 'add')
+}
+
+mosaic.enter(async (ctx) => {
+  if (!ctx.session.scene) ctx.session.scene = {}
+  const state = ctx.session.scene.mosaic = {}
+
+  // Mosaic needs a custom emoji pack selected.
+  const userInfo = ctx.session.userInfo
+  const stickerSet = userInfo?.stickerSet && await ctx.db.StickerSet.findById(userInfo.stickerSet)
+  if (!stickerSet || stickerSet.deleted || stickerSet.packType !== 'custom_emoji') {
+    await ctx.scene.leave()
+    return replyNoEmojiPack(ctx)
+  }
+  if (!await canAddMosaic(ctx, stickerSet)) {
+    await ctx.scene.leave()
+    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_access'))
+  }
+
+  state.packId = stickerSet.id
+  state.packName = stickerSet.name
+
+  await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.enter', {
+    // Unescaped, a pack title with < or & broke entity parsing: the user got
+    // nothing while the scene was already active, with no exit keyboard.
+    packTitle: escapeHTML(stickerSet.title)
+  }), {
+    reply_markup: Markup.keyboard([
+      [{ text: ctx.i18n.t('cmd.mosaic.btn.exit') }]
+    ]).resize()
+  })
+})
+
+// Normalize any accepted message into { fileId, width, height } or { error: <i18n-key> }.
+// For documents, width/height come from the optional thumb — may be null, caller reads from buffer.
+const IMAGE_DOCUMENT_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+
+const getMosaicSource = (message) => {
+  if (message.photo && message.photo.length > 0) {
+    const largest = message.photo[message.photo.length - 1]
+    return { fileId: largest.file_id, width: largest.width, height: largest.height }
+  }
+
+  if (message.sticker) {
+    if (message.sticker.is_animated || message.sticker.is_video) {
+      return { error: 'cmd.mosaic.reject_animated' }
+    }
+    return {
+      fileId: message.sticker.file_id,
+      width: message.sticker.width,
+      height: message.sticker.height
+    }
+  }
+
+  if (message.document) {
+    const mime = message.document.mime_type
+    if (!mime || !IMAGE_DOCUMENT_MIMES.has(mime)) {
+      return { error: 'cmd.mosaic.reject_document' }
+    }
+    // Bot API 6.6 renamed thumb → thumbnail; thumb kept as a fallback.
+    const thumb = message.document.thumbnail ?? message.document.thumb
+
+    return {
+      fileId: message.document.file_id,
+      width: thumb ? thumb.width : null,
+      height: thumb ? thumb.height : null
+    }
+  }
+
+  // Should not be reachable — handler only binds to photo/document/sticker.
+  return { error: 'cmd.mosaic.reject_media' }
+}
+
+// --- Photo handler ---
+
+mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+  // /cancel or any command nulls session.scene while the awaits below run,
+  // so the handler keeps its own reference to the wizard state.
+  const state = ctx.session.scene.mosaic
+
+  // Block new input while uploading
+  if (state.uploading || activeUploads.has(ctx.from.id)) {
+    const { current = 0, total = '…' } = state.progress || {}
+    return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.uploading', { current, total }))
+  }
+
+  const source = getMosaicSource(ctx.message)
+  if (source.error) {
+    return ctx.replyWithHTML(ctx.i18n.t(source.error))
+  }
+
+  // Download + decode + preview. Wrap in try/catch so the user gets a
+  // specific "download/decode failed" message instead of the generic
+  // bot.catch "unknown error" fallback when a Telegram file times out
+  // or sharp fails to parse the input.
+  let imageBuffer, width, height, previewBuffer, suggestions
+  let stickerSet, freeSlots
+  try {
+    const fileUrl = await ctx.telegram.getFileLink(source.fileId)
+    imageBuffer = await downloadFileByUrl(fileUrl.href || fileUrl)
+
+    // Documents don't carry width/height on the message itself — read from buffer.
+    ;({ width, height } = source)
+    if (!width || !height) {
+      const meta = await sharp(imageBuffer).metadata()
+      width = meta.width
+      height = meta.height
+    }
+
+    stickerSet = await ctx.db.StickerSet.findById(state.packId)
+    const currentCount = await ctx.db.Sticker.countDocuments({
+      stickerSet: stickerSet.id,
+      deleted: false
+    })
+    freeSlots = 200 - currentCount
+
+    suggestions = getGridSuggestions(width, height, freeSlots)
+
+    if (suggestions.type === 'no_space') {
+      await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.no_space', { freeSlots, total: 4 }))
+      return
+    }
+
+    previewBuffer = await generatePreview(imageBuffer, suggestions.recommended.rows, suggestions.recommended.cols)
+  } catch (err) {
+    console.error('[mosaic] preview prep failed:', err.message)
+    // Messages from utils/download-file-by-url.js: "File too large",
+    // "Download timeout", "Download failed with status N".
+    const key = /too large|timeout|download/i.test(err.message)
+      ? 'sticker.add.error.convert'
+      : 'sticker.add.error.invalid_image'
+    return ctx.replyWithHTML(ctx.i18n.t(key))
+  }
+
+  // Store in scene state
+  state.photoFileId = source.fileId
+  state.photoWidth = width
+  state.photoHeight = height
+  state.freeSlots = freeSlots
+
+  const { recommended } = suggestions
+
+  // Check for blurry warning
+  const isBlurry = !checkMinCellSize(width, height, recommended.rows, recommended.cols)
+  const blurryText = isBlurry ? '\n' + ctx.i18n.t('cmd.mosaic.blurry_warning') : ''
+
+  const msg = await ctx.replyWithPhoto(
+    { source: previewBuffer },
+    {
+      caption: ctx.i18n.t('cmd.mosaic.choose_grid') + blurryText,
+      parse_mode: 'HTML',
+      reply_markup: buildGridKeyboard(ctx, suggestions)
+    }
+  )
+
+  state.previewMessageId = msg.message_id
+})
+
+// --- Reject animated/video inputs ---
+
+mosaic.on(['animation', 'video', 'video_note'], async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+  if (ctx.session.scene.mosaic.uploading) return
+  await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.reject_media'))
+})
+
+// --- Shared processMosaic function ---
+
+// Users with a mosaic upload in flight. state.uploading alone isn't enough:
+// leaving and re-entering the scene mid-upload creates a fresh state, and a
+// second upload would interleave cells and break the rollback's slice(-n).
+const activeUploads = new Set()
+
+const processMosaic = async (ctx, rows, cols) => {
+  const state = ctx.session.scene.mosaic
+  const total = rows * cols
+
+  // Lock: prevent concurrent processing
+  if (state.uploading || activeUploads.has(ctx.from.id)) {
+    return
+  }
+
+  if (!state.photoFileId) {
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.wait_photo'))
+    return
+  }
+
+  state.uploading = true
+  activeUploads.add(ctx.from.id)
+
+  try {
+    // Access may have changed since the scene was entered.
+    const stickerSet = await ctx.db.StickerSet.findById(state.packId)
+    if (!await canAddMosaic(ctx, stickerSet)) {
+      await ctx.replyWithHTML(ctx.i18n.t('coedit.no_access'))
+      return
+    }
+
+    // Telegram only accepts adds on behalf of the pack's owner, and the 429
+    // cooldowns are kept per that user id.
+    const ownerId = await resolveOwnerId(ctx, stickerSet)
+
+    // Pre-check: in a 429 cooldown every single cell would fail. Better to
+    // bail here with a clear "wait N seconds" than half-upload and roll back.
+    const cooldown = getStickerCooldown(ownerId, { upload: true })
+    if (cooldown > 0) {
+      await ctx.replyWithHTML(ctx.i18n.t('error.rate_limit_seconds', { seconds: cooldown }))
+      return
+    }
+
+    // The cells can only be told apart from other stickers by being new since
+    // this snapshot: uploadStickerFile's file_unique_id differs from the one
+    // getStickerSet reports. In a shared pack someone else may add meanwhile,
+    // so "the last N stickers" is not proof — only an exact count of new ones.
+    const before = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name }).catch(() => null)
+    if (!before) {
+      await ctx.replyWithHTML(ctx.i18n.t('sticker.add.error.stickerset_invalid'))
+      return
+    }
+    const existing = new Set(before.stickers.map((s) => s.file_unique_id))
+    const newSince = (set) => set.stickers.filter((s) => !existing.has(s.file_unique_id))
+
+    // Download photo again (not stored in session)
+    const fileUrl = await ctx.telegram.getFileLink(state.photoFileId)
+    const imageBuffer = await downloadFileByUrl(fileUrl.href || fileUrl)
+
+    // Send progress message
+    const progressMsg = await ctx.replyWithHTML(
+      ctx.i18n.t('cmd.mosaic.uploading', { current: 0, total })
+    )
+
+    // Split image
+    const cells = await splitImage(imageBuffer, rows, cols)
+
+    // Upload all cells to the pack
+    const uploadedIds = []
+    const uploadedFileIds = []
+    let uploadedCount = 0
+
+    for (let i = 0; i < cells.length; i++) {
+      const r = Math.floor(i / cols) + 1
+      const c = (i % cols) + 1
+      const fallbackEmoji = FALLBACK_EMOJI[i % FALLBACK_EMOJI.length]
+
+      try {
+        // No outer retry: ctx.telegram.callApi is already wrapped by
+        // utils/retry-api (auto-retries 429 with retry_after ≤ 5s, caches
+        // method+user cooldowns). A second exponential-backoff layer here
+        // just re-tried synthetic 429s 25× and burned ~3min of waits per
+        // partial-failed mosaic.
+        const uploaded = await ctx.telegram.callApi('uploadStickerFile', {
+          user_id: ownerId,
+          sticker_format: 'static',
+          sticker: { source: cells[i] }
+        })
+
+        await ctx.telegram.callApi('addStickerToSet', {
+          user_id: ownerId,
+          name: stickerSet.name,
+          sticker: {
+            sticker: uploaded.file_id,
+            format: 'static',
+            emoji_list: [fallbackEmoji],
+            keywords: ['mosaic', `r${r}c${c}`]
+          }
+        })
+        uploadedCount++
+      } catch (err) {
+        // Upload failed — roll back the cells that made it, but only when they
+        // are certainly ours; otherwise leave them rather than delete a
+        // sticker another member added in the meantime.
+        if (uploadedCount > 0) {
+          const partialSet = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name }).catch(() => null)
+          const added = partialSet ? newSince(partialSet) : []
+          if (added.length === uploadedCount) {
+            for (const s of added) {
+              await ctx.telegram.callApi('deleteStickerFromSet', { sticker: s.file_id }).catch(() => {})
+            }
+          }
+        }
+        await ctx.telegram.deleteMessage(ctx.chat.id, progressMsg.message_id).catch(() => {})
+
+        // Pick a message that actually tells the user WHY it failed,
+        // instead of the generic "undo_failed" for every kind of error.
+        const description = err?.description || err?.message || ''
+        let replyKey = 'cmd.mosaic.undo_failed'
+        if (err?.code === 429) {
+          const retryAfter = err?.parameters?.retry_after || getStickerCooldown(ownerId, { upload: true })
+          await ctx.replyWithHTML(ctx.i18n.t('error.rate_limit_seconds', { seconds: retryAfter || 30 }))
+          return
+        } else if (description.includes('STICKERSET_INVALID')) {
+          replyKey = 'sticker.add.error.stickerset_invalid'
+        } else if (description.includes('TOO_MUCH')) {
+          replyKey = 'sticker.add.error.stickers_too_much'
+        }
+        await ctx.replyWithHTML(ctx.i18n.t(replyKey))
+        return
+      }
+
+      state.progress = { current: i + 1, total }
+
+      // Update progress every 3 uploads
+      if ((i + 1) % 3 === 0 || i === cells.length - 1) {
+        await ctx.telegram.editMessageText(
+          ctx.chat.id, progressMsg.message_id, null,
+          ctx.i18n.t('cmd.mosaic.uploading', { current: i + 1, total })
+        ).catch(() => {})
+        await ctx.telegram.callApi('sendChatAction', {
+          chat_id: ctx.chat.id, action: 'choose_sticker'
+        }).catch(() => {})
+      }
+    }
+
+    // Get all sticker IDs in one API call (instead of N calls during upload).
+    // With an exact count the new stickers are the cells, in upload order.
+    // Otherwise someone else added in between: still show the grid from the
+    // tail, but record nothing and offer no undo — that could hit their sticker.
+    const setInfo = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name })
+    const added = newSince(setInfo)
+    const certain = added.length === total
+    const addedStickers = certain ? added : setInfo.stickers.slice(-total)
+    for (const sticker of addedStickers) {
+      uploadedIds.push(sticker.custom_emoji_id)
+      uploadedFileIds.push(sticker.file_id)
+    }
+    // Parallel DB writes — addSticker only creates a new doc per call.
+    if (certain) {
+      await Promise.all(addedStickers.map((sticker) => ctx.db.Sticker.addSticker(stickerSet.id, '🔲', {
+        file_id: sticker.file_id,
+        file_unique_id: sticker.file_unique_id,
+        stickerType: 'custom_emoji'
+      })))
+    }
+
+    // A brand-new pack still holds its bootstrap placeholder — the mosaic
+    // cells are real content now, so drop it (the raw addStickerToSet calls
+    // above bypass uploadSticker's cleanup). It was in the snapshot, so it is
+    // never counted as a cell.
+    await removePlaceholderIfPending(ctx.telegram, stickerSet, setInfo)
+
+    // Delete progress message
+    await ctx.telegram.deleteMessage(ctx.chat.id, progressMsg.message_id).catch(() => {})
+
+    // Build mosaic message with custom_emoji entities
+    const placeholder = '\u2B1C'
+    let text = ''
+    const entities = []
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c
+        const offset = text.length
+        text += placeholder
+        entities.push({
+          type: 'custom_emoji',
+          offset,
+          length: placeholder.length,
+          custom_emoji_id: uploadedIds[idx]
+        })
+      }
+      if (r < rows - 1) text += '\n'
+    }
+
+    // Send mosaic as pure-emoji message (no text!) for correct Telegram rendering
+    await ctx.telegram.callApi('sendMessage', {
+      chat_id: ctx.chat.id,
+      text,
+      entities
+    })
+
+    // Send pack link + undo as separate message
+    const packLink = `${ctx.config.emojiLinkPrefix}${stickerSet.name}`
+    const buttons = [[Markup.urlButton(ctx.i18n.t('cmd.mosaic.done_link'), packLink)]]
+    if (certain) buttons.push([Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.undo'), 'mosaic:undo')])
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.done', { rows, cols }), {
+      reply_markup: Markup.inlineKeyboard(buttons)
+    })
+
+    // Store uploaded file IDs for undo
+    state.lastMosaicIds = certain ? uploadedFileIds : []
+    state.lastMosaicCount = total
+    state.waitingCustom = false
+
+    // Ready for next photo
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.wait_photo'))
+  } finally {
+    state.uploading = false
+    activeUploads.delete(ctx.from.id)
+  }
+}
+
+// --- Action handlers ---
+
+// Grid selection callback
+mosaic.action(/^mosaic:grid:(\d+):(\d+)$/, async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+
+  const rows = parseInt(ctx.match[1])
+  const cols = parseInt(ctx.match[2])
+  const total = rows * cols
+  const state = ctx.session.scene.mosaic
+
+  if (!state.photoFileId || rows < 1 || rows > 10 || cols < 1 || cols > 10 || total < 2 || total > 50) {
+    return ctx.answerCbQuery(ctx.i18n.t('cmd.mosaic.custom_invalid'), true)
+  }
+
+  if (total > state.freeSlots) {
+    return ctx.answerCbQuery(ctx.i18n.t('cmd.mosaic.no_space', {
+      freeSlots: state.freeSlots, total
+    }), true)
+  }
+
+  await ctx.answerCbQuery()
+  return processMosaic(ctx, rows, cols)
+})
+
+// Custom size: prompt
+mosaic.action('mosaic:custom', async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+  const state = ctx.session.scene.mosaic
+  await ctx.answerCbQuery()
+  state.waitingCustom = true
+  await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.custom_prompt'))
+})
+
+// Cancel current photo
+mosaic.action('mosaic:cancel', async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+  const state = ctx.session.scene.mosaic
+  await ctx.answerCbQuery()
+  state.photoFileId = null
+  state.waitingCustom = false
+  await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.wait_photo'))
+})
+
+// Undo: remove last mosaic from pack
+mosaic.action('mosaic:undo', async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+
+  const state = ctx.session.scene.mosaic
+  if (!state.lastMosaicIds || state.lastMosaicIds.length === 0) {
+    return ctx.answerCbQuery()
+  }
+
+  await ctx.answerCbQuery()
+
+  let deleted = 0
+  for (const fileId of state.lastMosaicIds) {
+    try {
+      await ctx.telegram.callApi('deleteStickerFromSet', { sticker: fileId })
+      await ctx.db.Sticker.updateOne(
+        { fileId, stickerSet: state.packId },
+        { $set: { deleted: true, deletedAt: new Date() } }
+      )
+      deleted++
+    } catch (e) {
+      // Sticker may already be deleted
+    }
+  }
+
+  state.lastMosaicIds = []
+
+  if (deleted > 0) {
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_done', { count: deleted }))
+  } else {
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_failed'))
+  }
+})
+
+// Exit scene
+mosaic.action('mosaic:exit', async (ctx) => {
+  await ctx.answerCbQuery()
+  delete ctx.session.scene.mosaic
+  await ctx.scene.leave()
+})
+
+// --- Exit via keyboard button ---
+//
+// Must be registered BEFORE the text handler below: that handler doesn't call
+// next(), so while it sat first the exit button text was swallowed (or parsed
+// as an invalid "3x4" size) and the button never worked.
+
+mosaic.hears(match('cmd.mosaic.btn.exit'), async (ctx) => {
+  delete ctx.session.scene.mosaic
+  await ctx.scene.leave()
+})
+
+// --- Text handler for custom size ---
+
+mosaic.on('text', async (ctx) => {
+  if (!ctx.session.scene?.mosaic?.waitingCustom) return
+
+  const text = ctx.message.text.trim()
+
+  // Flexible parsing: 3x4, 3×4, 3*4, 3:4, 3 на 4, 3 by 4, 3 on 4
+  const match = text.match(/^(\d+)\s*[x×*:]\s*(\d+)$/i) ||
+                text.match(/^(\d+)\s+(?:на|by|on)\s+(\d+)$/i)
+
+  if (!match) {
+    return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.custom_invalid'))
+  }
+
+  const rows = parseInt(match[1])
+  const cols = parseInt(match[2])
+  const total = rows * cols
+
+  if (rows < 1 || rows > 10 || cols < 1 || cols > 10 || total < 2 || total > 50) {
+    return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.custom_invalid'))
+  }
+
+  const state = ctx.session.scene.mosaic
+  if (total > state.freeSlots) {
+    return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.no_space', {
+      freeSlots: state.freeSlots, total
+    }))
+  }
+
+  return processMosaic(ctx, rows, cols)
+})
+
+module.exports = mosaic

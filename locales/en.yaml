@@ -1,0 +1,979 @@
+---
+language_name: '🇺🇸 English'
+name: fStik — Stickers & Emoji
+description:
+  long: |
+    Create stickers and emoji from photos, videos, and GIFs. No manual conversion — the bot does it all. Easier than @Stickers.
+
+    Features:
+    • Pack management
+    • Video stickers & custom emoji
+    • Download original files
+    • Convert sticker/video/GIF to image
+    • Sticker catalog
+
+    Search stickers: play.google.com/store/apps/details?id=app.fstik 🇺🇦
+  short: |
+    Create stickers and emoji from photos, videos, GIFs. Sticker catalog and search. 🇺🇦
+ratelimit: Slow down!
+cmd:
+  start:
+    enter: |
+      Hey ${name}!
+      I create stickers and emoji from photos, videos, and GIFs.
+
+      💬 @fStikCommunity
+    group: |
+      Hey ${groupTitle}! I create stickers and emoji.
+
+      To add a sticker to the group pack, use /ss in reply to a photo, video, GIF, or sticker.
+    catalog: |
+      <b>🔍 Sticker catalog</b>
+
+      Search packs by keywords or browse popular ones.
+      Rate packs to help others find the best ones.
+    search_catalog: |
+      <b>🌐 Sticker catalog</b>
+
+      Browse other users' packs or publish your own:
+    commands:
+      ss: '➕ Add to group pack'
+      start: '📜 Menu'
+      help: '❓ Help'
+      packs: '📁 My packs'
+      new: '➕ New pack'
+      search_catalog: '🌐 Catalog'
+      catalog: '🌐 Catalog'
+      publish: '📤 Publish'
+      delete: '🗑 Delete sticker'
+      original: '🔎 Find source'
+      restore: '♻️ Restore pack'
+      copy: '📋 Copy pack'
+      emoji: '😀 Change emoji'
+      round: '⭕ Video message'
+      clear: '✂️ Remove background'
+      info: '🔎 Sticker info'
+      user_about: '👤 About creator'
+      lang: '🌐 Language'
+      report: '🚨 Report'
+      donate: '⭐ Support'
+      add_to_group: '👥 Add to group'
+      privacy: '🔒 Privacy'
+      guide: '❓ Help'
+    btn:
+      new: '➕ New pack'
+      catalog: '🔍 Catalog'
+      catalog_mini: '🔍 Catalog'
+      catalog_browser: '🌐 Open in browser'
+      catalog_browser_mini: '🌐 In browser'
+      catalog_app: '📱 Get Android app'
+      catalog_app_mini: '📱 Android app'
+    current_pack: '📦 Adding stickers to: <a href="${link}">${title}</a>'
+    hint: 'Send a photo, video, GIF or sticker — I''ll add it to <a href="${link}">${title}</a>.'
+  guide:
+    web: |
+      <b>📖 How it works</b>
+
+      1. /new — create a pack
+      2. Send photos, videos, GIFs or stickers — even a whole album
+      3. /packs — your packs and their settings
+
+      Guides, tips and FAQ are on the website.
+    menu: |
+      <b>❓ Help</b>
+
+      Choose a topic:
+    create: |
+      <b>🎨 Creating stickers</b>
+
+      1. Send /new to create a pack
+      2. Choose a type: regular, video, or emoji
+      3. Send photos, videos, or GIFs
+      4. Done! The bot converts everything itself
+
+      <b>Useful commands:</b>
+      • /clear — remove background from a photo
+      • /round — turn a video into a video message (circle)
+      • /frame — video sticker shape:
+        └ lite, medium, rounded, square, circle
+
+      <b>💡 Tip:</b> Send PNG as a <b>File</b> (📎) to keep transparency. "Photo" mode compresses it and removes transparency.
+    manage: |
+      <b>📁 Managing packs</b>
+
+      <b>Commands:</b>
+      • /packs — list of your packs
+      • /delete — delete a sticker
+      • /copy — copy a pack
+      • /restore — restore hidden packs
+      • /original — find a sticker's source
+      • /about — pack and creator info
+
+      <b>Change emoji:</b>
+      Send a sticker → send the new emoji.
+      Or send an emoji right after adding.
+
+      <b>Default emoji:</b>
+      /emoji 🔥 — all new stickers will use this emoji.
+
+      <b>In groups:</b>
+      /ss (in reply to media) — quick add to the group pack.
+
+      <b>Inline packs:</b>
+      Your personal collection: send saved stickers, GIFs, photos and videos in any chat — type @botname and pick what you need.
+      • Nothing is added to your Telegram stickers — everything is stored in the bot
+      • Can contain stickers, photos, GIFs, videos
+      • Create one in /packs → "Inline" tab
+      • Also has a GIF search mode (via Tenor)
+
+      <b>Collaboration:</b>
+      Tap a pack → Collaborate → get a link.
+      Anyone with the link can add or delete stickers.
+      Reset the link to remove access.
+
+      <b>Pack options:</b>
+      Tap a pack in /packs → rename, boost, collaborate, or delete.
+    catalog: |
+      <b>🔍 Catalog</b>
+
+      • /catalog — popular packs
+      • /publish — publish your pack
+      • Rate packs to promote great ones
+    boost: |
+      <b>⚡ Boost</b>
+
+      • No "${titleSuffix}" in the title
+      • Priority video processing
+      • Videos up to 35 seconds
+      • Multiple stickers at once
+
+      <b>🎨 Adaptive emoji</b> — a separate pack type in /new: emoji automatically adapt to the text color
+
+      Get it → /donate
+    problems: |
+      <b>❓ FAQ</b>
+
+      <b>⚫ Background turned black?</b>
+      Telegram removes transparency if you send it as a "Photo".
+      → Send PNG as a <b>File</b> (📎 paperclip).
+
+      <b>🔄 Changes not showing?</b>
+      Telegram caches stickers. Wait ~1 hour or restart the app.
+
+      <b>📹 Video not animating?</b>
+      Most likely an unusual format. Try converting to MP4 or send it as a File instead of a Video.
+
+      <b>🗑 How do I delete a sticker?</b>
+      Send /delete, then tap the sticker.
+
+      <b>🤏 Sticker too small?</b>
+      Crop the image to a square (1:1) before sending.
+
+      <b>🔗 How do I remove "_by_fStikBot" from the link?</b>
+      You can't. Telegram requires this suffix to identify which bot created the pack. It's a platform rule, not ours.
+
+      <b>💎 Do I need Premium?</b>
+      • Creating packs: free
+      • Using stickers: free
+      • Sending custom emoji: Premium only (Telegram rule)
+
+      <b>More questions?</b> @fStikCommunity
+    btn:
+      open: '📖 Open guide'
+      create: '🎨 Create stickers'
+      manage: '📁 Manage packs'
+      catalog: '🔍 Search & publish'
+      boost: '⚡ Boost & features'
+      problems: '❓ Problems?'
+      back: '← Back'
+  inline:
+    switch_pm: '📁 Select pack'
+  lang:
+    choose: |
+      🌐 Choose your language
+
+      Help translate: https://crwd.in/fStikBot
+  restore: |
+    <b>♻️ Restore pack</b>
+
+    Send a link to the pack you want to restore.
+  copy: |
+    <b>📋 Copy pack</b>
+
+    Send a link to the pack you want to copy.
+  report: |
+    <b>🚨 Report</b>
+
+    Found a pack that breaks the rules? Send its link to @StickersReportBot
+  packs:
+    info: |
+      <b>📁 My packs</b>
+    types:
+      regular: Stickers
+      custom_emoji: Emoji
+      inline: Inline
+      shared: '👥 Shared'
+    empty: |
+      No packs yet. Create your first one → /new
+    inline_title: Inline pack
+    select_group_pack_info: |
+      <b>📁 Select pack</b>
+
+      Admins can choose a pack for this group using the button below.
+    select_group_pack: Select pack
+    hidden_btn: '🗄 Hidden'
+    hidden_info: |
+      <b>🗄 Hidden packs</b>
+
+      Tap a pack to restore or delete it.
+    hidden_empty: 'No hidden packs.'
+    group_admin_only: 'Only group admins can choose the group pack.'
+  emoji:
+    info: |
+      To change the default emoji for the current pack, send <code>/emoji</code> followed by an emoji
+
+      For example — <code>/emoji 🌟</code>
+    no_pack_selected: |
+      Select a pack with /packs first — then /emoji 🌟
+    done: Default emoji updated.
+    error: Couldn't change the emoji. Please try again.
+  round_video:
+    enabled: |
+      Videos will now have rounded corners
+    disabled: |
+      Videos will no longer have rounded corners
+  paysupport: |
+    <b>💳 Payment questions</b>
+
+    Contact the developer: @ly_oBot
+  mosaic:
+    enter: |
+      🧩 Mosaic for <b>${packTitle}</b>
+
+      Send a photo — I'll split it into a grid of emoji.
+    no_pack: |
+      Mosaic requires a custom emoji pack.
+      Choose one of yours below or create a new one.
+    choose_grid: |
+      📐 Choose grid size:
+    btn:
+      recommended: "✅ ${rows}×${cols}"
+      option: "${rows}×${cols} · ${total} emoji"
+      custom: "✏️ Custom size"
+      cancel: "← Cancel"
+      exit: "🚪 Exit"
+      undo: "🗑 Delete mosaic"
+    custom_prompt: |
+      Enter grid size (e.g. 3x4):
+    custom_invalid: |
+      Invalid format. Example: 3x4. Rows 1-10, columns 1-10, up to 50 total.
+    no_space: |
+      Not enough space in the pack: ${freeSlots} slots free, ${total} needed.
+      Choose a smaller grid or create a new pack with /new.
+    blurry_warning: |
+      ⚠️ The image is too small — the result may be blurry at this grid size.
+    uploading: "⏳ Uploading ${current}/${total}..."
+    done: |
+      ✅ ${rows}×${cols} mosaic added to the pack!
+    done_link: "📦 Use pack"
+    undo_done: |
+      🗑 Mosaic deleted (${count} emoji removed from the pack).
+    undo_failed: |
+      ❌ Couldn't delete some emoji. Try removing them manually.
+    wait_photo: |
+      Send another photo or tap "Exit".
+    reject_animated: |
+      Animated and video stickers aren't supported. Send a static sticker, a photo, or a PNG/JPEG/WebP file.
+    reject_document: |
+      Only images are supported (JPEG/PNG/WebP). Send a file in one of these formats.
+    reject_media: |
+      Animations and videos aren't supported. Send a static sticker, a photo, or a PNG/JPEG/WebP file.
+donate:
+  menu: |
+    <b>⭐ Support the bot</b>
+
+    <b>Balance:</b> ${balance} credits
+    1 credit = boost for one pack
+
+    <b>Boost gives you:</b>
+    • No "<code>${titleSuffix}</code>" in the title
+    • Title up to 64 characters (instead of 35)
+    • Videos up to 35 seconds
+    • Priority conversion queue
+    • Multiple stickers at once
+    • No ads
+
+    <b>How many credits to buy?</b>
+  invoice_title: '${amount} Credits'
+  btn:
+    donate: '☕ Donate'
+  topup: |
+    <b>Enter the number of credits you want to buy:</b>
+  description: |
+    By buying credits, you support the bot's development and unlock extra features.
+  update: |
+    <b>🔄 Balance updated</b>
+
+    Balance: <code>${balance}</code> credits (added <code>${amount}</code> credits)
+  error:
+    already_donated: |
+      You have already received credits for this payment.
+    already_paid: Payment already completed.
+    not_found: Payment not found.
+    user_not_found: User not found.
+    error: |
+      Couldn't process the payment. Please try again.
+    canceled: |
+      Payment canceled.
+coedit:
+  info: |
+    <b>👥 Collaborators</b> — <a href="${link}">${title}</a>
+
+    Anyone with this link can collaborate:
+    <code>${colink}</code>
+
+    <b>New collaborators:</b> ${defaultRole}
+    <b>Collaborators:</b> ${count}
+  no_editors: |
+    none
+  btn:
+    send: '📤 Send link'
+    reset: '🔁 Reset link'
+    activity: '🧾 Activity'
+    default_role: '⚙️ New: ${role}'
+    clear: '🧹 Remove all'
+    clear_confirm: '⚠️ Yes, remove all'
+    role_editor: '✏️ Editor'
+    role_contributor: '➕ Add only'
+    remove: '🚫 Remove access'
+    leave: '🚪 Leave pack'
+    back: '‹ Back'
+  roles:
+    editor: editor
+    contributor: can only add
+  share: |
+    Open the link and tap "Start" to collaborate on the pack "${title}"
+  reset: |
+    <b>🔁 Link reset.</b> The old link no longer works; existing collaborators keep their access.
+  member: |
+    <b>👤 ${name}</b>
+
+    <b>Role:</b> ${role}
+    <b>Joined:</b> ${date}
+    <b>Actions in the last 30 days:</b> ${actions}
+  clear_confirm: |
+    Remove all collaborators (${count}) from <b>${title}</b>? The invite link will be reset too.
+  cleared: 'All collaborators were removed, and the invite link was reset.'
+  joined: '👥 You joined <b>${title}</b>. Your role: ${role}.'
+  joined_notice: |
+    👥 ${name} joined <a href="${link}">${title}</a> via the invite link.
+
+    Manage collaborators: /packs → the pack → 👥 Collaborate
+  left: '🚪 You left <b>${title}</b>.'
+  left_notice: '🚪 ${name} left <b>${title}</b>.'
+  removed_notice: 'Your access to <b>${title}</b> was removed.'
+  role_notice: 'Your role in <b>${title}</b> is now: ${role}.'
+  no_access: 'You no longer have access to this pack. Pick another one in /packs.'
+  no_rights: "Your role in this pack doesn't allow this."
+  your_role: '👥 Your role: ${role}'
+  activity: |
+    <b>🧾 Activity</b> — <a href="${link}">${title}</a>
+
+    ${entries}
+  activity_empty: '<i>Nothing yet.</i>'
+  actions:
+    add: '➕ added stickers: ${count}'
+    delete: '🗑 deleted a sticker'
+    restore: '♻️ restored a sticker'
+    emoji: '😀 changed an emoji'
+    join: '👋 joined'
+    leave: '🚪 left'
+    removed: '🚫 removed ${target}'
+    role: '🔧 ${target}: ${role}'
+    reset: '🔁 reset the link'
+    clear: '🧹 removed all collaborators (${count})'
+callback:
+  pack:
+    answerCbQuer:
+      not_found: Pack not found
+      not_owner: This isn't your pack
+      hidden: Pack hidden
+      restored: Pack restored
+    set_pack: |
+      ✅ Selected <a href="${link}">${title}</a>
+
+      Send a photo, video, or sticker to add it.
+    set_inline_pack: |
+      ✅ Selected <u>${title}</u>
+
+      Use: <code>@${botUsername} </code>in any chat.
+    boost:
+      info: |
+        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
+      status:
+        on: 'active'
+        off: 'inactive'
+    hidden: Pack <a href="${link}">${title}</a> hidden from your list.
+    restored: Pack <a href="${link}">${title}</a> restored to your list.
+    studio_hint: 'Studio is optional: you can do all this right here in the bot too.'
+    btn:
+      hide: '👁 Hide pack'
+      delete: '🗑 Delete pack'
+      restore: '✅ Restore'
+      use_pack: '📦 Use pack'
+      boost: '⚡ Boost'
+      frame: '🖼 Shape'
+      rename: '✏️ Rename'
+      search_gif: '🔎 Search GIF'
+      coedit: '👥 Collaborate'
+      open_studio: '🎨 Open in Studio'
+      catalog_add: '🗂 Add to catalog'
+      catalog_edit: '📝 Edit in catalog'
+      catalog_delete: '🗑 Remove from catalog'
+      catalog_share: '🔗️️ Share'
+      catalog_open: '📂 Open in catalog'
+      mosaic: '🧩 Mosaic'
+    error:
+      not_found: |
+        Couldn't find the sticker.
+      invalid_png: |
+        This file isn't a valid PNG image. Convert it to PNG before sending.
+      invalid_dimensions: |
+        Invalid sticker dimensions. Stickers must be 512x512 pixels.
+      invalid_animated: |
+        Telegram accepts animated stickers only in TGS format. Send GIFs or MP4s as videos — the bot will turn them into a video sticker.
+      invalid_video: |
+        Invalid video format (WEBM required).
+      restore: |
+        Couldn't restore the pack.
+      copy: |
+        Couldn't find the pack.
+    select_group:
+      success: |
+        Pack <a href="${link}">${title}</a> selected for the group.
+      access_rights:
+        add: Who can add stickers to the group pack?
+        delete: Who can delete stickers from the group pack?
+        rights:
+          all: Everyone
+          admins: Admins only
+      error: |
+        Pack not found.
+  sticker:
+    answerCbQuery:
+      in_progress: |
+        ⏳ Adding…
+      delete: Sticker deleted from the pack.
+      restored: Sticker saved to the current pack.
+    delete: Sticker deleted from the pack.
+    restored: Sticker saved to the current pack.
+    btn:
+      delete: '🗑 Delete'
+      copy: '🌟 Copy'
+      restore: '✅ Restore'
+    error:
+      not_found: |
+        Couldn't find the sticker.
+      invalid_png: |
+        This file isn't a valid PNG image. Convert it to PNG before sending.
+      invalid_dimensions: |
+        Invalid sticker dimensions. Stickers must be 512x512 pixels.
+      invalid_animated: |
+        Telegram accepts animated stickers only in TGS format. Send GIFs or MP4s as videos — the bot will turn them into a video sticker.
+      invalid_video: |
+        Invalid video format (WEBM required).
+  group_settings:
+    success: |
+      Group settings updated.
+sticker:
+  add:
+    rate_limit_wait: |
+      ⏳ Telegram asks to wait ${seconds} s. I'll add it myself — no need to send it again.
+    ok: |
+      ✅ Added to <a href="${link}">${title}</a>
+
+      <i>You can send an emoji for this sticker</i>
+    ok_inline: |
+      ✅ Added to <u>${title}</u>
+    ok_repainting_notice: |
+      ⚠️ This is a monochrome emoji: in a regular pack it stays white and may be hard to see on light backgrounds.
+      To make it adapt to the text color, create a separate "🎨 Adaptive emoji" pack via /new.
+    send_emoji: Send an emoji for this sticker
+    converting_process: |
+      ⏳ Converting: ${progress}/${total}
+
+      <i>Boost = priority → /donate</i>
+    catalog_offer: |
+      Want to share <a href="${link}">${title}</a>?
+      Publish it to the catalog so others can find it.
+    quote: |
+      Use @QuotlyBot to create a quote from this message
+    error:
+      rate_limit_long: |
+        ⏳ Telegram has paused adding stickers to your packs for about ${minutes} min. This is Telegram's own limit, not the bot's. Send the files again later.
+      in_progress: |
+        ⏳ This file is already being added to the pack — the result will show up here. No need to send it again.
+      unconfirmed: |
+        ⚠️ Telegram didn't confirm the add — the sticker may already be in the pack. Check the pack before sending the file again.
+      reply: |
+        Reply to a sticker.
+      no_selected_pack: |
+        <b>First, a pack for your stickers</b>
+
+        Create one — and I'll add this file to it right away.
+      no_selected_group_pack: |
+        <b>No group pack selected</b>
+
+        Select a pack with /packs
+      no_rights: |
+        You don't have permission to add stickers to this pack.
+      stickers_too_much: |
+        This pack has reached the maximum number of stickers.
+
+        You can create a new pack with /new.
+      have_already: |
+        <b>This sticker is already in the pack</b>
+
+        To change its emoji, send it in your next message.
+      stickerset_invalid: |
+        The bot can't access the selected sticker pack.
+
+        Create (/new) or select (/packs) another sticker pack.
+      invalid_png: |
+        This file isn't a valid PNG image. Convert it to PNG before sending.
+      invalid_dimensions: |
+        Invalid sticker dimensions. Stickers must be 512x512 pixels.
+      invalid_animated: |
+        Telegram accepts animated stickers only in TGS format. Send GIFs or MP4s as videos — the bot will turn them into a video sticker.
+      animated_too_big: |
+        After fitting to the pack's size, this animated sticker exceeds Telegram's 64 KB limit, so it can't be transferred.
+      invalid_video: |
+        Invalid video format (WEBM required).
+      file_type:
+        unknown: |
+          This file type isn't supported.
+
+          Send a photo, video, GIF, sticker, or an image as a file.
+      wait_load: |
+        ⏳ Still processing the previous file...
+      timeout: |
+        ⚠️ High load right now. Try again in a few minutes.
+      convert: |
+        Couldn't convert the video.
+
+        Try MP4 format or send it again.
+      too_big: |
+
+        The file is too big to process. Reduce its quality and length before sending.
+      sticker_not_found: |
+
+        Couldn't find this sticker. Make sure it's in the right pack, or try adding it again.
+      invalid_image: |
+
+        Couldn't process this image. Try sending a different file or format.
+      queue_full: '⏳ Too many files at once. Wait until current files are processed, then send the rest.'
+    album_progress: '⏳ Adding album: ${current}/${total}'
+    album_done: '✅ Added ${added} of ${total} to <a href="${link}">${title}</a>'
+    album_converting: '⏳ ${count} more are videos: converting now, I''ll reply to each when it''s ready.'
+    album_duplicates: '♻️ Already in the pack: ${count}.'
+    album_failed: '⚠️ Couldn''t add: ${count}.'
+  link:
+    btn_add: '➕ Add to my pack'
+    btn_pack: '📦 Whole pack'
+    pack_not_found: |
+      This pack is gone: it was deleted or renamed.
+    sticker_not_found: |
+      This sticker is no longer in <a href="${link}">${title}</a>.
+news:
+  join: |
+    📢 <a href="${link}">Subscribe to the channel</a> — news, updates, new features.
+  join_btn: '📢 Subscribe'
+  not_joined: '🙅 You haven''t subscribed to the channel yet'
+  continue: '✅ Continue'
+userAbout:
+  help: |
+    <b>🧑‍🎨 User info</b>
+
+    View information about a user and their sticker packs.
+
+    Use the button below or forward one of their messages.
+  result: |
+    <b>🧑‍🎨 User info</b>
+    <b>🆔 User ID:</b> <code>${userId}</code>
+    <b>🎨 Packs by this user:</b>
+    ${packs}
+  no_packs: |
+    <i>No packs found for this user</i>
+  forward_hidden: |
+    This user has restricted message forwarding. Use the button below to view their sticker packs.
+  select_user: '🧑‍🎨 Select user'
+scenes:
+  new_pack:
+    pack_type: |
+      <b>What kind of pack are we creating?</b>
+
+      <b>🖼 Stickers</b> — classic stickers for chats.
+      <b>✨ Emoji</b> — custom emoji for text. Requires Telegram Premium to send.
+      <b>🎨 Adaptive emoji</b> — monochrome emoji that automatically adapt to text color.
+    regular: '🖼 Stickers'
+    custom_emoji: '✨ Emoji'
+    custom_emoji_adaptive: '🎨 Adaptive emoji'
+    pack_title: |
+      <b>Pack title</b>
+
+      Everyone will see this. Type your own or pick a suggestion below.
+      <i>I'll generate the pack link from the title.</i>
+    pack_name: |
+      <b>Pack link</b>
+
+      Only Latin letters, digits, and <code>_</code>. For example: t.me/addstickers/<u>MyStickers</u>
+    ok: |
+      ✅ Pack created: <a href="${link}">${title}</a>
+
+      Send a photo, video, or sticker to add it.
+    error:
+      title_long: The title can't be longer than ${max} characters.
+      name_long: The link can't be longer than ${max} characters.
+      inline_exists: |
+        You already have an inline pack — <b>${title}</b>.
+
+        You can only have one inline pack: creating a new one would wipe this one.
+        It's already selected, so just keep adding stickers.
+      telegram:
+        name_invalid: This link can't be used.
+        name_occupied: This link is already taken. Try another one.
+        upload_failed: |
+          The bot can't upload stickers to Telegram.
+
+          Try again later.
+    btn:
+      custom_link: '🔗 Custom link'
+    custom_link_on: 'Got it — send the title, then I''ll ask for the link.'
+  copy:
+    enter: |
+      First, let's create a new pack for the copy.
+    progress: |
+      ⏳ Copying: ${current}/${total}
+    done: |
+      ✅ Copied to <a href="${link}">${title}</a>
+    done_partial: |
+      ⚠️ Copied to <a href="${link}">${title}</a>
+
+      ${success} stickers copied, ${failed} failed to copy.
+    done_pending: |
+      ✅ Copied to <a href="${link}">${title}</a>
+
+      ${success} stickers copied, ${pending} videos still processing.
+    done_partial_pending: |
+      ⚠️ Copied to <a href="${link}">${title}</a>
+
+      ${success} stickers copied, ${failed} failed, ${pending} videos still processing.
+    pay: |
+      <b>Pack conversion</b>
+
+      Converting a pack from one type to another costs 1 credit.
+
+      <b>Current balance:</b> ${balance} credits
+
+      Buy credits: /donate
+    pay_btn: '✅ Confirm'
+    error:
+      all_failed: |
+        ❌ Couldn't copy any stickers from <a href="${originalLink}">${originalTitle}</a>.
+
+        The pack was not created.
+      premium: |
+        This feature is only available to bot supporters.
+
+        Support the bot with /donate.
+    title: |
+      <b>📋 Copying <a href="${originalLink}">${originalTitle}</a></b> (${count})
+
+      Title for your copy — type your own or pick one below.
+    btn:
+      change_type: '🔄 Change pack type'
+    created: |
+      ✅ Pack created: <a href="${link}">${title}</a>
+
+      Copying the stickers — I'll let you know when it's done.
+  original:
+    enter: |
+      <b>🔎 Find source</b>
+
+      Send a sticker — I'll show which pack it was copied from.
+      If the original pack isn't found, you'll get the original file (PNG/WEBM).
+    source_found: |
+      🔎 Copied from: <a href="${link}">${title}</a>
+    error:
+      not_found: |
+        Original pack not found. Here's the original file:
+  delete:
+    enter: |
+      <b>🗑 Delete sticker</b>
+
+      Send a sticker — I'll delete it from its pack right away (you can restore it). Send as many as you like.
+    confirm: |
+      Delete this sticker from the pack?
+    error:
+      not_found: |
+        Sticker not found in the database. It might not have been created with this bot.
+  rename:
+    enter_name: |
+      New title for <a href="${link}">${title}</a>:
+    success: |
+      ✅ Renamed: <a href="${link}">${title}</a>
+    boost_notice: |
+      Boost removes "${titleSuffix}" → /donate
+  packAbout:
+    enter: |
+      <b>🔎 Sticker info</b>
+
+      Send a sticker — I'll show the pack, its creator, and their other packs.
+      Or forward a message — I'll show that person's packs.
+    not_found: |
+      Sticker not found.
+    btn:
+      download: '📎 Original file'
+      show_all_packs: '📦 All packs (${count})'
+    result: |
+      <b>📦 Pack:</b> <a href="${link}">${name}</a>
+      🔢 Stickers: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
+
+      🧑‍🎨 Owner ID: <code>${ownerId}</code>
+      ${mention}
+
+      <b>🎨 Other packs by this owner:</b>
+      ${otherPacks}
+    no_other_packs: |
+      <i>No other packs found for this creator</i>
+    unknown_owner: '<i>Unknown</i>'
+    hidden: '<i>[hidden]</i>'
+  boost:
+    sure: |
+      Boost <a href="${link}">${title}</a>?
+
+      <b>Price:</b> 1 credit
+      <b>Balance:</b> ${balance}
+    btn:
+      yes: '⚡ Boost'
+      no: Cancel
+      buy: '⭐ Buy credits'
+    canceled: |
+      Canceled
+    success: |
+      ⚡ <a href="${link}">${title}</a> — boost activated!
+
+      <b>Unlocked:</b>
+      • Title without the "${titleSuffix}" suffix — after renaming
+      • Up to 64 characters in the title (instead of 35)
+      • Videos up to 35 seconds
+      • Conversion priority
+      • Multiple stickers at once
+
+      <i>To remove the suffix, tap "✏️ Rename" in the pack menu.</i>
+    error:
+      too_fast: Not so fast — try again in a second.
+      not_enough_credits: |
+        Not enough credits. /donate
+      already_boosted: |
+        Already boosted.
+  catalog:
+    publish:
+      publish_new: |
+        👌 <b>Send a sticker from the pack you want to publish</b>
+
+        <i>You can publish any pack of yours, even one created elsewhere</i>
+      owner_proof: |
+        <b>To confirm you own this pack, follow a few simple steps:</b>
+        1. Open the @Stickers bot
+        2. Send the <code>/packstats</code> command
+        3. Find and select the pack
+        4. Forward the message you receive to me
+      publish_new_access_denied: |
+        This is not your pack.
+
+        You can only publish your own packs.
+      banned: |
+        You've been banned from this feature.
+        Contact the administrator.
+      enter: |
+        Publish <a href="${link}">${title}</a> to the catalog?
+
+        Other users will be able to find your pack by title or tags.
+
+        <b>Rules:</b>
+        • Only high-quality packs for a broad audience
+        • No personal photos or private content
+        • Nothing illegal
+      continue_button: Continue
+      enter_description: |
+        <b>Briefly describe your pack so others can find it</b>
+
+        <i>You can use hashtags [#]</i>
+        <i>For example: #anime #meme #animals #cute #kpop #funny #cat #game</i>
+      current_description: |
+
+        <b>Current description:</b> <i>${description}</i>
+      keep_description: '✅ Keep description'
+      select_language: |
+        <b>Choose the languages your pack is meant for:</b>
+        <i>You can select several</i>
+      button_all_languages: Any language
+      button_confirm_language: Confirm
+      set_safe: |
+        <b>Is your pack safe for everyone?</b>
+        <i>Make sure it has no nudity, violence, or other 18+ content</i>
+      button_safe:
+        safe: '✅ Yes, no 18+'
+        not_safe: '🔞 No, has 18+'
+      no_tags: not specified
+      confirm: |
+        <b>Confirm publishing the sticker pack "<a href="${link}">${title}</a>"</b>
+
+        <b>Description:</b> <i>${description}</i>
+
+        <b>Tags:</b> ${tags}
+        <b>Languages:</b> ${languages}
+      button_confirm: '✅ Publish'
+      success: |
+        Your pack is now published in the catalog where others can find it!
+
+        You can edit the pack info via /packs.
+
+        <i>You can view your pack's statistics via the official @Stickers bot</i>
+    unpublish:
+      success: |
+        The pack was removed from the catalog.
+  delete_pack:
+    enter: |
+      ⚠️ Delete <a href="${link}">${title}</a> forever?
+
+      Tap "${confirm}" to confirm, or "Cancel".
+    confirm: Yes, delete
+    success: |
+      🗑 Pack deleted
+    error:
+      - Something went wrong.
+  frame:
+    no_sticker_set: |
+      You haven't selected a pack yet. Select one with /packs and run the command again.
+    no_video: |
+      Sticker shape can only be set for video packs.
+    select_type: |
+      <a href="${example}">&#8203;</a><b>Choose the sticker shape:</b>
+
+      <code>lite</code> — minimal rounding
+      <code>medium</code> — slightly rounded corners
+      <code>rounded</code> — fully rounded corners
+      <code>square</code> — sharp corners (no rounding)
+      <code>circle</code> — circular sticker
+
+      <i>You can change the shape anytime with /frame</i>
+    types:
+      lite: '1. Lite'
+      medium: '2. Medium'
+      rounded: '3. Rounded'
+      square: '4. Square'
+      circle: '5. Circle'
+    selected: |
+      <b>Selected shape:</b> ${type}
+  photoClear:
+    enter: |
+      <b>✂️ Remove background</b>
+
+      Send a photo — you'll get a PNG without the background.
+      <i>Model for your photos:</i>
+    enter_anime: |
+      <b>✂️ Remove background</b>
+
+      Send a photo — you'll get a PNG without the background.
+      <i>Works best with anime.</i>
+    choose_model: |
+      Model:
+    web_app: WebApp — for photos of people
+    model:
+      ordinary: Standard — for photos of people
+      general: General — for any photo
+      anime: Anime — for anime illustrations
+      birefnet_general: BirefNet — for any photo
+    add_to_set_btn: '🌟 Add to pack'
+    error: |
+      Something went wrong. Please try again.
+    error_timeout: |
+      ⏱ Processing took too long. Try again later or with a smaller photo.
+    error_queue_disabled: |
+      This feature is temporarily unavailable. Try again later.
+    not_image: 'Send a photo or an image as a file (PNG, JPEG, WebP).'
+  videoRound:
+    enter: |
+      <b>⭕ Video message</b>
+
+      Send a video — I'll turn it into a video message (circle).
+    not_video: |
+      Send a video, GIF, video sticker, or animated image.
+    error: |
+      Couldn't convert. Try a different video.
+    forbidden: |
+      Can't send you a video message. Check your privacy settings (voice messages must be allowed).
+    processing: |
+      ⏳ Converting: ${position}/${total}
+
+      <i>Boost = priority → /donate</i>
+    file_too_big: |
+      The file is too big (max 20 MB). Send a smaller video.
+  search:
+    error:
+      not_found: |
+        Nothing found. Try different keywords.
+    enter: |
+      <b>🔍 Search stickers</b>
+
+      Enter keywords — I'll find packs in the catalog.
+  error:
+    notFound: Pack not found
+  leave: |
+    Canceled
+  btn:
+    cancel: '← Cancel'
+  unexpected: 'I''m waiting for something else right now — follow the step above, or tap "← Cancel".'
+error:
+  stickerset_invalid: |
+    The pack is unavailable. It may have been deleted in Telegram.
+  telegram_reasons:
+    telegram_unavailable: |
+      Telegram is having trouble right now, so the file wasn't added. Send it again in a minute.
+    sticker_not_in_set: |
+      This sticker is no longer in the pack — it may have been deleted earlier.
+    pack_invalid: |
+      The sticker pack is unavailable. It may have been deleted in Telegram.
+    pack_full: |
+      The pack is full (Telegram limit reached). Delete a few stickers and try again.
+    not_pack_owner: |
+      This pack belongs to another user — you can't modify it.
+    pack_name_taken: |
+      This pack link is already taken. Choose a different one.
+    pack_name_invalid: |
+      Invalid pack link format. Only Latin letters, digits, and underscores (_) are allowed.
+    invalid_sticker_format: |
+      This file can't be used as a sticker: wrong format or dimensions.
+    invalid_emoji: |
+      Invalid emoji. Send a standard Unicode emoji.
+    rate_limited: |
+      Too many requests to Telegram — try again in a few seconds.
+    cannot_reach_user: |
+      Can't message the user: the bot is blocked or the chat is unavailable.
+  file_too_big: |
+    The file is too big (max 20 MB).
+  download: |
+    Couldn't download the file. Try again.
+  banned: |
+    🚫 Access denied. Questions → @ly_oBot
+  access_denied: Access denied
+  unknown: |
+    Something went wrong. Try again.
+
+    Still not working? Message @Ly_oBot
+  rate_limit: |
+    ⏳ Too many requests. Wait a moment and try again.
+  rate_limit_seconds: |
+    ⏳ Too many requests. Wait ${seconds} seconds.

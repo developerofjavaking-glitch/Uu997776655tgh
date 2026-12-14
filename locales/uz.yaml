@@ -1,0 +1,979 @@
+---
+language_name: '🇺🇿 Oʻzbekcha'
+name: fStik — Stikerlar va emoji
+description:
+  long: |
+    Rasm, video va GIF-lardan stikerlar hamda emoji yarating. Qoʻlda konvertatsiya qilish shart emas — bot hammasini oʻzi bajaradi. @Stickers botidan ham osonroq.
+
+    Imkoniyatlar:
+    • Toʻplamlarni boshqarish
+    • Video stikerlar va maxsus emoji
+    • Asl fayllarni yuklab olish
+    • Stiker/video/GIF-ni rasmga aylantirish
+    • Stikerlar katalogi
+
+    Stikerlarni qidirish: play.google.com/store/apps/details?id=app.fstik 🇺🇦
+  short: |
+    Rasm, video, GIF-lardan stiker va emoji yarating. Stikerlar katalogi va qidiruv. 🇺🇦
+ratelimit: Juda tez!
+cmd:
+  start:
+    enter: |
+      Salom, ${name}!
+      Rasm, video va GIF-lardan stikerlar hamda emoji yarataman.
+
+      💬 @fStikCommunity
+    group: |
+      Salom, ${groupTitle}! Men stikerlar va emoji yarataman.
+
+      Guruh toʻplamiga stiker qoʻshish uchun rasm, video, GIF yoki stikerga javoban /ss yuboring.
+    catalog: |
+      <b>🔍 Stikerlar katalogi</b>
+
+      Toʻplamlarni kalit soʻzlar boʻyicha qidiring yoki ommaboplarini koʻrib chiqing.
+      Boshqalar ham zoʻr toʻplamlarni topishi uchun baho bering.
+    search_catalog: |
+      <b>🌐 Toʻplamlar katalogi</b>
+
+      Boshqalarning toʻplamlarini koʻring yoki oʻzingiznikini eʼlon qiling:
+    commands:
+      ss: '➕ Guruh toʻplamiga qoʻshish'
+      start: '📜 Menyu'
+      help: '❓ Yordam'
+      packs: '📁 Toʻplamlarim'
+      new: '➕ Yangi toʻplam'
+      search_catalog: '🌐 Katalog'
+      catalog: '🌐 Katalog'
+      publish: '📤 Eʼlon qilish'
+      delete: '🗑 Stikerni oʻchirish'
+      original: '🔎 Stiker manbasi'
+      restore: '♻️ Toʻplamni tiklash'
+      copy: '📋 Toʻplamdan nusxa olish'
+      emoji: '😀 Emojini oʻzgartirish'
+      round: '⭕ Dumaloq video'
+      clear: '✂️ Fonni tozalash'
+      info: '🔎 Kimning stikeri'
+      user_about: '👤 Muallif haqida'
+      lang: '🌐 Til'
+      report: '🚨 Shikoyat'
+      donate: '⭐ Qoʻllab-quvvatlash'
+      add_to_group: '👥 Guruhga qoʻshish'
+      privacy: '🔒 Maxfiylik'
+      guide: '❓ Yordam'
+    btn:
+      new: '➕ Yangi toʻplam'
+      catalog: '🔍 Katalog'
+      catalog_mini: '🔍 Katalog'
+      catalog_browser: '🌐 Brauzerda ochish'
+      catalog_browser_mini: '🌐 Brauzerda'
+      catalog_app: '📱 Androidga yuklash'
+      catalog_app_mini: '📱 Android ilovasi'
+    current_pack: '📦 Stikerlar shu yerga qoʻshiladi: <a href="${link}">${title}</a>'
+    hint: 'Rasm, video, GIF yoki stiker yuboring — uni <a href="${link}">${title}</a> toʻplamiga qoʻshaman.'
+  guide:
+    web: |
+      <b>📖 Bu qanday ishlaydi</b>
+
+      1. /new — toʻplam yarating
+      2. Rasm, video, GIF yoki stikerlar yuboring — hatto butun albom bilan
+      3. /packs — toʻplamlaringiz va ularning sozlamalari
+
+      Qoʻllanmalar, maslahatlar va FAQ — saytda.
+    menu: |
+      <b>❓ Yordam</b>
+
+      Mavzuni tanlang:
+    create: |
+      <b>🎨 Stikerlar yaratish</b>
+
+      1. Toʻplam yaratish uchun /new yuboring
+      2. Turini tanlang: oddiy, video yoki emoji
+      3. Rasm, video yoki GIF yuboring
+      4. Tayyor! Bot hammasini oʻzi tayyorlaydi
+
+      <b>Foydali buyruqlar:</b>
+      • /clear — rasmdan fonni olib tashlash
+      • /round — videoni videoxabarga (dumaloq) aylantirish
+      • /frame — video stiker shakli:
+        └ lite, medium, rounded, square, circle
+
+      <b>💡 Maslahat:</b> Shaffoflik saqlanishi uchun PNG-ni <b>Fayl</b> sifatida (📎) yuboring. «Rasm» rejimi uni siqib, shaffoflikni yoʻqotadi.
+    manage: |
+      <b>📁 Toʻplamlarni boshqarish</b>
+
+      <b>Buyruqlar:</b>
+      • /packs — toʻplamlaringiz roʻyxati
+      • /delete — stikerni oʻchirish
+      • /copy — toʻplamdan nusxa olish
+      • /restore — yashirilgan toʻplamlarni tiklash
+      • /original — stikerning asl manbasini topish
+      • /about — toʻplam va muallif haqida maʼlumot
+
+      <b>Emojini oʻzgartirish:</b>
+      Stiker yuboring → yangi emoji yuboring.
+      Yoki qoʻshgandan soʻng darhol emoji yuboring.
+
+      <b>Standart emoji:</b>
+      /emoji 🔥 — barcha yangi stikerlar shu emojini oladi.
+
+      <b>Guruhlarda:</b>
+      /ss (mediaga javoban) — guruh toʻplamiga tez qoʻshish.
+
+      <b>Inline toʻplamlar:</b>
+      Shaxsiy kolleksiyangiz: saqlangan stiker, GIF, rasm va videolarni istalgan chatda yuboring — @bot_nomi deb yozing va keraklisini tanlang.
+      • Telegram stikerlaringizga hech narsa qoʻshilmaydi — hammasi botda saqlanadi
+      • Unda stiker, rasm, GIF va videolarni saqlash mumkin
+      • /packs → «Inline» boʻlimida yarating
+      • GIF qidiruv rejimi ham bor (Tenor orqali)
+
+      <b>Birgalikda tahrirlash:</b>
+      Toʻplamni bosing → Birgalikda tahrirlash → havola oling.
+      Havolaga ega har kim stikerlarni qoʻshishi va oʻchirishi mumkin.
+      Barcha aʼzolarni chiqarish uchun havolani yangilang.
+
+      <b>Toʻplam sozlamalari:</b>
+      /packs roʻyxatida toʻplamni bosing → qayta nomlash, boost, birgalikda tahrirlash, oʻchirish.
+    catalog: |
+      <b>🔍 Katalog</b>
+
+      • /catalog — ommabop toʻplamlar
+      • /publish — oʻz toʻplamingizni eʼlon qilish
+      • Zoʻr toʻplamlarni yuqoriga chiqarish uchun baho bering
+    boost: |
+      <b>⚡ Boost</b>
+
+      • Nomda "${titleSuffix}" boʻlmaydi
+      • Videolarni ustuvor navbatda qayta ishlash
+      • 35 soniyagacha videolar
+      • Bir vaqtda bir nechta stiker
+
+      <b>🎨 Adaptiv emoji</b> — /new ichidagi alohida toʻplam turi: emojilar rangi matnga moslashadi
+
+      Olish → /donate
+    problems: |
+      <b>❓ FAQ</b>
+
+      <b>⚫ Fon qora boʻlib qoldimi?</b>
+      «Rasm» sifatida yuborilsa, Telegram shaffoflikni olib tashlaydi.
+      → PNG-ni <b>Fayl</b> sifatida yuboring (📎 qisqich).
+
+      <b>🔄 Oʻzgarishlar koʻrinmayaptimi?</b>
+      Telegram stikerlarni keshlaydi. Taxminan 1 soat kuting yoki ilovani qayta ishga tushiring.
+
+      <b>📹 Video harakatlanmayaptimi?</b>
+      Katta ehtimol bilan noodatiy formatda. MP4 ga oʻgirib koʻring yoki Video emas, Fayl sifatida yuboring.
+
+      <b>🗑 Stikerni qanday oʻchirish mumkin?</b>
+      /delete yuboring, soʻng stikerni bosing.
+
+      <b>🤏 Stiker juda kichikmi?</b>
+      Yuborishdan oldin rasmni kvadrat (1:1) shaklida qirqing.
+
+      <b>🔗 Havoladan "_by_fStikBot" ni qanday olib tashlash mumkin?</b>
+      Iloji yoʻq. Telegram toʻplam qaysi bot tomonidan yaratilganini aniqlash uchun bu qoʻshimchani talab qiladi. Bu bizning emas, platformaning qoidasi.
+
+      <b>💎 Premium kerakmi?</b>
+      • Toʻplam yaratish: bepul
+      • Stikerlardan foydalanish: bepul
+      • Maxsus emoji yuborish: faqat Premium (Telegram qoidasi)
+
+      <b>Yana savollar bormi?</b> @fStikCommunity
+    btn:
+      open: '📖 Qoʻllanmani ochish'
+      create: '🎨 Stiker yaratish'
+      manage: '📁 Toʻplam boshqaruvi'
+      catalog: '🔍 Qidiruv va eʼlon'
+      boost: '⚡ Boost imkoniyatlari'
+      problems: '❓ Muammolar?'
+      back: '← Orqaga'
+  inline:
+    switch_pm: '📁 Toʻplamni tanlash'
+  lang:
+    choose: |
+      🌐 Tilni tanlang
+
+      Tarjimaga yordam bering: https://crwd.in/fStikBot
+  restore: |
+    <b>♻️ Toʻplamni tiklash</b>
+
+    Tiklamoqchi boʻlgan toʻplamingiz havolasini yuboring.
+  copy: |
+    <b>📋 Toʻplamdan nusxa olish</b>
+
+    Nusxa olmoqchi boʻlgan toʻplam havolasini yuboring.
+  report: |
+    <b>🚨 Shikoyat</b>
+
+    Qoidalarni buzayotgan toʻplam topdingizmi? Havolasini @StickersReportBot ga yuboring.
+  packs:
+    info: |
+      <b>📁 Toʻplamlarim</b>
+    types:
+      regular: Stikerlar
+      custom_emoji: Emoji
+      inline: Inline
+      shared: '👥 Umumiy'
+    empty: |
+      Hozircha toʻplamlar yoʻq. Birinchisini yarating → /new
+    inline_title: Inline toʻplam
+    select_group_pack_info: |
+      <b>📁 Toʻplamni tanlash</b>
+
+      Adminlar quyidagi tugma orqali guruh uchun toʻplam tanlashi mumkin.
+    select_group_pack: Toʻplamni tanlash
+    hidden_btn: '🗄 Yashirin'
+    hidden_info: |
+      <b>🗄 Yashirin toʻplamlar</b>
+
+      Toʻplamni tiklash yoki oʻchirish uchun ustiga bosing.
+    hidden_empty: 'Yashirin toʻplamlar yoʻq.'
+    group_admin_only: 'Guruh toʻplamini faqat guruh adminlari tanlay oladi.'
+  emoji:
+    info: |
+      Joriy toʻplamning standart emojisini oʻzgartirish uchun <code>/emoji</code> buyrugʻidan soʻng boʻsh joy qoldirib emojini yozing
+
+      Masalan — <code>/emoji 🌟</code>
+    no_pack_selected: |
+      Avval /packs orqali toʻplamni tanlang — soʻng /emoji 🌟
+    done: Emoji oʻzgartirildi.
+    error: Emojini oʻzgartirishda xatolik yuz berdi.
+  round_video:
+    enabled: |
+      Endi videolar burchaklari yumaloqlanadi
+    disabled: |
+      Videolar burchaklari endi yumaloqlanmaydi
+  paysupport: |
+    <b>💳 Toʻlov boʻyicha savollar</b>
+
+    Dasturchiga yozing: @ly_oBot
+  mosaic:
+    enter: |
+      🧩 <b>${packTitle}</b> uchun mozaika
+
+      Rasm yuboring — uni emoji toʻriga boʻlib beraman.
+    no_pack: |
+      Mozaika maxsus emoji toʻplami bilan ishlaydi.
+      Quyidan oʻz toʻplamlaringizdan birini tanlang yoki yangisini yarating.
+    choose_grid: |
+      📐 Toʻr oʻlchamini tanlang:
+    btn:
+      recommended: "✅ ${rows}×${cols}"
+      option: "${rows}×${cols} · ${total} ta"
+      custom: "✏️ Oʻz oʻlchamim"
+      cancel: "← Bekor qilish"
+      exit: "🚪 Chiqish"
+      undo: "🗑 Mozaikani oʻchirish"
+    custom_prompt: |
+      Toʻr oʻlchamini kiriting (masalan, 3x4):
+    custom_invalid: |
+      Notoʻgʻri format. Misol: 3x4. Qatorlar 1-10, ustunlar 1-10, jami 50 tagacha.
+    no_space: |
+      Toʻplamda joy yetarli emas. Boʻsh joy: ${freeSlots} ta, kerak: ${total} ta.
+      Kichikroq toʻr tanlang yoki /new orqali yangi toʻplam yarating.
+    blurry_warning: |
+      ⚠️ Rasm juda kichik — bunday toʻr oʻlchamida natija xira chiqishi mumkin.
+    uploading: "⏳ Yuklanmoqda ${current}/${total}..."
+    done: |
+      ✅ ${rows}×${cols} mozaika toʻplamga qoʻshildi!
+    done_link: "📦 Toʻplamni ochish"
+    undo_done: |
+      🗑 Mozaika oʻchirildi (toʻplamdan ${count} ta emoji oʻchirildi).
+    undo_failed: |
+      ❌ Baʼzi emojilarni oʻchirib boʻlmadi. Qoʻlda oʻchirib koʻring.
+    wait_photo: |
+      Yana rasm yuboring yoki «Chiqish» tugmasini bosing.
+    reject_animated: |
+      Animatsiyali va video stikerlar hozircha qoʻllab-quvvatlanmaydi. Statik stiker, rasm yoki PNG/JPEG/WebP fayl yuboring.
+    reject_document: |
+      Faqat rasmlar qoʻllab-quvvatlanadi (JPEG/PNG/WebP). Shu formatdagi fayl yuboring.
+    reject_media: |
+      Animatsiya va videolar hozircha qoʻllab-quvvatlanmaydi. Statik stiker, rasm yoki PNG/JPEG/WebP fayl yuboring.
+donate:
+  menu: |
+    <b>⭐ Botni qoʻllab-quvvatlash</b>
+
+    <b>Balans:</b> ${balance} kredit
+    1 kredit = bitta toʻplam uchun boost
+
+    <b>Boost nima beradi:</b>
+    • Nomda "<code>${titleSuffix}</code>" boʻlmaydi
+    • 64 belgigacha nom (35 oʻrniga)
+    • 35 soniyagacha videolar
+    • Konvertatsiyada ustuvor navbat
+    • Bir vaqtda bir nechta stiker
+    • Reklamasiz
+
+    <b>Qancha kredit sotib olasiz?</b>
+  invoice_title: '${amount} kredit'
+  btn:
+    donate: '☕ Xayriya'
+  topup: |
+    <b>Sotib olmoqchi boʻlgan kreditlar sonini kiriting:</b>
+  description: |
+    Kredit sotib olish orqali bot rivojini qoʻllab-quvvatlaysiz va qoʻshimcha imkoniyatlarga ega boʻlasiz
+  update: |
+    <b>🔄 Balans yangilandi</b>
+
+    Balans: <code>${balance}</code> kredit (<code>${amount}</code> kredit qoʻshildi)
+  error:
+    already_donated: |
+      Bu toʻlov uchun kreditlarni allaqachon olgansiz
+    already_paid: Toʻlov allaqachon amalga oshirilgan
+    not_found: Toʻlov topilmadi
+    user_not_found: Foydalanuvchi topilmadi
+    error: |
+      Toʻlovni qayta ishlashda xatolik yuz berdi
+    canceled: |
+      Toʻlov bekor qilindi
+coedit:
+  info: |
+    <b>👥 Birgalikda tahrirlash</b> <a href="${link}">${title}</a>
+
+    Bu havolani ochgan har kim toʻplamga qoʻshiladi:
+    <code>${colink}</code>
+
+    <b>Yangi aʼzolar:</b> ${defaultRole}
+    <b>Aʼzolar:</b> ${count}
+  no_editors: |
+    yoʻq
+  btn:
+    send: '📤 Havolani yuborish'
+    reset: '🔁 Yangi havola'
+    activity: '🧾 Faoliyat'
+    default_role: '⚙️ Yangilar: ${role}'
+    clear: '🧹 Hammani chiqarish'
+    clear_confirm: '⚠️ Ha, chiqarilsin'
+    role_editor: '✏️ Tahrirlovchi'
+    role_contributor: '➕ Faqat qoʻshish'
+    remove: '🚫 Toʻplamdan chiqarish'
+    leave: '🚪 Tark etish'
+    back: '‹ Orqaga'
+  roles:
+    editor: 'tahrirlovchi'
+    contributor: 'faqat qoʻshish'
+  share: |
+    «${title}» toʻplamini birgalikda tahrirlash uchun havolaga oʻting va «Start» tugmasini bosing
+  reset: |
+    <b>🔁 Yangi havola.</b> Eskisi endi ishlamaydi; hozirgi aʼzolar kirish huquqini saqlab qoladi.
+  member: |
+    <b>👤 ${name}</b>
+
+    <b>Rol:</b> ${role}
+    <b>Qoʻshilgan sana:</b> ${date}
+    <b>Soʻnggi 30 kundagi amallar:</b> ${actions}
+  clear_confirm: |
+    Barcha aʼzolar (${count}) <b>${title}</b> toʻplamidan chiqarilsinmi? Havola ham almashtiriladi.
+  cleared: 'Hamma chiqarildi va havola almashtirildi.'
+  joined: '👥 Siz <b>${title}</b> toʻplamiga qoʻshildingiz. Rolingiz: ${role}.'
+  joined_notice: |
+    👥 ${name} birgalikda tahrirlash havolasi orqali <a href="${link}">${title}</a> toʻplamiga qoʻshildi.
+
+    Aʼzolarni boshqarish: /packs → toʻplam → 👥 Birgalikda tahrirlash
+  left: '🚪 Siz <b>${title}</b> toʻplamini tark etdingiz.'
+  left_notice: '🚪 ${name} <b>${title}</b> toʻplamini tark etdi.'
+  removed_notice: 'Siz <b>${title}</b> toʻplamini birgalikda tahrirlashdan chiqarildingiz.'
+  role_notice: '<b>${title}</b> toʻplamidagi rolingiz endi: ${role}.'
+  no_access: 'Bu toʻplamga endi kirish huquqingiz yoʻq. /packs orqali boshqasini tanlang.'
+  no_rights: 'Bu toʻplamdagi rolingiz bunga ruxsat bermaydi.'
+  your_role: '👥 Rolingiz: ${role}'
+  activity: |
+    <b>🧾 Faoliyat</b> — <a href="${link}">${title}</a>
+
+    ${entries}
+  activity_empty: '<i>Hozircha hech narsa yoʻq.</i>'
+  actions:
+    add: '➕ stiker qoʻshildi: ${count}'
+    delete: '🗑 stiker oʻchirildi'
+    restore: '♻️ stiker tiklandi'
+    emoji: '😀 emoji oʻzgartirildi'
+    join: '👋 qoʻshildi'
+    leave: '🚪 tark etdi'
+    removed: '🚫 chiqarildi: ${target}'
+    role: '🔧 ${target}: ${role}'
+    reset: '🔁 havola almashtirildi'
+    clear: '🧹 hamma chiqarildi (${count})'
+callback:
+  pack:
+    answerCbQuer:
+      not_found: Toʻplam topilmadi
+      not_owner: Bu sizning toʻplamingiz emas
+      hidden: Toʻplam yashirildi
+      restored: Toʻplam tiklandi
+    set_pack: |
+      ✅ <a href="${link}">${title}</a> tanlandi
+
+      Qoʻshish uchun rasm, video yoki stiker yuboring.
+    set_inline_pack: |
+      ✅ <u>${title}</u> tanlandi
+
+      Foydalanish: istalgan chatda <code>@${botUsername} </code>deb yozing.
+    boost:
+      info: |
+        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
+      status:
+        on: 'faol'
+        off: 'nofaol'
+    hidden: Toʻplam <a href="${link}">${title}</a> roʻyxatingizdan yashirildi.
+    restored: Toʻplam <a href="${link}">${title}</a> roʻyxatingizda tiklandi.
+    studio_hint: 'Studiya ixtiyoriy: bularning hammasini shu yerda, botda ham qilish mumkin.'
+    btn:
+      hide: '👁 Yashirish'
+      delete: '🗑 Oʻchirish'
+      restore: '✅ Tiklash'
+      use_pack: '📦 Toʻplamni ochish'
+      boost: '⚡ Boost'
+      frame: '🖼 Shakl'
+      rename: '✏️ Qayta nomlash'
+      search_gif: '🔎 GIF qidirish'
+      coedit: '👥 Birgalikda tahrirlash'
+      open_studio: '🎨 Studiyada ochish'
+      catalog_add: '🗂 Katalogga qoʻshish'
+      catalog_edit: '📝 Katalogda tahrirlash'
+      catalog_delete: '🗑 Katalogdan oʻchirish'
+      catalog_share: '🔗️️ Ulashish'
+      catalog_open: '📂 Katalogda ochish'
+      mosaic: '🧩 Mozaika'
+    error:
+      not_found: |
+        Stikerni topib boʻlmadi.
+      invalid_png: |
+        Fayl yaroqli PNG rasm emas. Yuborishdan oldin uni PNG formatiga oʻgiring.
+      invalid_dimensions: |
+        Stiker oʻlchamlari notoʻgʻri. Stikerlar 512x512 piksel boʻlishi kerak.
+      invalid_animated: |
+        Telegram animatsiyali stikerlarni faqat TGS formatida qabul qiladi. GIF yoki MP4 fayllarni video sifatida yuboring — bot ulardan video stiker yasaydi.
+      invalid_video: |
+        Video fayl formati notoʻgʻri (WEBM kerak).
+      restore: |
+        Toʻplamni tiklab boʻlmadi.
+      copy: |
+        Toʻplamni topib boʻlmadi.
+    select_group:
+      success: |
+        <a href="${link}">${title}</a> toʻplami guruh uchun tanlandi.
+      access_rights:
+        add: Guruh toʻplamiga kim stiker qoʻsha oladi?
+        delete: Guruh toʻplamidan kim stiker oʻchira oladi?
+        rights:
+          all: Hamma
+          admins: Faqat adminlar
+      error: |
+        Toʻplam topilmadi.
+  sticker:
+    answerCbQuery:
+      in_progress: |
+        ⏳ Qoʻshilmoqda…
+      delete: Stiker toʻplamdan oʻchirildi.
+      restored: Stiker joriy toʻplamga tiklandi.
+    delete: Stiker toʻplamdan oʻchirildi.
+    restored: Stiker joriy toʻplamga tiklandi.
+    btn:
+      delete: '🗑 Oʻchirish'
+      copy: '🌟 Nusxa olish'
+      restore: '✅ Tiklash'
+    error:
+      not_found: |
+        Stikerni topib boʻlmadi.
+      invalid_png: |
+        Fayl yaroqli PNG rasm emas. Yuborishdan oldin uni PNG formatiga oʻgiring.
+      invalid_dimensions: |
+        Stiker oʻlchamlari notoʻgʻri. Stikerlar 512x512 piksel boʻlishi kerak.
+      invalid_animated: |
+        Telegram animatsiyali stikerlarni faqat TGS formatida qabul qiladi. GIF yoki MP4 fayllarni video sifatida yuboring — bot ulardan video stiker yasaydi.
+      invalid_video: |
+        Video fayl formati notoʻgʻri (WEBM kerak).
+  group_settings:
+    success: |
+      Guruh sozlamalari yangilandi.
+sticker:
+  add:
+    rate_limit_wait: |
+      ⏳ Telegram ${seconds} soniya kutishni soʻramoqda. Oʻzim qoʻshaman — qayta yuborish shart emas.
+    ok: |
+      ✅ <a href="${link}">${title}</a> toʻplamiga qoʻshildi
+
+      <i>Bu stiker uchun emoji yuborishingiz mumkin</i>
+    ok_inline: |
+      ✅ <u>${title}</u> toʻplamiga qoʻshildi
+    ok_repainting_notice: |
+      ⚠️ Bu monoxrom emoji: oddiy toʻplamda u oq rangda qoladi va yorugʻ fonda deyarli koʻrinmaydi.
+      U matn rangiga moslashishi uchun /new orqali alohida «🎨 Adaptiv emoji» toʻplamini yarating.
+    send_emoji: Bu stiker uchun emoji yuboring
+    converting_process: |
+      ⏳ Konvertatsiya: ${progress}/${total}
+
+      <i>Boost = ustuvorlik → /donate</i>
+    catalog_offer: |
+      <a href="${link}">${title}</a> toʻplamini ulashmoqchimisiz?
+      Katalogga qoʻshing — boshqalar ham uni topa oladi.
+    quote: |
+      Bu xabardan iqtibos yasash uchun @QuotlyBot dan foydalaning
+    error:
+      rate_limit_long: |
+        ⏳ Telegram toʻplamlaringizga stiker qoʻshishni taxminan ${minutes} daqiqaga toʻxtatdi. Bu botning emas, Telegramning oʻz cheklovi. Fayllarni keyinroq qayta yuboring.
+      in_progress: |
+        ⏳ Bu fayl allaqachon toʻplamga qoʻshilmoqda — natija shu yerga keladi. Qayta yuborish shart emas.
+      unconfirmed: |
+        ⚠️ Telegram qoʻshilganini tasdiqlamadi — stiker toʻplamda allaqachon boʻlishi mumkin. Faylni qayta yuborishdan oldin toʻplamni tekshiring.
+      reply: |
+        Stikerga javob yozing.
+      no_selected_pack: |
+        <b>Avval stikerlaringiz uchun toʻplam kerak</b>
+
+        Uni yarating — bu faylni darhol unga qoʻshaman.
+      no_selected_group_pack: |
+        <b>Siz guruh toʻplamini tanlamadingiz</b>
+
+        /packs orqali toʻplamni tanlang
+      no_rights: |
+        Sizda bu toʻplamga stiker qoʻshish huquqi yoʻq.
+      stickers_too_much: |
+        Bu toʻplamdagi stikerlar soni limitga yetdi.
+
+        /new orqali yangi toʻplam yaratishingiz mumkin.
+      have_already: |
+        <b>Bu stiker toʻplamda allaqachon bor</b>
+
+        Emojini oʻzgartirmoqchi boʻlsangiz, uni keyingi xabarda yuboring.
+      stickerset_invalid: |
+        Bot tanlangan stikerlar toʻplamiga kira olmayapti.
+
+        Boshqa toʻplam yarating (/new) yoki tanlang (/packs).
+      invalid_png: |
+        Fayl yaroqli PNG rasm emas. Yuborishdan oldin uni PNG formatiga oʻgiring.
+      invalid_dimensions: |
+        Stiker oʻlchamlari notoʻgʻri. Stikerlar 512x512 piksel boʻlishi kerak.
+      invalid_animated: |
+        Telegram animatsiyali stikerlarni faqat TGS formatida qabul qiladi. GIF yoki MP4 fayllarni video sifatida yuboring — bot ulardan video stiker yasaydi.
+      animated_too_big: |
+        Toʻplam oʻlchamiga moslashtirilgandan soʻng animatsiyali stiker Telegramning 64 KB chegarasidan oshib ketadi — uni nusxalab boʻlmaydi.
+      invalid_video: |
+        Video fayl formati notoʻgʻri (WEBM kerak).
+      file_type:
+        unknown: |
+          Bu fayl turi qoʻllab-quvvatlanmaydi.
+
+          Rasm, video, GIF, stiker yoki fayl sifatida rasm yuboring.
+      wait_load: |
+        ⏳ Oldingi fayl hali qayta ishlanmoqda...
+      timeout: |
+        ⚠️ Hozir yuklama juda katta. Bir necha daqiqadan soʻng qayta urinib koʻring.
+      convert: |
+        Videoni konvertatsiya qilib boʻlmadi.
+
+        MP4 formatini sinab koʻring yoki qayta yuboring.
+      too_big: |
+
+        Fayl qayta ishlash uchun juda katta. Yuborishdan oldin sifati va davomiyligini kamaytiring.
+      sticker_not_found: |
+
+        Bu stikerni topib boʻlmadi. U toʻgʻri toʻplamda ekanini tekshiring yoki qaytadan qoʻshib koʻring.
+      invalid_image: |
+
+        Bu rasmni qayta ishlab boʻlmadi. Boshqa fayl yoki formatda yuborib koʻring.
+      queue_full: '⏳ Bir vaqtda juda koʻp fayl. Navbatdagilarni qayta ishlab boʻlishimni kuting, keyin qolganini yuboring.'
+    album_progress: '⏳ Albom qoʻshilmoqda: ${current}/${total}'
+    album_done: '✅ ${total} tadan ${added} tasi <a href="${link}">${title}</a> toʻplamiga qoʻshildi'
+    album_converting: '⏳ Yana ${count} tasi video: qayta ishlayapman, har biri tayyor boʻlganda xabar beraman.'
+    album_duplicates: '♻️ Toʻplamda allaqachon bor: ${count}.'
+    album_failed: '⚠️ Qoʻshib boʻlmadi: ${count}.'
+  link:
+    btn_add: '➕ Toʻplamimga qoʻshish'
+    btn_pack: '📦 Butun toʻplam'
+    pack_not_found: |
+      Bu toʻplam endi yoʻq: u oʻchirilgan yoki nomi oʻzgartirilgan.
+    sticker_not_found: |
+      Bu stiker endi <a href="${link}">${title}</a> toʻplamida yoʻq.
+news:
+  join: |
+    📢 <a href="${link}">Kanalga obuna boʻling</a> — yangiliklar, yangilanishlar va yangi imkoniyatlar.
+  join_btn: '📢 Obuna boʻlish'
+  not_joined: '🙅 Siz kanalga obuna boʻlmagansiz'
+  continue: '✅ Davom etish'
+userAbout:
+  help: |
+    <b>🧑‍🎨 Foydalanuvchi haqida</b>
+
+    Bu menyu orqali foydalanuvchi va uning stikerlar toʻplamlari haqida maʼlumot olishingiz mumkin
+
+    Foydalanuvchi haqida maʼlumot olish uchun quyidagi tugmadan foydalaning yoki uning xabarini uzating
+  result: |
+    <b>🧑‍🎨 Foydalanuvchi haqida maʼlumot</b>
+    <b>🆔 Foydalanuvchi ID:</b> <code>${userId}</code>
+    <b>🎨 Bu foydalanuvchining toʻplamlari:</b>
+    ${packs}
+  no_packs: |
+    <i>Bu muallifning toʻplamlari haqida bizda maʼlumot yoʻq</i>
+  forward_hidden: |
+    Foydalanuvchi xabarlar uzatilishini cheklagan. Uning stikerlar toʻplamlarini koʻrish uchun quyidagi tugmadan foydalaning.
+  select_user: '🧑‍🎨 Foydalanuvchini tanlash'
+scenes:
+  new_pack:
+    pack_type: |
+      <b>Qanday toʻplam yaratamiz?</b>
+
+      <b>🖼 Stikerlar</b> — chatdagi odatiy stikerlar.
+      <b>✨ Emoji</b> — matn ichidagi maxsus emoji. Ularni faqat Telegram Premium foydalanuvchilari yubora oladi.
+      <b>🎨 Adaptiv emoji</b> — monoxrom: bitta rangda chiziladi va matn rangiga oʻzi moslashadi.
+    regular: '🖼 Stikerlar'
+    custom_emoji: '✨ Emoji'
+    custom_emoji_adaptive: '🎨 Adaptiv emoji'
+    pack_title: |
+      <b>Toʻplam nomi</b>
+
+      Uni hamma koʻradi. Oʻzingiz yozing yoki quyidagi takliflardan tanlang.
+      <i>Toʻplam havolasini nomidan tuzaman.</i>
+    pack_name: |
+      <b>Toʻplam havolasi</b>
+
+      Faqat lotin harflari, raqamlar va <code>_</code>. Masalan: t.me/addstickers/<u>MeningStikerlarim</u>
+    ok: |
+      ✅ Toʻplam yaratildi: <a href="${link}">${title}</a>
+
+      Qoʻshish uchun rasm, video yoki stiker yuboring.
+    error:
+      title_long: Nom ${max} belgidan uzun boʻlmasligi kerak.
+      name_long: Havola ${max} belgidan uzun boʻlmasligi kerak.
+      inline_exists: |
+        Sizda allaqachon inline toʻplam bor — <b>${title}</b>.
+
+        Inline toʻplam faqat bitta boʻlishi mumkin: yangisini yaratish eskisini oʻchirib yuboradi.
+        U allaqachon tanlangan, shunchaki stikerlar qoʻshishda davom eting.
+      telegram:
+        name_invalid: Bu havoladan foydalanib boʻlmaydi.
+        name_occupied: Bu havola band. Boshqasini sinab koʻring.
+        upload_failed: |
+          Bot stikerlarni Telegramga yuklay olmayapti.
+
+          Keyinroq urinib koʻring.
+    btn:
+      custom_link: '🔗 Maxsus havola'
+    custom_link_on: 'Yaxshi — nomini yuboring, keyin havolasini soʻrayman.'
+  copy:
+    enter: |
+      Avval nusxa uchun yangi toʻplam yaratamiz.
+    progress: |
+      ⏳ Nusxalanmoqda: ${current}/${total}
+    done: |
+      ✅ <a href="${link}">${title}</a> toʻplamiga nusxalandi
+    done_partial: |
+      ⚠️ <a href="${link}">${title}</a> toʻplamiga nusxalandi
+
+      ${success} ta stiker nusxalandi, ${failed} tasini nusxalab boʻlmadi.
+    done_pending: |
+      ✅ <a href="${link}">${title}</a> toʻplamiga nusxalandi
+
+      ${success} ta stiker nusxalandi, ${pending} ta video hali qayta ishlanmoqda.
+    done_partial_pending: |
+      ⚠️ <a href="${link}">${title}</a> toʻplamiga nusxalandi
+
+      ${success} ta stiker nusxalandi, ${failed} tasini nusxalab boʻlmadi, ${pending} ta video hali qayta ishlanmoqda.
+    pay: |
+      <b>Toʻplam turini oʻzgartirish</b>
+
+      Toʻplamni boshqa turga oʻtkazish 1 kredit turadi
+
+      <b>Joriy balans:</b> ${balance} kredit
+
+      Kredit sotib olish: /donate
+    pay_btn: '✅ Tasdiqlash'
+    error:
+      all_failed: |
+        ❌ <a href="${originalLink}">${originalTitle}</a> toʻplamidan birorta ham stikerni nusxalab boʻlmadi.
+
+        Toʻplam yaratilmadi.
+      premium: |
+        Kechirasiz, bu imkoniyat faqat botni qoʻllab-quvvatlaganlar uchun mavjud.
+
+        Buning uchun /donate buyrugʻidan foydalanishingiz mumkin.
+    title: |
+      <b>📋 <a href="${originalLink}">${originalTitle}</a> nusxalanmoqda</b> (${count})
+
+      Nusxangiz uchun nom — oʻzingiz yozing yoki quyidan tanlang.
+    btn:
+      change_type: '🔄 Turini oʻzgartirish'
+    created: |
+      ✅ Toʻplam yaratildi: <a href="${link}">${title}</a>
+
+      Stikerlarni nusxalayapman — tugagach xabar beraman.
+  original:
+    enter: |
+      <b>🔎 Asl manba</b>
+
+      Stiker yuboring — u qaysi toʻplamdan nusxalanganini koʻrsataman.
+      Asl manba topilmasa — faylni olasiz (PNG/WEBM).
+    source_found: |
+      🔎 Nusxa olingan: <a href="${link}">${title}</a>
+    error:
+      not_found: |
+        Asl manba topilmadi. Mana stiker fayli:
+  delete:
+    enter: |
+      <b>🗑 Stikerni oʻchirish</b>
+
+      Stiker yuboring — uni darhol toʻplamidan oʻchiraman (keyin tiklash mumkin). Xohlagancha yuborishingiz mumkin.
+    confirm: |
+      Bu stiker toʻplamdan oʻchirilsinmi?
+    error:
+      not_found: |
+        Stiker bazada topilmadi. Ehtimol, u bu bot orqali yaratilmagan.
+  rename:
+    enter_name: |
+      <a href="${link}">${title}</a> uchun yangi nom:
+    success: |
+      ✅ Qayta nomlandi: <a href="${link}">${title}</a>
+    boost_notice: |
+      Boost "${titleSuffix}" qoʻshimchasini olib tashlaydi → /donate
+  packAbout:
+    enter: |
+      <b>🔎 Kimning stikeri</b>
+
+      Stiker yuboring — toʻplamni, muallifni va uning boshqa toʻplamlarini koʻrsataman.
+      Yoki xabarni uzating — shu odamning toʻplamlarini koʻrsataman.
+    not_found: |
+      Stiker topilmadi.
+    btn:
+      download: '📎 Yuklab olish'
+      show_all_packs: '📦 Barcha toʻplamlar (${count})'
+    result: |
+      <b>📦 Toʻplam:</b> <a href="${link}">${name}</a>
+      🔢 Stikerlar: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
+
+      🧑‍🎨 Muallif ID raqami: <code>${ownerId}</code>
+      ${mention}
+
+      <b>🎨 Ushbu muallifning boshqa toʻplamlari:</b>
+      ${otherPacks}
+    no_other_packs: |
+      <i>Ushbu muallifning boshqa toʻplamlari haqida bizda maʼlumot yoʻq</i>
+    unknown_owner: '<i>Nomaʼlum</i>'
+    hidden: '<i>[yashirilgan]</i>'
+  boost:
+    sure: |
+      <a href="${link}">${title}</a> uchun boost yoqilsinmi?
+
+      <b>Narxi:</b> 1 kredit
+      <b>Balans:</b> ${balance}
+    btn:
+      buy: '⭐ Kredit sotib olish'
+      yes: '⚡ Boost'
+      no: Bekor qilish
+    canceled: |
+      Bekor qilindi
+    success: |
+      ⚡ <a href="${link}">${title}</a> — boost yoqildi!
+
+      <b>Ochildi:</b>
+      • «${titleSuffix}» qoʻshimchasisiz nom — qayta nomlagandan soʻng
+      • Nomda 64 belgigacha (35 oʻrniga)
+      • 35 soniyagacha videolar
+      • Konvertatsiyada ustuvorlik
+      • Bir vaqtda bir nechta stiker
+
+      <i>Qoʻshimchani olib tashlash uchun toʻplam menyusida «✏️ Qayta nomlash» tugmasini bosing.</i>
+    error:
+      too_fast: Shoshilmang — bir soniyadan soʻng urinib koʻring.
+      not_enough_credits: |
+        Kredit yetarli emas. /donate
+      already_boosted: |
+        Boost allaqachon yoqilgan.
+  catalog:
+    publish:
+      publish_new: |
+        👌 <b>Eʼlon qilmoqchi boʻlgan toʻplamingizdan stiker yuboring</b>
+
+        <i>Istalgan oʻz toʻplamingizni eʼlon qilishingiz mumkin, hatto boshqa joyda yaratilgan boʻlsa ham</i>
+      owner_proof: |
+        <b>Bu toʻplam sizniki ekanini tasdiqlash uchun bir necha oddiy qadamni bajaring:</b>
+        1. @Stickers botini oching
+        2. <code>/packstats</code> buyrugʻini yuboring
+        3. Kerakli toʻplamni toping va tanlang
+        4. Olingan xabarni menga uzating
+      publish_new_access_denied: |
+        Bu sizning toʻplamingiz emas.
+
+        Faqat oʻz toʻplamlaringizni eʼlon qilish mumkin
+      banned: |
+        Bu funksiyadan foydalanish sizga taqiqlangan.
+        Adminga murojaat qiling.
+      enter: |
+        <a href="${link}">${title}</a> katalogda eʼlon qilinsinmi?
+
+        Boshqa foydalanuvchilar toʻplamingizni nomi yoki teglari orqali topa oladi.
+
+        <b>Qoidalar:</b>
+        • Faqat keng auditoriya uchun sifatli toʻplamlar
+        • Shaxsiy rasmlar va maxfiy kontent boʻlmasin
+        • Qonunlarni buzmasin
+      continue_button: Davom etish
+      enter_description: |
+        <b>Boshqalar topa olishi uchun toʻplamingizga qisqacha tavsif yozing</b>
+
+        <i>Turkumlash uchun heshteglardan foydalanishingiz mumkin [#]</i>
+        <i>Masalan: #anime #meme #animals #cute #kpop #funny #cat #game</i>
+      current_description: |
+
+        <b>Joriy tavsif:</b> <i>${description}</i>
+      keep_description: '✅ Tavsifni saqlash'
+      select_language: |
+        <b>Toʻplamingiz qaysi tillar uchun moʻljallanganini tanlang:</b>
+        <i>Bir nechtasini tanlash mumkin</i>
+      button_all_languages: Istalgan til
+      button_confirm_language: Tasdiqlash
+      set_safe: |
+        <b>Toʻplamingiz hamma uchun xavfsizmi?</b>
+        <i>Yaʼni unda erotika, zoʻravonlik yoki boshqa 18+ kontent yoʻq</i>
+      button_safe:
+        safe: '✅ Ha, 18+ yoʻq'
+        not_safe: '🔞 18+ kontent bor'
+      no_tags: koʻrsatilmagan
+      confirm: |
+        <b>«<a href="${link}">${title}</a>» stiker toʻplamini eʼlon qilishni tasdiqlang</b>
+
+        <b>Tavsif:</b> <i>${description}</i>
+
+        <b>Teglar:</b> ${tags}
+        <b>Tillar:</b> ${languages}
+      button_confirm: '✅ Eʼlonni tasdiqlash'
+      success: |
+        Tabriklaymiz! Toʻplamingiz katalogda eʼlon qilindi, endi uni boshqa foydalanuvchilar ham topa oladi!
+
+        Toʻplam maʼlumotlarini /packs orqali tahrirlash mumkin.
+
+        <i>Toʻplamingiz statistikasini rasmiy @Stickers boti orqali koʻrishingiz mumkin</i>
+    unpublish:
+      success: |
+        Toʻplam katalogdan olib tashlandi.
+  delete_pack:
+    enter: |
+      ⚠️ <a href="${link}">${title}</a> butunlay oʻchirilsinmi?
+
+      Tasdiqlash uchun «${confirm}» yoki «Bekor qilish» tugmasini bosing.
+    confirm: Ha, oʻchirilsin
+    success: |
+      🗑 Toʻplam oʻchirildi
+    error:
+      - Nimadir xato ketdi.
+  frame:
+    no_sticker_set: |
+      Siz hali toʻplam tanlamadingiz. Uni /packs orqali tanlang va buyruqni takrorlang.
+    no_video: |
+      Shaklni faqat video toʻplamlarga qoʻllash mumkin.
+    select_type: |
+      <a href="${example}">&#8203;</a><b>Stiker shaklini tanlang:</b>
+
+      <code>yengil</code> — deyarli yumaloqlanmagan
+      <code>oʻrtacha</code> — burchaklari biroz yumaloqlangan
+      <code>yumaloq</code> — burchaklari kuchli yumaloqlangan
+      <code>kvadrat</code> — oʻtkir burchaklar, yumaloqlanmagan
+      <code>doira</code> — doira shaklidagi stiker
+
+      <i>Shaklni /frame buyrugʻi bilan oʻzgartirish mumkin</i>
+    types:
+      lite: '1. Yengil'
+      medium: '2. Oʻrtacha'
+      rounded: '3. Yumaloq'
+      square: '4. Kvadrat'
+      circle: '5. Doira'
+    selected: |
+      <b>Tanlangan stiker shakli:</b> ${type}
+  photoClear:
+    enter: |
+      <b>✂️ Fonni tozalash</b>
+
+      Rasm yuboring — fonsiz PNG olasiz.
+      <i>Rasmlar uchun model:</i>
+    enter_anime: |
+      <b>✂️ Fonni tozalash</b>
+
+      Rasm yuboring — fonsiz PNG olasiz.
+      <i>Anime rasmlar bilan yaxshiroq ishlaydi.</i>
+    choose_model: |
+      Model:
+    web_app: WebApp — odamlar tasvirlangan rasmlar uchun
+    model:
+      ordinary: Oddiy — odamlar tasvirlangan rasmlar uchun
+      general: Umumiy — istalgan rasmlar uchun
+      anime: Anime — anime rasmlar uchun
+      birefnet_general: BirefNet — istalgan rasmlar uchun
+    add_to_set_btn: '🌟 Toʻplamga qoʻshish'
+    error: |
+      Voy, nimadir xato ketdi. Qayta urinib koʻring.
+    error_timeout: |
+      ⏱ Qayta ishlash juda uzoq davom etdi. Keyinroq yoki kichikroq rasm bilan urinib koʻring.
+    error_queue_disabled: |
+      Bu funksiya vaqtincha ishlamayapti. Keyinroq urinib koʻring.
+    not_image: 'Rasm yuboring yoki fayl sifatida yuboring (PNG, JPEG, WebP).'
+  videoRound:
+    enter: |
+      <b>⭕ Dumaloq video</b>
+
+      Video yuboring — undan dumaloq videoxabar yasayman.
+    not_video: |
+      Video, GIF, video stiker yoki animatsiyali rasm yuboring.
+    error: |
+      Konvertatsiya qilib boʻlmadi. Boshqa video bilan urinib koʻring.
+    forbidden: |
+      Sizga videoxabar yuborib boʻlmadi. Maxfiylik sozlamalarini tekshiring (ovozli xabarlarga ruxsat berilgan boʻlishi kerak).
+    processing: |
+      ⏳ Konvertatsiya: ${position}/${total}
+
+      <i>Boost = ustuvorlik → /donate</i>
+    file_too_big: |
+      Fayl juda katta (maks. 20 MB). Kichikroq video yuboring.
+  search:
+    error:
+      not_found: |
+        Hech narsa topilmadi. Boshqa kalit soʻzlarni sinab koʻring.
+    enter: |
+      <b>🔍 Stikerlarni qidirish</b>
+
+      Kalit soʻzlarni kiriting — katalogdan toʻplamlarni topib beraman.
+  error:
+    notFound: Toʻplam topilmadi
+  leave: |
+    Bekor qilindi
+  btn:
+    cancel: '← Bekor qilish'
+  unexpected: 'Hozir boshqa amal kutilmoqda — yuqoridagi qadamni bajaring yoki «← Bekor qilish» tugmasini bosing.'
+error:
+  stickerset_invalid: |
+    Toʻplam mavjud emas. Ehtimol, u Telegramda oʻchirilgan.
+  telegram_reasons:
+    telegram_unavailable: |
+      Telegram hozir uzilishlar bilan javob bermoqda, fayl qoʻshilmadi. Bir daqiqadan soʻng qayta yuboring.
+    sticker_not_in_set: |
+      Stiker endi toʻplamda yoʻq — ehtimol, u avvalroq oʻchirilgan.
+    pack_invalid: |
+      Stikerlar toʻplami mavjud emas. Ehtimol, u Telegramda oʻchirilgan.
+    pack_full: |
+      Toʻplam toʻlgan (Telegram chegarasiga yetildi). Bir nechta stikerni oʻchirib, qayta urinib koʻring.
+    not_pack_owner: |
+      Bu toʻplam boshqa foydalanuvchiga tegishli — uni oʻzgartirib boʻlmaydi.
+    pack_name_taken: |
+      Bu toʻplam havolasi band. Boshqa nom tanlang.
+    pack_name_invalid: |
+      Toʻplam havolasi notoʻgʻri formatda. Faqat lotin harflari, raqamlar va pastki chiziq (_) kiritish mumkin.
+    invalid_sticker_format: |
+      Fayl stiker sifatida mos emas: formati yoki oʻlchami notoʻgʻri.
+    invalid_emoji: |
+      Emoji notoʻgʻri. Standart Unicode emoji yuboring.
+    rate_limited: |
+      Telegram kutishni soʻramoqda — bir necha soniyadan soʻng qayta urinib koʻring.
+    cannot_reach_user: |
+      Foydalanuvchiga yozib boʻlmayapti: bot bloklangan yoki chat mavjud emas.
+  file_too_big: |
+    Fayl juda katta (maks. 20 MB).
+  download: |
+    Faylni yuklab olib boʻlmadi. Qayta urinib koʻring.
+  banned: |
+    🚫 Kirish taqiqlangan. Savollar → @ly_oBot
+  access_denied: Kirish taqiqlangan
+  unknown: |
+    Nimadir xato ketdi. Qayta urinib koʻring.
+
+    Yordam bermadimi? @Ly_oBot ga yozing
+  rate_limit: |
+    ⏳ Soʻrovlar juda koʻp. Biroz kuting va qayta urinib koʻring.
+  rate_limit_seconds: |
+    ⏳ Soʻrovlar juda koʻp. ${seconds} soniya kuting.
