@@ -8,8 +8,14 @@ const DEFAULT_CHUNK = 70
 
 // Packs created by the bot and never published are private to their owner:
 // masked as "[hidden]" for everyone except the owner and pack admins.
+const isBotOwnedPack = (ctx, pack) => {
+  const lower = pack.name.toLowerCase()
+  const botUser = ctx?.botInfo?.username ? ctx.botInfo.username.toLowerCase() : ''
+  return lower.endsWith('boomstikbot') || lower.endsWith('fstikbot') || (botUser ? lower.endsWith(botUser) : false)
+}
+
 const isHiddenFromViewer = (ctx, pack, ownerTelegramId) => {
-  if (!pack.name.toLowerCase().endsWith('fstikbot')) return false
+  if (!isBotOwnedPack(ctx, pack)) return false
   if (pack.public === true) return false
   return ctx.from.id !== ownerTelegramId && !hasRight(ctx, 'pack')
 }
@@ -34,7 +40,7 @@ const formatOwnerPacks = (ctx, packs, ownerTelegramId, chunkSize = DEFAULT_CHUNK
     if (isHiddenFromViewer(ctx, pack, ownerTelegramId)) return ctx.i18n.t('scenes.packAbout.hidden')
     const name = escapeHTML(pack.name)
     const href = escapeHTML(packLink(ctx, pack))
-    if (pack.name.toLowerCase().endsWith('fstikbot') && pack.public !== true) {
+    if (isBotOwnedPack(ctx, pack) && pack.public !== true) {
       return `<a href="${href}"><s>${name}</s></a>`
     }
     return `<a href="${href}">${name}</a>`

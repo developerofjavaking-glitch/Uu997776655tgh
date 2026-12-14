@@ -82,7 +82,7 @@ function serveSafeFile (res, baseDir, relPath) {
     const ext = path.extname(resolved).toLowerCase()
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.png' ? 'public, max-age=3600' : 'no-cache'
+      'Cache-Control': 'no-cache'
     })
     res.end(data)
   })
@@ -172,6 +172,10 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
         res.end(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy Policy</title><style>body{font-family:system-ui,sans-serif;max-width:680px;margin:48px auto;padding:0 20px;line-height:1.65;color:#0f172a;white-space:pre-line}</style></head><body>${html}</body></html>`)
         return
+      }
+
+      if (pathname === '/mascot.jpg' && req.method === 'GET') {
+        return serveSafeFile(res, path.join(__dirname, 'banners', 'src', 'assets'), 'mascot.jpg')
       }
 
       if (pathname.startsWith('/banners/') && req.method === 'GET') {

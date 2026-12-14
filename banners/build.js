@@ -145,7 +145,9 @@ async function buildBannerSvg (spec, mascotDataUri, patternInner) {
   const patternRatio = patternTileW / 480
   const patternOpacityScaled = (patternOpacity * 0.34).toFixed(3)
 
-  const statsText = statsItems.join('   •   ')
+  const statsText = statsItems.length > 0
+    ? statsItems.join('   •   ')
+    : 'BOOM-STIK-BOT   •   STICKER STUDIO'
   const statsY = H - (isCompact ? 20 : 22) * scale
   const statsFontSize = (isCompact ? 16 : 19) * scale
 
