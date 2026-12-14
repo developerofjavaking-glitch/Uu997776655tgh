@@ -5,6 +5,8 @@ const { execFile } = require('child_process')
 const { promisify } = require('util')
 const sharp = require('sharp')
 const downloadFileByUrl = require('./download-file-by-url')
+const { sniffMedia } = require('./sniff-media')
+const { MAX_INPUT_PIXELS } = require('./image-limits')
 const log = require('./logger').scope('video-converter')
 
 const execFileAsync = promisify(execFile)
@@ -105,6 +107,31 @@ async function readInputBuffer ({ fileData, fileUrl }) {
   return downloadFileByUrl(String(fileUrl), 60000)
 }
 
+async function normalizeInputForFfmpeg (inputBuf) {
+  const kind = sniffMedia(inputBuf)
+  if (kind === 'webp') {
+    const img = sharp(inputBuf, { animated: true, failOn: 'none', limitInputPixels: MAX_INPUT_PIXELS })
+    const meta = await img.metadata().catch(() => null)
+    if (meta?.pages && meta.pages > 1) {
+      return img.gif().toBuffer()
+    }
+    return sharp(inputBuf, { failOn: 'none', limitInputPixels: MAX_INPUT_PIXELS })
+      .rotate()
+      .png({ compressionLevel: 2 })
+      .toBuffer()
+  }
+
+  if (kind === 'jpeg' || kind === 'png') {
+    const img = sharp(inputBuf, { failOn: 'none', limitInputPixels: MAX_INPUT_PIXELS })
+    const meta = await img.metadata().catch(() => null)
+    if (meta && (!meta.pages || meta.pages <= 1) && meta.orientation && meta.orientation > 1) {
+      return img.rotate().png({ compressionLevel: 2 }).toBuffer()
+    }
+  }
+
+  return inputBuf
+}
+
 async function runFfmpeg (args, timeoutMs = 120000) {
   try {
     await execFileAsync(FFMPEG_BIN, args, {
@@ -130,10 +157,11 @@ async function convertVideoToSticker (jobData) {
 
   const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'bstik-vid-'))
   try {
-    const inputBuf = await readInputBuffer({ fileData, fileUrl })
-    if (!inputBuf || inputBuf.length === 0) {
+    const rawBuf = await readInputBuffer({ fileData, fileUrl })
+    if (!rawBuf || rawBuf.length === 0) {
       throw new Error('Empty input video buffer')
     }
+    const inputBuf = await normalizeInputForFfmpeg(rawBuf)
 
     const inPath = path.join(tmpDir, 'input')
     const outPath = path.join(tmpDir, 'output.webm')
@@ -296,10 +324,11 @@ async function convertVideoToNote (jobData) {
   const { fileUrl, fileData, maxDuration = 60 } = jobData || {}
   const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'bstik-note-'))
   try {
-    const inputBuf = await readInputBuffer({ fileData, fileUrl })
-    if (!inputBuf || inputBuf.length === 0) {
+    const rawBuf = await readInputBuffer({ fileData, fileUrl })
+    if (!rawBuf || rawBuf.length === 0) {
       throw new Error('Empty input video buffer')
     }
+    const inputBuf = await normalizeInputForFfmpeg(rawBuf)
 
     const inPath = path.join(tmpDir, 'input')
     const outPath = path.join(tmpDir, 'note.mp4')

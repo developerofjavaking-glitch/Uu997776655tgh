@@ -1,3 +1,4 @@
+const { execFileSync } = require('child_process')
 const http = require('http')
 const fs = require('fs')
 const path = require('path')
@@ -7,9 +8,18 @@ const realtimeLog = require('./utils/realtime-log')
 const log = require('./utils/logger').scope('server')
 
 const WEB_DIR = path.resolve(__dirname, 'web')
+const DOCS_ASSETS_DIR = path.resolve(__dirname, 'docs', 'assets')
 const BANNERS_DIR = path.resolve(__dirname, 'banners', 'dist')
 const PRIVACY_FILE = path.resolve(__dirname, 'privacy.html')
 const MAX_BODY_BYTES = 32 * 1024
+
+let ffmpegAvailable = false
+try {
+  execFileSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-version'], { stdio: 'pipe', timeout: 3000 })
+  ffmpegAvailable = true
+} catch (_) {
+  ffmpegAvailable = false
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -19,7 +29,10 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
   '.ico': 'image/x-icon'
 }
 
@@ -152,16 +165,40 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
         const bannersCount = fs.existsSync(BANNERS_DIR)
           ? fs.readdirSync(BANNERS_DIR).filter((f) => f.endsWith('.png')).length
           : 0
+        const assetsCount = fs.existsSync(DOCS_ASSETS_DIR)
+          ? fs.readdirSync(DOCS_ASSETS_DIR).filter((f) => /\.(svg|gif|png|webp)$/i.test(f)).length
+          : 0
         return sendJson(res, 200, {
           singleBot: true,
           storage: isMongoConnected() ? 'mongodb' : 'memory',
           redisQueues: Boolean(process.env.REDIS_HOST),
+          videoQueueMode: process.env.REDIS_HOST ? 'redis' : 'local-ffmpeg',
           mtproto: Boolean(process.env.TELEGRAM_API_ID && process.env.TELEGRAM_API_HASH),
           tenor: Boolean(process.env.TENOR_KEY),
           locales: manager.getLocales(),
           sharp: true,
-          bannersCount
+          ffmpeg: ffmpegAvailable,
+          uptimeSec: Math.round(process.uptime()),
+          bannersCount,
+          assetsCount
         })
+      }
+
+      if (pathname === '/api/banners' && req.method === 'GET') {
+        const files = fs.existsSync(BANNERS_DIR)
+          ? fs.readdirSync(BANNERS_DIR).filter((f) => f.endsWith('.png')).sort()
+          : []
+        const banners = files.map((file) => {
+          const stat = fs.statSync(path.join(BANNERS_DIR, file))
+          const id = file.replace(/\.png$/, '')
+          return {
+            id,
+            file,
+            url: `/banners/${file}?v=${Math.floor(stat.mtimeMs)}`,
+            sizeBytes: stat.size
+          }
+        })
+        return sendJson(res, 200, { banners })
       }
 
       // Single-bot host & web control endpoints
@@ -291,6 +328,11 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
       if (pathname.startsWith('/banners/') && req.method === 'GET') {
         const fileName = pathname.slice('/banners/'.length)
         return serveSafeFile(res, BANNERS_DIR, fileName)
+      }
+
+      if (pathname.startsWith('/assets/') && req.method === 'GET') {
+        const fileName = pathname.slice('/assets/'.length)
+        return serveSafeFile(res, DOCS_ASSETS_DIR, fileName)
       }
 
       if ((pathname === '/' || pathname === '/index.html') && req.method === 'GET') {

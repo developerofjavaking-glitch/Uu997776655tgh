@@ -186,13 +186,10 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
     const fileUrl = await ctx.telegram.getFileLink(source.fileId)
     imageBuffer = await downloadFileByUrl(fileUrl.href || fileUrl)
 
-    // Documents don't carry width/height on the message itself — read from buffer.
-    ;({ width, height } = source)
-    if (!width || !height) {
-      const meta = await sharp(imageBuffer).metadata()
-      width = meta.width
-      height = meta.height
-    }
+    // Read oriented dimensions from the actual buffer when missing (or EXIF-rotated).
+    const meta = await sharp(imageBuffer).metadata()
+    width = meta.autoOrient?.width || meta.width || source.width
+    height = meta.autoOrient?.height || meta.height || source.height
 
     stickerSet = await ctx.db.StickerSet.findById(state.packId)
     const currentCount = await ctx.db.Sticker.countDocuments({
@@ -338,7 +335,7 @@ const processMosaic = async (ctx, rows, cols) => {
         const uploaded = await ctx.telegram.callApi('uploadStickerFile', {
           user_id: ownerId,
           sticker_format: 'static',
-          sticker: { source: cells[i] }
+          sticker: { source: cells[i], filename: 'cell.webp' }
         })
 
         await ctx.telegram.callApi('addStickerToSet', {

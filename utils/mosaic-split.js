@@ -2,7 +2,12 @@ const sharp = require('sharp')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
 
 const splitImage = async (imageBuffer, rows, cols) => {
-  const image = sharp(imageBuffer, {
+  const orientedBuffer = await sharp(imageBuffer, {
+    failOn: 'none',
+    limitInputPixels: MAX_INPUT_PIXELS
+  }).rotate().png({ compressionLevel: 1 }).toBuffer()
+
+  const image = sharp(orientedBuffer, {
     failOn: 'none',
     limitInputPixels: MAX_INPUT_PIXELS
   })

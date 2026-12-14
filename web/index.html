@@ -1,30 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Boom-Stik-Bot Control — Single-Bot Telegram Sticker Studio</title>
-  <meta name="description" content="Host and control your Telegram sticker & custom emoji bot from your BotFather token with real-time logs, auto-reconnect, and live pack management.">
-  <meta property="og:title" content="Boom-Stik-Bot Control — Single-Bot Telegram Sticker Studio">
-  <meta property="og:description" content="Host and control your Telegram sticker & custom emoji bot from your BotFather token with real-time logs, auto-reconnect, and live pack management.">
+  <title>Boom-Stik-Bot Control — Telegram Sticker &amp; Emoji Studio</title>
+  <meta name="description" content="Host and manage your Telegram sticker, video, and custom emoji bot from your BotFather token with FFmpeg VP9 conversion, Sharp EXIF/Mosaic tooling, and real-time SSE logs.">
+  <meta property="og:title" content="Boom-Stik-Bot Control — Telegram Sticker &amp; Emoji Studio">
+  <meta property="og:description" content="Host and manage your Telegram sticker, video, and custom emoji bot from your BotFather token with FFmpeg VP9 conversion, Sharp EXIF/Mosaic tooling, and real-time SSE logs.">
   <meta property="og:image" content="/banners/welcome.png?v=boomstik2">
   <link rel="icon" type="image/jpeg" href="/mascot.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <a href="#control" class="brand" data-nav="control">Boom-Stik-Bot Control</a>
+    <a href="#control" class="brand" data-nav="control">
+      <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity="0.12"/>
+        <path d="M7 6.5h7.2L17.5 9.8V17a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 17V8A1.5 1.5 0 0 1 7 6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M13.5 6.8V10a.5.5 0 0 0 .5.5h3.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span>Boom-Stik-Bot</span>
+    </a>
+
     <nav class="topnav" aria-label="Primary">
       <a href="#control" class="topnav-link is-active" data-nav="control" data-i18n="nav.control">Bot Control</a>
+      <a href="#studio" class="topnav-link" data-nav="studio" data-i18n="nav.studio">Studio &amp; Media</a>
       <a href="#logs" class="topnav-link" data-nav="logs" data-i18n="nav.logs">Live Logs</a>
       <a href="#commands" class="topnav-link" data-nav="commands" data-i18n="nav.commands">Commands</a>
       <a href="/privacy" class="topnav-link" data-i18n="nav.privacy">Privacy</a>
     </nav>
+
     <div class="topbar-actions">
-      <span class="top-bot-status font-mono" id="topBotBadge">No Bot</span>
       <button type="button" class="btn btn-primary" id="topActionBtn" data-i18n="nav.cta">Connect Bot</button>
     </div>
   </header>
@@ -38,6 +47,10 @@
             <span data-i18n="nav.control">Bot Control</span>
             <span class="side-count font-mono" id="sideBotState">Idle</span>
           </button>
+          <button type="button" class="side-link" data-nav="studio">
+            <span data-i18n="nav.studio">Studio &amp; Media</span>
+            <span class="side-count tabular-nums font-mono" id="sideBannersCount">14</span>
+          </button>
           <button type="button" class="side-link" data-nav="logs">
             <span data-i18n="nav.logs">Live Logs</span>
             <span class="side-count tabular-nums font-mono" id="sideLogsCount">0</span>
@@ -47,10 +60,18 @@
       </div>
 
       <div class="sidebar-section">
-        <p class="sidebar-label" data-i18n="sidebar.language">Interface Language</p>
-        <div class="lang-switch" role="group" aria-label="Interface language">
-          <button type="button" class="lang-btn is-active" data-lang="en">English</button>
-          <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+        <p class="sidebar-label" data-i18n="sidebar.appearance">Appearance</p>
+        <div class="segmented-switch" role="group" aria-label="Color theme">
+          <button type="button" class="switch-btn is-active" data-theme-choice="light" data-i18n="theme.light">Light</button>
+          <button type="button" class="switch-btn" data-theme-choice="dark" data-i18n="theme.dark">Dark</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label" data-i18n="sidebar.language">Language</p>
+        <div class="segmented-switch" role="group" aria-label="Interface language">
+          <button type="button" class="switch-btn is-active" data-lang="en">English</button>
+          <button type="button" class="switch-btn" data-lang="bn">বাংলা</button>
         </div>
       </div>
 
@@ -62,16 +83,20 @@
             <dd id="capMode">Single Bot</dd>
           </div>
           <div class="runtime-row">
+            <dt data-i18n="runtime.video">Video Engine</dt>
+            <dd id="capFfmpeg" class="font-mono">FFmpeg VP9</dd>
+          </div>
+          <div class="runtime-row">
+            <dt data-i18n="runtime.image">Image Engine</dt>
+            <dd id="capSharp" class="font-mono">Sharp EXIF</dd>
+          </div>
+          <div class="runtime-row">
             <dt data-i18n="runtime.storage">Storage</dt>
             <dd id="capStorage" class="tabular-nums">In-Memory</dd>
           </div>
           <div class="runtime-row">
             <dt data-i18n="runtime.locales">Locales</dt>
             <dd id="capLocales" class="tabular-nums">17</dd>
-          </div>
-          <div class="runtime-row">
-            <dt data-i18n="runtime.image">Image Engine</dt>
-            <dd id="capSharp">Sharp</dd>
           </div>
         </dl>
       </div>
@@ -80,7 +105,7 @@
     <main class="workspace">
       <div class="breadcrumb-bar">
         <span class="breadcrumb-trail" id="breadcrumbText">Workspace / Bot Control</span>
-        <span class="breadcrumb-meta tabular-nums" id="runtimeSummary">Single-Bot Host · Auto-Reconnect · SSE Live Logs</span>
+        <span class="breadcrumb-meta tabular-nums" id="runtimeSummary">Single-Bot Host · FFmpeg VP9 · Auto-Reconnect</span>
       </div>
 
       <!-- VIEW 1: SINGLE BOT CONTROL -->
@@ -91,7 +116,7 @@
             <div>
               <h1 id="controlHeading" data-i18n="connect.title">Host Your Telegram Sticker Bot</h1>
               <p class="page-sub" data-i18n="connect.subtitle">
-                Enter one @BotFather token to host and run your Boom-Stik-Bot instance continuously with auto-reconnect, live web control, and real-time logs.
+                Enter your @BotFather HTTP token to run Boom-Stik-Bot with VP9 video sticker encoding, mosaic splitting, auto-reconnect, and real-time logs.
               </p>
             </div>
             <button type="button" class="btn btn-secondary hidden" id="cancelSwitchBtn" data-i18n="common.backToControl">
@@ -120,7 +145,7 @@
                     <button type="button" class="btn btn-secondary" id="verifyBtn" data-i18n="form.verify">Verify</button>
                   </div>
                   <p class="field-hint" data-i18n="form.tokenHint">
-                    Only one bot is hosted at a time. Connecting a new token automatically replaces any previous bot.
+                    Only one bot is hosted at a time. Connecting a new token automatically replaces the active instance.
                   </p>
                 </div>
 
@@ -151,7 +176,7 @@
 
                 <label class="checkbox-row" for="autoRestartInput">
                   <input id="autoRestartInput" name="autoRestart" type="checkbox" checked>
-                  <span data-i18n="form.autoRestartLabel">Auto-reconnect watchdog (never close on network hiccups or restarts)</span>
+                  <span data-i18n="form.autoRestartLabel">Auto-reconnect watchdog (resume automatically on network drops)</span>
                 </label>
 
                 <label class="checkbox-row" for="syncCommandsInput">
@@ -170,33 +195,24 @@
             </div>
 
             <div class="panel guide-panel">
-              <div class="banner-frame">
-                <img
-                  src="/banners/welcome.png?v=boomstik2"
-                  alt="Boom-Stik-Bot sticker studio welcome banner"
-                  referrerpolicy="no-referrer"
-                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
-                >
-                <div class="banner-fallback">
-                  <span class="banner-fallback-title">Boom-Stik-Bot Control</span>
-                  <span class="banner-fallback-sub">Single-Bot Hosting · Auto-Reconnect · Live Logs</span>
-                </div>
+              <div class="hero-svg-frame">
+                <img src="/assets/hero-banner.svg" alt="Boom-Stik-Bot animated architecture hero">
               </div>
 
               <div class="guide-block">
-                <h2 data-i18n="guide.title">How to Get a Bot Token</h2>
+                <h2 data-i18n="guide.title">Quick Setup via @BotFather</h2>
                 <ol class="guide-steps">
                   <li>
                     <strong data-i18n="guide.step1Title">01. Open @BotFather in Telegram</strong>
-                    <span data-i18n="guide.step1Desc">Start a chat with @BotFather and send the /newbot command.</span>
+                    <span data-i18n="guide.step1Desc">Start a chat with @BotFather and send /newbot (or copy an existing token via /mybots).</span>
                   </li>
                   <li>
-                    <strong data-i18n="guide.step2Title">02. Choose a Name and Username</strong>
-                    <span data-i18n="guide.step2Desc">Pick any display name and a username ending in "bot" (for example, my_sticker_bot).</span>
+                    <strong data-i18n="guide.step2Title">02. Verify Token Capabilities</strong>
+                    <span data-i18n="guide.step2Desc">Click Verify to confirm inline queries, group access, and bot username before launching.</span>
                   </li>
                   <li>
-                    <strong data-i18n="guide.step3Title">03. Paste &amp; Host Here</strong>
-                    <span data-i18n="guide.step3Desc">Verify your HTTP API token and click Host &amp; Launch Bot to open live Web Control and logs.</span>
+                    <strong data-i18n="guide.step3Title">03. Launch &amp; Monitor Live</strong>
+                    <span data-i18n="guide.step3Desc">Send any photo, GIF, MP4, WebP, or TGS sticker to your bot and watch live conversion telemetry.</span>
                   </li>
                 </ol>
               </div>
@@ -293,7 +309,7 @@
                   </div>
                   <label class="checkbox-row" for="ctrlAutoRestart">
                     <input id="ctrlAutoRestart" name="autoRestart" type="checkbox" checked>
-                    <span data-i18n="form.autoRestartLabel">Auto-reconnect watchdog (keep bot running 24/7)</span>
+                    <span data-i18n="form.autoRestartLabel">Auto-reconnect watchdog (resume automatically on network drops)</span>
                   </label>
                   <div id="settingsFeedback" class="feedback hidden" role="status"></div>
                   <div class="form-actions">
@@ -370,7 +386,66 @@
         </div>
       </section>
 
-      <!-- VIEW 2: FULL REAL-TIME LOGS -->
+      <!-- VIEW 2: STUDIO & MEDIA PIPELINE -->
+      <section id="view-studio" class="view hidden" aria-labelledby="studioHeading">
+        <div class="page-head">
+          <h1 id="studioHeading" data-i18n="studio.title">Media Pipeline &amp; Visual Studio</h1>
+          <p class="page-sub" data-i18n="studio.subtitle">
+            Inspect the live FFmpeg VP9 + Sharp conversion architecture, animated GIF feature demos, and compiled Telegram bot menu banners.
+          </p>
+        </div>
+
+        <div class="panel studio-diagram-panel">
+          <div class="panel-head">
+            <h2 data-i18n="studio.pipelineTitle">4-Stage Sticker Conversion Architecture</h2>
+            <span class="panel-hint font-mono" id="studioPipelineMeta">MP4 · GIF · APNG · Anim WebP · TGS · EXIF JPEG</span>
+          </div>
+          <div class="svg-showcase">
+            <img src="/assets/pipeline-flow.svg" alt="Boom-Stik-Bot 4-stage media conversion flow">
+          </div>
+        </div>
+
+        <div class="demo-grid">
+          <div class="panel demo-card">
+            <div class="panel-head">
+              <h2 data-i18n="studio.demoPipelineTitle">Video, GIF &amp; Animated WebP Transcoder</h2>
+              <span class="panel-hint font-mono">VP9 &lt;= 256 KB</span>
+            </div>
+            <div class="demo-media-frame">
+              <img src="/assets/sticker-pipeline-demo.gif" alt="Animated demonstration of MP4, GIF, EXIF Photo, and Animated WebP sticker conversion">
+            </div>
+            <p class="demo-caption" data-i18n="studio.demoPipelineDesc">
+              Auto-sniffs MP4, WebM, GIF, APNG, and multi-frame WebP inputs, preserves alpha transparency, applies EXIF orientation, and caps clips at 2.88s under Telegram size limits.
+            </p>
+          </div>
+
+          <div class="panel demo-card">
+            <div class="panel-head">
+              <h2 data-i18n="studio.demoToolsTitle">Mosaic Splitter &amp; Round Video Studio</h2>
+              <span class="panel-hint font-mono">/mosaic · /frame · /round</span>
+            </div>
+            <div class="demo-media-frame">
+              <img src="/assets/mosaic-round-demo.gif" alt="Animated demonstration of Mosaic grid splitting and Frame/Round video note masks">
+            </div>
+            <p class="demo-caption" data-i18n="studio.demoToolsDesc">
+              Splits portrait or landscape photos cleanly into 100x100 custom emoji grids with auto-orient correction, and renders rounded alpha frames or 384px H.264 circular video notes.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel banner-gallery-panel">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="studio.bannersTitle">Compiled Telegram Menu Banners</h2>
+              <span class="panel-hint" data-i18n="studio.bannersSubtitle">Cached by file mtime and served directly to Telegram chats via file_id</span>
+            </div>
+            <span class="font-mono tabular-nums panel-hint" id="bannersCountLabel">14 PNG assets</span>
+          </div>
+          <div id="bannersGrid" class="banners-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FULL REAL-TIME LOGS -->
       <section id="view-logs" class="view hidden" aria-labelledby="logsHeading">
         <div class="page-head-row">
           <div>
@@ -396,46 +471,13 @@
         </div>
       </section>
 
-      <!-- VIEW 3: COMMANDS & TOOLS -->
+      <!-- VIEW 4: COMMANDS & TOOLS -->
       <section id="view-commands" class="view hidden" aria-labelledby="commandsHeading">
         <div class="page-head">
           <h1 id="commandsHeading" data-i18n="commands.title">Built-in Bot Commands &amp; Studio Tools</h1>
           <p class="page-sub" data-i18n="commands.subtitle">
-            Your hosted bot automatically runs the full Boom-Stik-Bot handler pipeline and localized menus.
+            Your hosted bot runs the complete Boom-Stik-Bot pipeline across regular stickers, video stickers, custom emoji, and group packs.
           </p>
-        </div>
-
-        <div class="banner-strip">
-          <div class="banner-card">
-            <div class="banner-frame">
-              <img src="/banners/new-pack.png?v=boomstik2" alt="Boom-Stik-Bot new sticker pack wizard banner" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-              <div class="banner-fallback"><span class="banner-fallback-title">/new</span></div>
-            </div>
-            <div class="banner-card-body">
-              <h3>/new</h3>
-              <p data-i18n="cmd.new">Guided wizard to create regular sticker, custom emoji, or inline packs.</p>
-            </div>
-          </div>
-          <div class="banner-card">
-            <div class="banner-frame">
-              <img src="/banners/packs.png?v=boomstik2" alt="Boom-Stik-Bot sticker pack manager banner" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-              <div class="banner-fallback"><span class="banner-fallback-title">/packs</span></div>
-            </div>
-            <div class="banner-card-body">
-              <h3>/packs</h3>
-              <p data-i18n="cmd.packs">Switch active packs, rename, hide, boost, share co-edit links, or restore packs.</p>
-            </div>
-          </div>
-          <div class="banner-card">
-            <div class="banner-frame">
-              <img src="/banners/mosaic.png?v=boomstik2" alt="Boom-Stik-Bot mosaic grid sticker splitter banner" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-              <div class="banner-fallback"><span class="banner-fallback-title">/mosaic</span></div>
-            </div>
-            <div class="banner-card-body">
-              <h3>/mosaic</h3>
-              <p data-i18n="cmd.mosaic">Split any image into a multi-tile sticker or emoji mosaic grid.</p>
-            </div>
-          </div>
         </div>
 
         <div class="panel table-panel">
@@ -451,27 +493,47 @@
               <tr>
                 <td class="font-mono">/start</td>
                 <td>Private · Group</td>
-                <td data-i18n="commands.startDesc">Opens the welcome screen, current pack shortcut, and navigation buttons.</td>
+                <td data-i18n="commands.startDesc">Opens the welcome banner, active pack shortcut, and navigation buttons.</td>
               </tr>
               <tr>
-                <td class="font-mono">/clear</td>
+                <td class="font-mono">/new</td>
                 <td>Private</td>
-                <td data-i18n="commands.clearDesc">Prepares and clears background on sent photos for sticker upload.</td>
+                <td data-i18n="cmd.new">Guided wizard to create regular sticker, custom emoji, or inline packs.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/packs</td>
+                <td>Private · Group</td>
+                <td data-i18n="cmd.packs">Switch active packs, rename, hide, boost, share co-edit links, or restore packs.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/mosaic</td>
+                <td>Private</td>
+                <td data-i18n="cmd.mosaic">Split any EXIF-oriented image into a multi-tile custom emoji mosaic grid.</td>
               </tr>
               <tr>
                 <td class="font-mono">/frame</td>
                 <td>Private</td>
-                <td data-i18n="commands.frameDesc">Applies rounded or square frame styles to stickers added to the active pack.</td>
+                <td data-i18n="commands.frameDesc">Applies square, lite, medium, rounded, or circle mask styles to stickers in the active pack.</td>
               </tr>
               <tr>
                 <td class="font-mono">/round</td>
                 <td>Private</td>
-                <td data-i18n="commands.roundDesc">Converts video clips into circular video notes or round stickers.</td>
+                <td data-i18n="commands.roundDesc">Converts video clips, GIFs, or animated WebP into 384px circular H.264 video notes.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/clear</td>
+                <td>Private</td>
+                <td data-i18n="commands.clearDesc">Prepares and clears background on sent photos when Redis removebg worker is attached.</td>
               </tr>
               <tr>
                 <td class="font-mono">/original</td>
                 <td>Private</td>
-                <td data-i18n="commands.originalDesc">Extracts the original file or document from an existing Telegram sticker.</td>
+                <td data-i18n="commands.originalDesc">Extracts the original source file or document from an existing Telegram sticker.</td>
+              </tr>
+              <tr>
+                <td class="font-mono">/catalog</td>
+                <td>Private</td>
+                <td data-i18n="commands.catalogDesc">Browse and publish community sticker packs in the public catalog.</td>
               </tr>
               <tr>
                 <td class="font-mono">/lang</td>
@@ -479,9 +541,14 @@
                 <td data-i18n="commands.langDesc">Lets each Telegram user switch between 17 localized bot languages.</td>
               </tr>
               <tr>
+                <td class="font-mono">/donate</td>
+                <td>Private</td>
+                <td data-i18n="commands.donateDesc">Purchase pack boost credits using Telegram Stars.</td>
+              </tr>
+              <tr>
                 <td class="font-mono">/ss</td>
                 <td>Group</td>
-                <td data-i18n="commands.ssDesc">Quote-reply any image or sticker in a group to save it directly into the group pack.</td>
+                <td data-i18n="commands.ssDesc">Quote-reply any image, GIF, video, or sticker in a group to save it into the group pack.</td>
               </tr>
             </tbody>
           </table>

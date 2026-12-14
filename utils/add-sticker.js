@@ -278,31 +278,24 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     }
   }
 
-  // Determine if video processing is needed
-  // Also check sticker_format === 'video' in case URL extension corrected the format
-  const needsVideoProcessing = isVideo || isVideoNote ||
-    stickerExtra.sticker_format === 'video' ||
-    (stickerExtra.sticker_format === 'static' && stickerSet.frameType && stickerSet.frameType !== 'square')
-
-  if (needsVideoProcessing) {
-    // Size check for new files (stickers from sets are already validated)
+  const enqueueVideoConversion = async () => {
     if (!stickerFile.set_name && (inputFile.file_size > 1000 * 1000 * 15 || inputFile.duration > 65)) {
       return { error: { i18nKey: 'sticker.add.error.too_big' } }
     }
 
-    // Skip re-encoding if explicitly requested
     if (inputFile.skip_reencode) {
-      let skipData
-      try {
-        skipData = await downloadFileByUrl(fileUrl)
-      } catch (err) {
-        return { error: { i18nKey: 'sticker.add.error.convert' } }
+      let skipData = fileData
+      if (!skipData) {
+        try {
+          skipData = await downloadFileByUrl(fileUrl)
+        } catch (err) {
+          return { error: { i18nKey: 'sticker.add.error.convert' } }
+        }
       }
       stickerExtra.sticker = { source: skipData }
       return uploadSticker(ownerId, stickerSet, stickerFile, stickerExtra, getStickerSetCheck.stickers)
     }
 
-    // Convert video through queue
     if (stickerExtra.sticker_format === 'static') {
       stickerExtra.sticker_format = 'video'
     }
@@ -351,7 +344,6 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
           locale: ctx.i18n.locale(),
           showResult,
           tracked: !!options.track,
-          // Released by the convert handlers (see handlers/sticker.js addOne).
           claimKey: options.claimKey || null,
           convertingMessageId: convertingMessage ? convertingMessage.message_id : null,
           stickerExtra,
@@ -369,16 +361,9 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
         priority,
         attempts: 1,
         removeOnComplete: true,
-        // Keep a failed job for an hour rather than deleting it on failure:
-        // Bull deletes the job hash BEFORE publishing global:failed, so with
-        // `true` handleConvertFailed could never load the job — no error
-        // reply, and the "converting" message stayed. The handler removes
-        // the job itself; the age cap bounds what a missed event leaves
-        // behind (jobs carry base64 fileData).
         removeOnFail: { age: 60 * 60 }
       })
     } catch (err) {
-      // The "converting N/N" message would otherwise sit there for good.
       if (convertingMessage) {
         await ctx.telegram.deleteMessage(ctx.chat.id, convertingMessage.message_id).catch(() => {})
       }
@@ -386,6 +371,16 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     }
 
     return { wait: true, job }
+  }
+
+  // Determine if video processing is needed
+  // Also check sticker_format === 'video' in case URL extension corrected the format
+  const needsVideoProcessing = isVideo || isVideoNote ||
+    stickerExtra.sticker_format === 'video' ||
+    (stickerExtra.sticker_format === 'static' && stickerSet.frameType && stickerSet.frameType !== 'square')
+
+  if (needsVideoProcessing) {
+    return enqueueVideoConversion()
   }
 
   if (!fileData) {
@@ -400,19 +395,26 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     return { error: { i18nKey: 'sticker.add.error.invalid_image' } }
   }
 
+  const sniffedKind = sniffMedia(fileData)
+
   // A TGS whose legacy file_path has no extension and that carries no
   // is_animated flag (a stored original, a restore) got here and died in
   // sharp as "invalid image" (prod: `head: 1f8b…`, a gzip). It is an animated
   // sticker: send it down the TGS path with the bytes already downloaded.
-  if (sniffMedia(fileData) === 'tgs') {
+  if (sniffedKind === 'tgs') {
     stickerExtra.sticker_format = 'animated'
     return uploadRetargetedTgs(ownerId, stickerSet, stickerFile, stickerExtra, fileUrl, getStickerSetCheck.stickers, fileData)
   }
 
+  // Video containers or animated GIF/APNG sent as documents without video/gif mime.
+  if (sniffedKind === 'mp4' || sniffedKind === 'webm' || sniffedKind === 'gif' || sniffedKind === 'apng') {
+    stickerExtra.sticker_format = 'video'
+    return enqueueVideoConversion()
+  }
+
   const imageSharp = sharp(fileData, {
     failOn: 'none',
-    limitInputPixels: MAX_INPUT_PIXELS,
-    pages: 1
+    limitInputPixels: MAX_INPUT_PIXELS
   })
 
   const imageMetadata = await imageSharp.metadata().catch((err) => {
@@ -424,10 +426,24 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     return { error: { i18nKey: 'sticker.add.error.invalid_image' } }
   }
 
-  let pipeline = imageSharp.clone()
+  // Animated WebP (or multi-page animated raster) must go through the video
+  // sticker pipeline rather than flattening to frame 1.
+  if (imageMetadata.pages && imageMetadata.pages > 1) {
+    stickerExtra.sticker_format = 'video'
+    return enqueueVideoConversion()
+  }
+
+  const orientedWidth = imageMetadata.autoOrient?.width || imageMetadata.width
+  const orientedHeight = imageMetadata.autoOrient?.height || imageMetadata.height
+
+  let pipeline = sharp(fileData, {
+    failOn: 'none',
+    limitInputPixels: MAX_INPUT_PIXELS,
+    pages: 1
+  }).rotate()
 
   if (stickerSet.packType === 'custom_emoji') {
-    if (imageMetadata.width !== 100 || imageMetadata.height !== 100) {
+    if (orientedWidth !== 100 || orientedHeight !== 100) {
       pipeline = pipeline.resize(100, 100, {
         fit: 'contain',
         background: { r: 0, g: 0, b: 0, alpha: 0 }
@@ -438,9 +454,9 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     // scaled UP — the old code centred them on a transparent 512×512
     // canvas, so a 100×100 custom emoji became a thumbnail-sized sticker.
     // See utils/sticker-geometry.js.
-    const { width, height } = fitStickerSize(imageMetadata.width, imageMetadata.height)
+    const { width, height } = fitStickerSize(orientedWidth, orientedHeight)
 
-    if (width !== imageMetadata.width || height !== imageMetadata.height) {
+    if (width !== orientedWidth || height !== orientedHeight) {
       pipeline = pipeline.resize(width, height, {
         fit: 'fill',
         kernel: sharp.kernel.lanczos3

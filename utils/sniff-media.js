@@ -14,7 +14,7 @@ const MIN_BYTES = 4
 
 /**
  * @param {Buffer|null|undefined} buf
- * @returns {'mp4'|'webm'|'gif'|'png'|'webp'|'jpeg'|'tgs'|null}
+ * @returns {'mp4'|'webm'|'gif'|'apng'|'png'|'webp'|'jpeg'|'tgs'|null}
  */
 const sniffMedia = (buf) => {
   if (!Buffer.isBuffer(buf) || buf.length < MIN_BYTES) return null
@@ -24,7 +24,14 @@ const sniffMedia = (buf) => {
   // Matroska / WebM EBML header.
   if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return 'webm'
   if (buf.toString('latin1', 0, 6) === 'GIF87a' || buf.toString('latin1', 0, 6) === 'GIF89a') return 'gif'
-  if (buf[0] === 0x89 && buf.toString('latin1', 1, 4) === 'PNG') return 'png'
+  if (buf[0] === 0x89 && buf.toString('latin1', 1, 4) === 'PNG') {
+    const actlIdx = buf.indexOf('acTL')
+    if (actlIdx !== -1) {
+      const idatIdx = buf.indexOf('IDAT')
+      if (idatIdx === -1 || actlIdx < idatIdx) return 'apng'
+    }
+    return 'png'
+  }
   if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'webp'
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpeg'
   // gzip — a .tgs is a gzipped Lottie JSON.
@@ -33,7 +40,7 @@ const sniffMedia = (buf) => {
   return null
 }
 
-const VIDEO_CONTAINERS = new Set(['mp4', 'webm', 'gif'])
+const VIDEO_CONTAINERS = new Set(['mp4', 'webm', 'gif', 'apng'])
 
 /** True for anything that has to go through the video converter. */
 const isVideoContainer = (buf) => VIDEO_CONTAINERS.has(sniffMedia(buf))

@@ -3,20 +3,25 @@
 const STRINGS = {
   en: {
     'nav.control': 'Bot Control',
+    'nav.studio': 'Studio & Media',
     'nav.logs': 'Live Logs',
     'nav.commands': 'Commands',
     'nav.privacy': 'Privacy',
     'nav.cta': 'Connect Bot',
     'nav.ctaSwitch': 'Switch Bot',
     'sidebar.workspace': 'Workspace',
-    'sidebar.language': 'Interface Language',
+    'sidebar.appearance': 'Appearance',
+    'sidebar.language': 'Language',
     'sidebar.runtime': 'Runtime',
+    'theme.light': 'Light',
+    'theme.dark': 'Dark',
     'runtime.mode': 'Host Mode',
+    'runtime.video': 'Video Engine',
     'runtime.storage': 'Storage',
     'runtime.locales': 'Locales',
     'runtime.image': 'Image Engine',
     'connect.title': 'Host Your Telegram Sticker Bot',
-    'connect.subtitle': 'Enter one @BotFather token to host and run your Boom-Stik-Bot instance continuously with auto-reconnect, live web control, and real-time logs.',
+    'connect.subtitle': 'Enter your @BotFather HTTP token to run Boom-Stik-Bot with VP9 video sticker encoding, mosaic splitting, auto-reconnect, and real-time logs.',
     'common.backToControl': 'Back to Bot Control',
     'form.tokenLabel': 'Telegram Bot Token',
     'form.show': 'Show',
@@ -24,20 +29,20 @@ const STRINGS = {
     'form.verify': 'Verify',
     'form.verifying': 'Verifying...',
     'form.verified': 'Verified',
-    'form.tokenHint': 'Only one bot is hosted at a time. Connecting a new token automatically replaces any previous bot.',
+    'form.tokenHint': 'Only one bot is hosted at a time. Connecting a new token automatically replaces the active instance.',
     'form.localeLabel': 'Default Bot Language',
     'form.adminLabel': 'Admin Telegram ID (Optional)',
-    'form.autoRestartLabel': 'Auto-reconnect watchdog (never close on network hiccups or restarts)',
+    'form.autoRestartLabel': 'Auto-reconnect watchdog (resume automatically on network drops)',
     'form.syncLabel': 'Register Telegram command menu (/start, /new, /packs, /clear) on launch',
     'form.launch': 'Host & Launch Bot',
     'form.launching': 'Launching Bot...',
-    'guide.title': 'How to Get a Bot Token',
+    'guide.title': 'Quick Setup via @BotFather',
     'guide.step1Title': '01. Open @BotFather in Telegram',
-    'guide.step1Desc': 'Start a chat with @BotFather and send the /newbot command.',
-    'guide.step2Title': '02. Choose a Name and Username',
-    'guide.step2Desc': 'Pick any display name and a username ending in "bot" (for example, my_sticker_bot).',
-    'guide.step3Title': '03. Paste & Host Here',
-    'guide.step3Desc': 'Verify your HTTP API token and click Host & Launch Bot to open live Web Control and logs.',
+    'guide.step1Desc': 'Start a chat with @BotFather and send /newbot (or copy an existing token via /mybots).',
+    'guide.step2Title': '02. Verify Token Capabilities',
+    'guide.step2Desc': 'Click Verify to confirm inline queries, group access, and bot username before launching.',
+    'guide.step3Title': '03. Launch & Monitor Live',
+    'guide.step3Desc': 'Send any photo, GIF, MP4, WebP, or TGS sticker to your bot and watch live conversion telemetry.',
     'status.running': 'Running',
     'status.reconnecting': 'Reconnecting',
     'status.stopped': 'Stopped',
@@ -83,38 +88,54 @@ const STRINGS = {
     'logs.expand': 'Open full log view',
     'logs.empty': 'Waiting for bot logs and Telegram updates...',
     'filter.all': 'All',
+    'studio.title': 'Media Pipeline & Visual Studio',
+    'studio.subtitle': 'Inspect the live FFmpeg VP9 + Sharp conversion architecture, animated GIF feature demos, and compiled Telegram bot menu banners.',
+    'studio.pipelineTitle': '4-Stage Sticker Conversion Architecture',
+    'studio.demoPipelineTitle': 'Video, GIF & Animated WebP Transcoder',
+    'studio.demoPipelineDesc': 'Auto-sniffs MP4, WebM, GIF, APNG, and multi-frame WebP inputs, preserves alpha transparency, applies EXIF orientation, and caps clips at 2.88s under Telegram size limits.',
+    'studio.demoToolsTitle': 'Mosaic Splitter & Round Video Studio',
+    'studio.demoToolsDesc': 'Splits portrait or landscape photos cleanly into 100x100 custom emoji grids with auto-orient correction, and renders rounded alpha frames or 384px H.264 circular video notes.',
+    'studio.bannersTitle': 'Compiled Telegram Menu Banners',
+    'studio.bannersSubtitle': 'Cached by file mtime and served directly to Telegram chats via file_id',
     'commands.title': 'Built-in Bot Commands & Studio Tools',
-    'commands.subtitle': 'Your hosted bot automatically runs the full Boom-Stik-Bot handler pipeline and localized menus.',
+    'commands.subtitle': 'Your hosted bot runs the complete Boom-Stik-Bot pipeline across regular stickers, video stickers, custom emoji, and group packs.',
     'cmd.new': 'Guided wizard to create regular sticker, custom emoji, or inline packs.',
     'cmd.packs': 'Switch active packs, rename, hide, boost, share co-edit links, or restore packs.',
-    'cmd.mosaic': 'Split any image into a multi-tile sticker or emoji mosaic grid.',
+    'cmd.mosaic': 'Split any EXIF-oriented image into a multi-tile custom emoji mosaic grid.',
     'commands.colCommand': 'Command',
     'commands.colScope': 'Chat Scope',
     'commands.colPurpose': 'Behavior',
-    'commands.startDesc': 'Opens the welcome screen, current pack shortcut, and navigation buttons.',
-    'commands.clearDesc': 'Prepares and clears background on sent photos for sticker upload.',
-    'commands.frameDesc': 'Applies rounded or square frame styles to stickers added to the active pack.',
-    'commands.roundDesc': 'Converts video clips into circular video notes or round stickers.',
-    'commands.originalDesc': 'Extracts the original file or document from an existing Telegram sticker.',
+    'commands.startDesc': 'Opens the welcome banner, active pack shortcut, and navigation buttons.',
+    'commands.clearDesc': 'Prepares and clears background on sent photos when Redis removebg worker is attached.',
+    'commands.frameDesc': 'Applies square, lite, medium, rounded, or circle mask styles to stickers in the active pack.',
+    'commands.roundDesc': 'Converts video clips, GIFs, or animated WebP into 384px circular H.264 video notes.',
+    'commands.originalDesc': 'Extracts the original source file or document from an existing Telegram sticker.',
+    'commands.catalogDesc': 'Browse and publish community sticker packs in the public catalog.',
     'commands.langDesc': 'Lets each Telegram user switch between 17 localized bot languages.',
-    'commands.ssDesc': 'Quote-reply any image or sticker in a group to save it directly into the group pack.'
+    'commands.donateDesc': 'Purchase pack boost credits using Telegram Stars.',
+    'commands.ssDesc': 'Quote-reply any image, GIF, video, or sticker in a group to save it into the group pack.'
   },
   bn: {
     'nav.control': 'বট কন্ট্রোল',
+    'nav.studio': 'স্টুডিও ও মিডিয়া',
     'nav.logs': 'লাইভ লগ',
     'nav.commands': 'কমান্ড ও টুলস',
     'nav.privacy': 'প্রাইভেসি',
     'nav.cta': 'বট যুক্ত করুন',
     'nav.ctaSwitch': 'বট পরিবর্তন',
     'sidebar.workspace': 'ওয়ার্কস্পেস',
-    'sidebar.language': 'ভাষা নির্বাচন',
+    'sidebar.appearance': 'থিম মোড',
+    'sidebar.language': 'ভাষা',
     'sidebar.runtime': 'সার্ভার তথ্য',
+    'theme.light': 'লাইট',
+    'theme.dark': 'ডার্ক',
     'runtime.mode': 'হোস্টিং মোড',
+    'runtime.video': 'ভিডিও ইঞ্জিন',
     'runtime.storage': 'ডেটা স্টোরেজ',
     'runtime.locales': 'বটের ভাষা',
     'runtime.image': 'ইমেজ ইঞ্জিন',
-    'connect.title': 'একটি টেলিগ্রাম স্টিকার বট হোস্ট করুন',
-    'connect.subtitle': 'আপনার @BotFather টোকেন দিন — স্বয়ংক্রিয় রিকানেক্ট, ওয়েব কন্ট্রোল এবং লাইভ লগ সহ আপনার Boom-Stik-Bot সার্বক্ষণিক চালু থাকবে।',
+    'connect.title': 'আপনার টেলিগ্রাম স্টিকার বট হোস্ট করুন',
+    'connect.subtitle': 'আপনার @BotFather টোকেন দিন — VP9 ভিডিও স্টিকার কনভার্সন, মোজাইক স্প্লিটিং, অটো-রিকানেক্ট এবং লাইভ লগ সহ আপনার বট চালু থাকবে।',
     'common.backToControl': 'বট কন্ট্রোলে ফিরুন',
     'form.tokenLabel': 'টেলিগ্রাম বট টোকেন (Bot Token)',
     'form.show': 'দেখুন',
@@ -122,20 +143,20 @@ const STRINGS = {
     'form.verify': 'যাচাই করুন',
     'form.verifying': 'যাচাই হচ্ছে...',
     'form.verified': 'যাচাই সম্পন্ন',
-    'form.tokenHint': 'একবারে শুধুমাত্র একটি বট হোস্ট করা যাবে। নতুন টোকেন দিলে আগের বট স্বয়ংক্রিয়ভাবে বদলে যাবে।',
+    'form.tokenHint': 'একবারে একটি বট হোস্ট করা যাবে। নতুন টোকেন দিলে আগের বটটি স্বয়ংক্রিয়ভাবে বদলে যাবে।',
     'form.localeLabel': 'বটের ডিফল্ট ভাষা',
     'form.adminLabel': 'অ্যাডমিন টেলিগ্রাম আইডি (ঐচ্ছিক)',
-    'form.autoRestartLabel': 'অটো-রিকানেক্ট ওয়াচডগ (নেটওয়ার্ক সমস্যা বা রিস্টার্টে বট বন্ধ হবে না)',
+    'form.autoRestartLabel': 'অটো-রিকানেক্ট ওয়াচডগ (নেটওয়ার্ক সমস্যায় বট বন্ধ হবে না)',
     'form.syncLabel': 'চালু হওয়ার সাথে সাথে টেলিগ্রাম কমান্ড মেনু (/start, /new, /packs, /clear) সেট করুন',
     'form.launch': 'বট হোস্ট ও চালু করুন',
     'form.launching': 'বট চালু হচ্ছে...',
-    'guide.title': 'কীভাবে বট টোকেন পাবেন',
+    'guide.title': '@BotFather থেকে দ্রুত সেটআপ',
     'guide.step1Title': '০১. টেলিগ্রামে @BotFather খুলুন',
-    'guide.step1Desc': '@BotFather-এ গিয়ে /newbot কমান্ড পাঠান।',
-    'guide.step2Title': '০২. নাম ও ইউজারনেম দিন',
-    'guide.step2Desc': 'বটের একটি নাম দিন এবং শেষে "bot" যুক্ত একটি ইউজারনেম দিন।',
-    'guide.step3Title': '০৩. এখানে পেস্ট করে হোস্ট করুন',
-    'guide.step3Desc': 'টোকেন যাচাই করে "বট হোস্ট ও চালু করুন" ক্লিক করলেই কন্ট্রোল ও লাইভ লগ চালু হবে।',
+    'guide.step1Desc': '@BotFather-এ /newbot পাঠিয়ে নতুন বট তৈরি করুন অথবা /mybots থেকে টোকেন নিন।',
+    'guide.step2Title': '০২. টোকেনের তথ্য যাচাই করুন',
+    'guide.step2Desc': 'Verify বাটনে ক্লিক করে ইউজারনেম, ইনলাইন ও গ্রুপ সক্ষমতা নিশ্চিত করুন।',
+    'guide.step3Title': '০৩. চালু করে লাইভ মনিটর করুন',
+    'guide.step3Desc': 'যেকোনো ছবি, GIF, MP4, WebP বা TGS স্টিকার পাঠিয়ে লাইভ কনভার্সন দেখুন।',
     'status.running': 'চালু আছে',
     'status.reconnecting': 'রিকানেক্ট হচ্ছে',
     'status.stopped': 'বন্ধ',
@@ -181,21 +202,32 @@ const STRINGS = {
     'logs.expand': 'বড় স্ক্রিনে দেখুন',
     'logs.empty': 'বটের লগ ও টেলিগ্রাম আপডেটের জন্য অপেক্ষা করা হচ্ছে...',
     'filter.all': 'সব',
+    'studio.title': 'মিডিয়া পাইপলাইন ও ভিজ্যুয়াল স্টুডিও',
+    'studio.subtitle': 'FFmpeg VP9 + Sharp কনভার্সন আর্কিটেকচার, অ্যানিমেটেড GIF ডেমো এবং টেলিগ্রাম বট মেনু ব্যানার দেখুন।',
+    'studio.pipelineTitle': '৪-ধাপের স্টিকার কনভার্সন আর্কিটেকচার',
+    'studio.demoPipelineTitle': 'ভিডিও, GIF ও অ্যানিমেটেড WebP ট্রান্সকোডার',
+    'studio.demoPipelineDesc': 'MP4, WebM, GIF, APNG এবং অ্যানিমেটেড WebP স্বয়ংক্রিয়ভাবে শনাক্ত করে আলফা ট্রান্সপারেন্সি ও সঠিক EXIF অরিয়েন্টেশনসহ ২.৮৮ সেকেন্ডের মধ্যে প্রস্তুত করে।',
+    'studio.demoToolsTitle': 'মোজাইক স্প্লিটার ও রাউন্ড ভিডিও স্টুডিও',
+    'studio.demoToolsDesc': 'যেকোনো ছবিকে ১০০×১০০ কাস্টম ইমোজি গ্রিডে ভাগ করে এবং রাউন্ডেড ফ্রেম বা ৩৮৪ পিক্সেলের গোলাকার ভিডিও নোটে রূপান্তর করে।',
+    'studio.bannersTitle': 'কম্পাইল করা টেলিগ্রাম মেনু ব্যানারসমূহ',
+    'studio.bannersSubtitle': 'mtime অনুযায়ী ক্যাশ হয়ে টেলিগ্রামে দ্রুত পাঠানো হয়',
     'commands.title': 'বিল্ট-ইন বট কমান্ড ও স্টুডিও টুলস',
-    'commands.subtitle': 'এখানে হোস্ট করা বটে সম্পূর্ণ Boom-Stik-Bot ফিচার ও কমান্ড সিস্টেম সক্রিয় থাকে।',
+    'commands.subtitle': 'এখানে হোস্ট করা বটে সম্পূর্ণ স্টিকার, ভিডিও, ইমোজি ও গ্রুপ প্যাক সিস্টেম সক্রিয় থাকে।',
     'cmd.new': 'নতুন স্টিকার প্যাক, কাস্টম ইমোজি বা ইনলাইন প্যাক তৈরির ধাপে ধাপে গাইড।',
     'cmd.packs': 'সক্রিয় প্যাক পরিবর্তন, নাম বদলানো, কো-এডিট লিংক ও রিস্টোর সুবিধা।',
-    'cmd.mosaic': 'যেকোনো ছবিকে একাধিক স্টিকার বা ইমোজির মোজাইক গ্রিডে ভাগ করুন।',
+    'cmd.mosaic': 'যেকোনো ছবিকে একাধিক কাস্টম ইমোজির মোজাইক গ্রিডে ভাগ করুন।',
     'commands.colCommand': 'কমান্ড',
     'commands.colScope': 'ব্যবহারের ক্ষেত্র',
     'commands.colPurpose': 'কাজ',
     'commands.startDesc': 'ওয়েলকাম ব্যানার, বর্তমান প্যাক শর্টকাট ও মূল মেনু দেখায়।',
-    'commands.clearDesc': 'পাঠানো ছবি স্টিকার আপলোডের উপযোগী করে পরিষ্কার করে।',
-    'commands.frameDesc': 'সক্রিয় প্যাকের স্টিকারে গোলাকার বা বর্গাকার ফ্রেম যুক্ত করে।',
-    'commands.roundDesc': 'ভিডিও ক্লিপকে গোলাকার ভিডিও নোট বা রাউন্ড স্টিকারে রূপান্তর করে।',
+    'commands.clearDesc': 'Redis removebg ওয়ার্কার যুক্ত থাকলে ছবির ব্যাকগ্রাউন্ড পরিষ্কার করে।',
+    'commands.frameDesc': 'সক্রিয় প্যাকের স্টিকারে গোলাকার, রাউন্ডেড বা বর্গাকার ফ্রেম যুক্ত করে।',
+    'commands.roundDesc': 'ভিডিও, GIF বা অ্যানিমেটেড WebP-কে ৩৮৪ পিক্সেলের গোলাকার ভিডিও নোটে রূপান্তর করে।',
     'commands.originalDesc': 'যেকোনো টেলিগ্রাম স্টিকারের আসল ফাইল বা ডকুমেন্ট ডাউনলোড করে।',
+    'commands.catalogDesc': 'পাবলিক ক্যাটালগে অন্যান্য স্টিকার প্যাক দেখুন ও প্রকাশ করুন।',
     'commands.langDesc': 'ব্যবহারকারীরা ১৭টি ভাষার মধ্যে নিজের পছন্দের ভাষা বেছে নিতে পারেন।',
-    'commands.ssDesc': 'গ্রুপে কোনো ছবি বা স্টিকারে রিপ্লাই দিয়ে সরাসরি গ্রুপ প্যাকে যুক্ত করে।'
+    'commands.donateDesc': 'Telegram Stars দিয়ে প্যাক বুস্ট ক্রেডিট সংগ্রহ করুন।',
+    'commands.ssDesc': 'গ্রুপে কোনো ছবি, GIF, ভিডিও বা স্টিকারে রিপ্লাই দিয়ে সরাসরি গ্রুপ প্যাকে যুক্ত করে।'
   }
 }
 
@@ -219,14 +251,19 @@ const LOCALE_NAMES = {
   uz: 'Oʻzbekcha (uz)'
 }
 
+const storedTheme = localStorage.getItem('boom_stik_theme')
+const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+
 const state = {
   lang: (localStorage.getItem('boom_stik_builder_lang') || localStorage.getItem('fstik_builder_lang')) === 'bn' ? 'bn' : 'en',
+  theme: storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : (prefersDark ? 'dark' : 'light'),
   view: 'control',
   switchMode: false,
   bot: null,
   data: { counts: { users: 0, packs: 0, stickers: 0 }, recentPacks: [], recentUsers: [] },
   dataTab: 'packs',
   capabilities: null,
+  banners: [],
   logs: [],
   logFilter: 'all',
   logSearch: '',
@@ -249,6 +286,13 @@ async function apiJson (url, options = {}) {
     throw new Error(data.error || `Request failed (${res.status})`)
   }
   return data
+}
+
+function applyTheme () {
+  document.documentElement.setAttribute('data-theme', state.theme)
+  qsa('[data-theme-choice]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-theme-choice') === state.theme)
+  })
 }
 
 function setFeedback (sel, message, isError = false) {
@@ -288,7 +332,7 @@ function applyTranslations () {
     const key = el.getAttribute('data-i18n')
     el.textContent = t(key)
   })
-  qsa('.lang-btn').forEach((btn) => {
+  qsa('[data-lang]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.getAttribute('data-lang') === state.lang)
   })
 
@@ -311,6 +355,7 @@ function applyTranslations () {
 function updateBreadcrumb () {
   const map = {
     control: t('nav.control'),
+    studio: t('nav.studio'),
     logs: t('nav.logs'),
     commands: t('nav.commands')
   }
@@ -330,6 +375,7 @@ function switchView (nextView) {
   })
   updateBreadcrumb()
   if (nextView === 'control') refreshBotState()
+  if (nextView === 'studio' && state.banners.length === 0) loadBanners()
   if (nextView === 'logs') renderLogs()
 }
 
@@ -338,8 +384,12 @@ function renderCapabilities () {
   if (!cap) return
   qs('#capStorage').textContent = cap.storage === 'mongodb' ? 'MongoDB' : 'In-Memory'
   qs('#capLocales').textContent = String((cap.locales || []).length)
-  qs('#capSharp').textContent = cap.sharp ? 'Sharp' : 'Unavailable'
-  qs('#runtimeSummary').textContent = `Single-Bot Host · ${(cap.locales || []).length} locales · ${cap.storage === 'mongodb' ? 'MongoDB' : 'In-Memory'}`
+  qs('#capSharp').textContent = cap.sharp ? 'Sharp EXIF' : 'Unavailable'
+  qs('#capFfmpeg').textContent = cap.ffmpeg ? (cap.redisQueues ? 'Redis + VP9' : 'FFmpeg VP9') : 'Unavailable'
+  if (qs('#sideBannersCount') && typeof cap.bannersCount === 'number') {
+    qs('#sideBannersCount').textContent = String(cap.bannersCount)
+  }
+  qs('#runtimeSummary').textContent = `Single-Bot Host · ${cap.ffmpeg ? 'FFmpeg VP9' : 'Static'} · ${(cap.locales || []).length} locales · ${cap.storage === 'mongodb' ? 'MongoDB' : 'In-Memory'}`
 
   populateLocaleSelect('#localeSelect', 'en')
   populateLocaleSelect('#ctrlLocaleSelect', state.bot?.defaultLocale || 'en')
@@ -351,6 +401,50 @@ async function loadCapabilities () {
     renderCapabilities()
   } catch (err) {
     console.warn('Failed to load capabilities:', err.message)
+  }
+}
+
+function renderBanners () {
+  const grid = qs('#bannersGrid')
+  const countEl = qs('#bannersCountLabel')
+  if (!grid) return
+  if (countEl) countEl.textContent = `${state.banners.length} PNG assets`
+
+  grid.textContent = ''
+  for (const banner of state.banners) {
+    const card = document.createElement('div')
+    card.className = 'banner-tile'
+
+    const imgWrap = document.createElement('div')
+    imgWrap.className = 'banner-tile-img'
+    const img = document.createElement('img')
+    img.src = banner.url
+    img.alt = `${banner.id} Telegram bot banner`
+    img.loading = 'lazy'
+    imgWrap.appendChild(img)
+
+    const meta = document.createElement('div')
+    meta.className = 'banner-tile-meta'
+    const name = document.createElement('span')
+    name.className = 'banner-tile-name font-mono'
+    name.textContent = `${banner.id}.png`
+    const size = document.createElement('span')
+    size.className = 'banner-tile-size font-mono tabular-nums'
+    size.textContent = `${Math.round((banner.sizeBytes || 0) / 1024)} KB`
+    meta.append(name, size)
+
+    card.append(imgWrap, meta)
+    grid.appendChild(card)
+  }
+}
+
+async function loadBanners () {
+  try {
+    const res = await apiJson('/api/banners')
+    state.banners = Array.isArray(res.banners) ? res.banners : []
+    renderBanners()
+  } catch (err) {
+    console.warn('Failed to load banners:', err.message)
   }
 }
 
@@ -379,18 +473,15 @@ function renderBotControl () {
   if (cancelSwitchBtn) cancelSwitchBtn.classList.toggle('hidden', !bot)
 
   const topActionBtn = qs('#topActionBtn')
-  const topBotBadge = qs('#topBotBadge')
   const sideBotState = qs('#sideBotState')
 
   if (!bot) {
-    if (topBotBadge) topBotBadge.textContent = t('status.idle')
     if (sideBotState) sideBotState.textContent = t('status.idle')
     if (topActionBtn) topActionBtn.textContent = t('nav.cta')
     return
   }
 
   const st = statusMeta(bot.status)
-  if (topBotBadge) topBotBadge.textContent = `@${bot.username} · ${st.label}`
   if (sideBotState) sideBotState.textContent = st.label
   if (topActionBtn) topActionBtn.textContent = t('nav.ctaSwitch')
 
@@ -837,6 +928,14 @@ function bindEvents () {
     })
   })
 
+  qsa('[data-theme-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.getAttribute('data-theme-choice') === 'dark' ? 'dark' : 'light'
+      localStorage.setItem('boom_stik_theme', state.theme)
+      applyTheme()
+    })
+  })
+
   qs('#topActionBtn').addEventListener('click', () => {
     switchView('control')
     if (state.bot) {
@@ -857,7 +956,7 @@ function bindEvents () {
     qs('#tokenInput')?.focus()
   })
 
-  qsa('.lang-btn').forEach((btn) => {
+  qsa('[data-lang]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.lang = btn.getAttribute('data-lang') === 'bn' ? 'bn' : 'en'
       localStorage.setItem('boom_stik_builder_lang', state.lang)
@@ -944,10 +1043,11 @@ function bindEvents () {
 }
 
 async function init () {
+  applyTheme()
   bindEvents()
   applyTranslations()
   connectLogStream()
-  await Promise.all([loadCapabilities(), refreshBotState()])
+  await Promise.all([loadCapabilities(), refreshBotState(), loadBanners()])
 }
 
 init()

@@ -27,9 +27,7 @@ function flatten (obj, prefix = '', out = new Set()) {
 }
 
 function loadLocale (name) {
-  // safeLoad: js-yaml 3's load() honours custom type tags; the locale files are
-  // plain data and there is no reason to allow anything else.
-  return flatten(yaml.safeLoad(fs.readFileSync(path.join(ROOT, 'locales', `${name}.yaml`), 'utf8')))
+  return flatten(yaml.load(fs.readFileSync(path.join(ROOT, 'locales', `${name}.yaml`), 'utf8')))
 }
 
 function jsFiles (dir) {

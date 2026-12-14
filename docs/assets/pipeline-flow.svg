@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 240" width="1120" height="240" role="img" aria-labelledby="pipeTitle">
+  <title id="pipeTitle">Boom-Stik-Bot 4-Stage Media Pipeline Architecture</title>
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#131C31"/>
+    </linearGradient>
+    <linearGradient id="flowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1120" height="240" rx="14" fill="url(#pBg)" stroke="#1E293B"/>
+
+  <!-- Connector track -->
+  <line x1="140" y1="120" x2="980" y2="120" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+  <line x1="140" y1="120" x2="980" y2="120" stroke="url(#flowLine)" stroke-width="3" stroke-dasharray="12 12" stroke-linecap="round">
+    <animate attributeName="stroke-dashoffset" from="48" to="0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Stage 1 -->
+  <g transform="translate(32, 34)">
+    <rect width="236" height="172" rx="10" fill="#172033" stroke="#334155"/>
+    <text x="18" y="28" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#60A5FA">01 · INGEST</text>
+    <text x="18" y="54" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Telegram Update</text>
+    <text x="18" y="80" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">photo · video · animation</text>
+    <text x="18" y="99" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">sticker · video_note · doc</text>
+    <rect x="18" y="122" width="200" height="32" rx="6" fill="#0F172A" stroke="#1E293B"/>
+    <text x="118" y="142" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" fill="#38BDF8">Per-User Queue + Claims</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(306, 34)">
+    <rect width="236" height="172" rx="10" fill="#172033" stroke="#334155"/>
+    <text x="18" y="28" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#38BDF8">02 · SNIFF &amp; ORIENT</text>
+    <text x="18" y="54" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Magic-Byte Router</text>
+    <text x="18" y="80" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">MP4 · WebM · GIF · APNG</text>
+    <text x="18" y="99" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">WebP Anim · TGS · EXIF</text>
+    <rect x="18" y="122" width="200" height="32" rx="6" fill="#0F172A" stroke="#1E293B"/>
+    <text x="118" y="142" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" fill="#22D3EE">Auto-Rotate + Format Fix</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(580, 34)">
+    <rect width="236" height="172" rx="10" fill="#172033" stroke="#2563EB" stroke-opacity="0.8">
+      <animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="2.6s" repeatCount="indefinite"/>
+    </rect>
+    <text x="18" y="28" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#818CF8">03 · TRANSCODE</text>
+    <text x="18" y="54" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">FFmpeg &amp; Sharp</text>
+    <text x="18" y="80" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">VP9 Alpha · 512 / 100px</text>
+    <text x="18" y="99" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">Bitrate Cap &lt; 256 / 64 KB</text>
+    <rect x="18" y="122" width="200" height="32" rx="6" fill="#0F172A" stroke="#1E293B"/>
+    <text x="118" y="142" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" fill="#A78BFA">Local Worker or Bull Redis</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(854, 34)">
+    <rect width="234" height="172" rx="10" fill="#172033" stroke="#10B981" stroke-opacity="0.7"/>
+    <text x="18" y="28" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#34D399">04 · PUBLISH</text>
+    <text x="18" y="54" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Telegram Bot API</text>
+    <text x="18" y="80" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">file_id Reuse &amp; 429 Guard</text>
+    <text x="18" y="99" font-family="'JetBrains Mono', monospace" font-size="11.5" fill="#94A3B8">Placeholder Cleanup</text>
+    <rect x="18" y="122" width="198" height="32" rx="6" fill="#064E3B" stroke="#10B981" stroke-opacity="0.5"/>
+    <text x="117" y="142" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" fill="#A7F3D0">Live Pack &amp; SSE Log</text>
+  </g>
+</svg>
