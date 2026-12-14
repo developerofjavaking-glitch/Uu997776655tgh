@@ -17,6 +17,7 @@ const isVideoInput = (stickerFile, inputFile) => {
     stickerFile.is_video ||
     stickerType === 'video' ||
     stickerType === 'video_note' ||
+    stickerType === 'animation' ||
     inputFile.is_video ||
     (inputFile.mime_type && inputFile.mime_type.match('video')) ||
     inputFile.mime_type === 'image/gif' ||

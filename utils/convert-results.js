@@ -43,6 +43,8 @@ const QUEUE_MESSAGE_THROTTLE_MS = 3000
 const QUEUE_MESSAGE_MAX = 20
 let lastQueueMessageUpdate = 0
 
+const getClientForInput = (input) => (input?.botId && telegram.getByBotId?.(input.botId)) || telegram
+
 async function updateConvertQueueMessages () {
   const now = Date.now()
   if (now - lastQueueMessageUpdate < QUEUE_MESSAGE_THROTTLE_MS) return
@@ -64,7 +66,8 @@ async function updateConvertQueueMessages () {
         // pair could hit one of this bot's own messages.
         if (isForeignJob(input)) continue
 
-        await telegram.editMessageText(input.chatId, input.convertingMessageId, null, i18n.t(input.locale || 'en', 'sticker.add.converting_process', {
+        const client = getClientForInput(input)
+        await client.editMessageText(input.chatId, input.convertingMessageId, null, i18n.t(input.locale || 'en', 'sticker.add.converting_process', {
           progress: i + 1,
           total
         }), {
@@ -144,79 +147,82 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
   seen.input = input
   if (!await takeJob(jobId)) return
 
-  const stickerExtra = input.stickerExtra
+  const client = getClientForInput(input)
+  return telegram.withTelegramContext(client, async () => {
+    const stickerExtra = input.stickerExtra
 
-  // Handle case when conversion failed (no metadata/content)
-  if (!metadata || !content) {
-    log.warn(`convert job ${jobId} finished without output`)
-    trackVideo(input, { error: { i18nKey: 'sticker.add.error.convert' } })
-    if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
+    // Handle case when conversion failed (no metadata/content)
+    if (!metadata || !content) {
+      log.warn(`convert job ${jobId} finished without output`)
+      trackVideo(input, { error: { i18nKey: 'sticker.add.error.convert' } })
+      if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
 
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'sticker.add.error.convert'), replyExtra(input)).catch(() => {})
-    return
-  }
-
-  stickerExtra.sticker = {
-    source: Buffer.from(content, 'base64')
-  }
-
-  // input.stickerSet is a plain object here — Bull serialized the job to JSON
-  // in Redis, so it lost its Mongoose document methods (e.g. .save()) that
-  // uploadSticker relies on. Re-fetch the live document before calling it.
-  const stickerSet = await db.StickerSet.findById(input.stickerSet._id)
-
-  if (!stickerSet) {
-    trackVideo(input, { error: { i18nKey: 'pack_deleted' } })
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'sticker.add.error.convert'), replyExtra(input)).catch(() => {})
-    return
-  }
-
-  // Uploads go out as the owner (input.userId); a co-editor's access was
-  // checked at enqueue, and the conversion may have taken minutes since.
-  const byMember = input.chatId > 0 && input.actor && input.actor.id !== input.userId
-  if (byMember && !await coedit.canStillAdd(db, stickerSet, input.actor.id)) {
-    if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'coedit.no_access'), replyExtra(input)).catch(() => {})
-    return
-  }
-
-  let uploadResult
-  try {
-    // The set as it was before this add: tells our sticker apart from one a
-    // sibling job added meanwhile, and lets a 5xx on the add be checked
-    // against the set instead of reported as a failure the user then resends.
-    const before = stickerSet.create === false
-      ? null
-      : await telegram.getStickerSet(stickerSet.name).catch(() => null)
-    uploadResult = await uploadSticker(input.userId, stickerSet, input.stickerFile, stickerExtra, before?.stickers)
-  } catch (err) {
-    // A Mongo or network throw here used to escape to the event listener's
-    // .catch: the "converting" message stayed forever and the user never got
-    // a reply. Report it as a conversion failure instead.
-    log.error('convert upload failed:', err?.stack || err)
-    uploadResult = { error: { i18nKey: 'sticker.add.error.convert' } }
-  } finally {
-    if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
-  }
-
-  trackVideo(input, uploadResult)
-  if (uploadResult?.ok && input.actor) coedit.track(db, stickerSet, input.actor, 'add', { count: 1 })
-
-  if (input.showResult) {
-    const textResult = addStickerText(uploadResult, input.locale || 'en', {
-      userId: input.actor?.id || input.userId,
-      where: 'queue:convert:add',
-      private: input.chatId > 0,
-      format: input.stickerExtra?.sticker_format
-    })
-
-    if (textResult.messageText) {
-      await telegram.sendMessage(input.chatId, textResult.messageText, {
-        ...replyExtra(input),
-        reply_markup: textResult.replyMarkup
-      }).catch((err) => console.error('convert result reply failed:', err.message))
+      await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'sticker.add.error.convert'), replyExtra(input)).catch(() => {})
+      return
     }
-  }
+
+    stickerExtra.sticker = {
+      source: Buffer.from(content, 'base64')
+    }
+
+    // input.stickerSet is a plain object here — Bull serialized the job to JSON
+    // in Redis, so it lost its Mongoose document methods (e.g. .save()) that
+    // uploadSticker relies on. Re-fetch the live document before calling it.
+    const stickerSet = await db.StickerSet.findById(input.stickerSet._id)
+
+    if (!stickerSet) {
+      trackVideo(input, { error: { i18nKey: 'pack_deleted' } })
+      await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'sticker.add.error.convert'), replyExtra(input)).catch(() => {})
+      return
+    }
+
+    // Uploads go out as the owner (input.userId); a co-editor's access was
+    // checked at enqueue, and the conversion may have taken minutes since.
+    const byMember = input.chatId > 0 && input.actor && input.actor.id !== input.userId
+    if (byMember && !await coedit.canStillAdd(db, stickerSet, input.actor.id)) {
+      if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
+      await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'coedit.no_access'), replyExtra(input)).catch(() => {})
+      return
+    }
+
+    let uploadResult
+    try {
+      // The set as it was before this add: tells our sticker apart from one a
+      // sibling job added meanwhile, and lets a 5xx on the add be checked
+      // against the set instead of reported as a failure the user then resends.
+      const before = stickerSet.create === false
+        ? null
+        : await telegram.getStickerSet(stickerSet.name).catch(() => null)
+      uploadResult = await uploadSticker(input.userId, stickerSet, input.stickerFile, stickerExtra, before?.stickers)
+    } catch (err) {
+      // A Mongo or network throw here used to escape to the event listener's
+      // .catch: the "converting" message stayed forever and the user never got
+      // a reply. Report it as a conversion failure instead.
+      log.error('convert upload failed:', err?.stack || err)
+      uploadResult = { error: { i18nKey: 'sticker.add.error.convert' } }
+    } finally {
+      if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
+    }
+
+    trackVideo(input, uploadResult)
+    if (uploadResult?.ok && input.actor) coedit.track(db, stickerSet, input.actor, 'add', { count: 1 })
+
+    if (input.showResult) {
+      const textResult = addStickerText(uploadResult, input.locale || 'en', {
+        userId: input.actor?.id || input.userId,
+        where: 'queue:convert:add',
+        private: input.chatId > 0,
+        format: input.stickerExtra?.sticker_format
+      })
+
+      if (textResult.messageText) {
+        await telegram.sendMessage(input.chatId, textResult.messageText, {
+          ...replyExtra(input),
+          reply_markup: textResult.replyMarkup
+        }).catch((err) => console.error('convert result reply failed:', err.message))
+      }
+    }
+  })
 }
 
 // Worker results reply to the message that sent the video: with several videos
@@ -250,28 +256,31 @@ async function handleConvertFailed (jobId, errorData) {
   inflight.release(input.claimKey)
   if (!await takeJob(jobId)) return
 
-  // A job that waited too long is load, not the video: no message to the log
-  // chat for it, the JSON line is the record (a burst used to post hundreds).
-  const failure = convertFailure(errorData)
+  const client = getClientForInput(input)
+  await telegram.withTelegramContext(client, async () => {
+    // A job that waited too long is load, not the video: no message to the log
+    // chat for it, the JSON line is the record (a burst used to post hundreds).
+    const failure = convertFailure(errorData)
 
-  logError(String(errorData), {
-    kind: 'queue_failed',
-    where: 'queue:convert',
-    level: failure.level,
-    fields: { code: failure.code, ...jobFields(job) }
+    logError(String(errorData), {
+      kind: 'queue_failed',
+      where: 'queue:convert',
+      level: failure.level,
+      fields: { code: failure.code, ...jobFields(job) }
+    })
+
+    if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
+
+    trackVideo(input, { error: { i18nKey: failure.metric } })
+
+    if (failure.logChat && config.logChatId) {
+      await telegram.sendMessage(config.logChatId, `<b>Convert error</b>\n\n<code>${escapeHTML(JSON.stringify(errorData))}</code>`, {
+        parse_mode: 'HTML'
+      }).catch(() => {})
+    }
+
+    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', failure.i18nKey), replyExtra(input)).catch(() => {})
   })
-
-  if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
-
-  trackVideo(input, { error: { i18nKey: failure.metric } })
-
-  if (failure.logChat) {
-    await telegram.sendMessage(config.logChatId, `<b>Convert error</b>\n\n<code>${escapeHTML(JSON.stringify(errorData))}</code>`, {
-      parse_mode: 'HTML'
-    }).catch(() => {})
-  }
-
-  await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', failure.i18nKey), replyExtra(input)).catch(() => {})
 
   await job.remove().catch(() => {})
 }

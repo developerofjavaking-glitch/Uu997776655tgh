@@ -343,7 +343,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     try {
       job = await convertQueue.add({
         input: {
-          botId: ctx.botInfo.id,
+          botId: ctx.botInfo?.id || null,
           userId: ownerId,
           chatId: ctx.chat.id,
           replyToMessageId: options.replyToMessageId || null,

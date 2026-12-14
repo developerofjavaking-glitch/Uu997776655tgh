@@ -159,12 +159,18 @@ const uploadSticker = async (userId, stickerSet, stickerFile, stickerExtra, befo
   const logContext = { userId, stickerSet, stickerFile, stickerExtra, uploadBytes }
 
   if (sticker?.source) {
+    const ext = stickerExtra.sticker_format === 'video'
+      ? 'webm'
+      : stickerExtra.sticker_format === 'animated'
+        ? 'tgs'
+        : 'png'
     // retry-api repeats an upload on a 5xx or a dropped connection.
     const uploadedSticker = await telegram.callApi('uploadStickerFile', {
       user_id: userId,
       sticker_format: stickerExtra.sticker_format,
       sticker: {
-        source: sticker.source
+        source: sticker.source,
+        filename: sticker.filename || `sticker.${ext}`
       }
     }).catch((error) => ({ error: { telegram: error } }))
 

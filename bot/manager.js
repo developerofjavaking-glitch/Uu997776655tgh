@@ -21,6 +21,7 @@ const registerCommands = require('./commands')
 const { ALLOWED_UPDATES, withConflictWait } = require('./launch')
 const { TOKEN_RE } = require('./preflight')
 const { redactBotToken } = require('../utils/telegram-error')
+const { registerBotClient } = require('../utils/telegram')
 const realtimeLog = require('../utils/realtime-log')
 const log = require('../utils/logger').scope('bot-manager')
 
@@ -219,6 +220,9 @@ class BotManager extends EventEmitter {
       handlerTimeout: 90000,
       telegram: { webhookReply: false }
     })
+    bot.options.username = entry.botInfo.username
+    bot.context.botInfo = entry.botInfo
+    registerBotClient(entry.id, bot.telegram)
 
     bot.catch((err, ctx) => {
       const msg = redactBotToken(err?.description || err?.message || 'unknown error')
@@ -348,9 +352,32 @@ class BotManager extends EventEmitter {
     const bot = this._buildBotInstance(entry)
     entry.bot = bot
 
+    let conflictHandled = false
     bot.telegram.getUpdates = withConflictWait(
       bot.telegram.getUpdates.bind(bot.telegram),
-      { isShuttingDown: () => entry.shuttingDown }
+      {
+        isShuttingDown: () => entry.shuttingDown,
+        maxMs: 30 * 1000,
+        retryMs: 10 * 1000,
+        onConflictExceeded: async () => {
+          if (conflictHandled || entry.shuttingDown || entry !== this.activeEntry) return
+          conflictHandled = true
+          const msg = 'Another instance is polling this bot token (409 conflict). Stop the other instance, then click Start to resume.'
+          entry.shuttingDown = true
+          this._clearReconnectTimer(entry)
+          entry.desiredState = 'stopped'
+          entry.status = 'error'
+          entry.lastError = msg
+          this._saveConfig()
+          pushActivity(entry, msg)
+          log.warn(`@${entry.botInfo.username}: ${msg}`)
+          this._emitStatus()
+          if (entry.bot) {
+            try { entry.bot.stop() } catch (_) {}
+            entry.bot = null
+          }
+        }
+      }
     )
 
     await bot.launch({

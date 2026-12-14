@@ -108,10 +108,11 @@ const uploadSourceSticker = async (ctx, sticker, onWait) => {
     .catch(() => null)
   if (!buffer) return null
 
+  const ext = stickerFormat === 'video' ? 'webm' : stickerFormat === 'animated' ? 'tgs' : 'png'
   const uploaded = await runInCopyScope(() => ctx.telegram.callApi('uploadStickerFile', {
     user_id: ctx.from.id,
     sticker_format: stickerFormat,
-    sticker: { source: buffer }
+    sticker: { source: buffer, filename: `sticker.${ext}` }
   }), { onWait }).catch((error) => ({ error }))
 
   if (!uploaded || uploaded.error) return null

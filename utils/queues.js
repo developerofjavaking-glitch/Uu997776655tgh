@@ -1,20 +1,15 @@
 // Bull queue handles for offloaded background work.
 //
-// Redis is opt-in (see utils/redis.js): when REDIS_HOST isn't set,
-// queues become stubs that reject add() with a clear "not configured"
-// error. This stops Bull from silently retrying a localhost connection
-// forever — features that need queues (video convert, remove-bg, video
-// notes) degrade visibly to users instead of hanging their updates.
+// When REDIS_HOST is set, jobs run through Redis/Bull to external workers.
+// When REDIS_HOST isn't set, convertQueue and videoNoteQueue run in-process
+// using the local FFmpeg converter (utils/video-converter.js) so video stickers,
+// GIFs, framed stickers, and /round video notes work without Redis.
+const { EventEmitter } = require('events')
 const Queue = require('bull')
+const { convertVideoToSticker, convertVideoToNote } = require('./video-converter')
 
 const REDIS_ENABLED = !!process.env.REDIS_HOST
 
-// Keep this config deliberately minimal — this is exactly the shape that
-// worked before the refactor. Bull manages its own three clients (cmd,
-// subscriber, bclient) with their own retry/blocking behaviour; piling
-// extra ioredis options on top (maxRetriesPerRequest, retryStrategy,
-// keepAlive) interfered with Bull's internal pub/sub path and broke
-// job.finished() event delivery.
 const bullRedisConfig = REDIS_ENABLED
   ? {
       host: process.env.REDIS_HOST,
@@ -23,11 +18,6 @@ const bullRedisConfig = REDIS_ENABLED
     }
   : null
 
-// Stub that mimics the Bull queue surface we actually use:
-// add, getWaiting(Count), getRanges, getJobCounts, getJob, on. Enqueue rejects loudly;
-// introspection returns empty. Nothing silently succeeds — callers that
-// depend on queue completion (video/removebg paths) will see a reply-level
-// error in the user-facing flow instead of a stalled handler.
 function makeStubQueue (name) {
   const err = () => {
     const e = new Error(`queue[${name}] disabled: REDIS_HOST not set`)
@@ -48,8 +38,153 @@ function makeStubQueue (name) {
   }
 }
 
-// Waits share one pair of listeners per queue (utils/queue-job.js), so a few
-// listeners is the norm; a count near this limit is a leak.
+function makeLocalQueue (name, processor, { concurrency = 2 } = {}) {
+  const emitter = new EventEmitter()
+  emitter.setMaxListeners(50)
+
+  let nextId = 1
+  const jobs = new Map()
+  const waiting = []
+  const active = new Set()
+  const kv = new Map()
+  let completedCount = 0
+  let failedCount = 0
+  let closed = false
+
+  const client = {
+    async set (key, value, ...args) {
+      const upper = args.map((a) => String(a).toUpperCase())
+      const hasNx = upper.includes('NX')
+      const exIdx = upper.indexOf('EX')
+      const ttlS = exIdx !== -1 ? Number(args[exIdx + 1]) : 0
+
+      const existing = kv.get(key)
+      if (existing && existing.expiresAt && existing.expiresAt <= Date.now()) {
+        kv.delete(key)
+      }
+      if (hasNx && kv.has(key)) return null
+
+      const expiresAt = ttlS > 0 ? Date.now() + ttlS * 1000 : 0
+      kv.set(key, { value, expiresAt })
+      if (ttlS > 0) {
+        const t = setTimeout(() => {
+          const cur = kv.get(key)
+          if (cur && cur.expiresAt <= Date.now()) kv.delete(key)
+        }, Math.min(ttlS * 1000, 2147483647))
+        if (t.unref) t.unref()
+      }
+      return 'OK'
+    }
+  }
+
+  const pump = () => {
+    if (closed) return
+    while (active.size < concurrency && waiting.length > 0) {
+      const job = waiting.shift()
+      active.add(job.id)
+      job.processedOn = Date.now()
+      Promise.resolve()
+        .then(() => processor(job.data, job))
+        .then((res) => {
+          active.delete(job.id)
+          completedCount++
+          const payload = job.data?.input !== undefined
+            ? { input: job.data.input, ...(res || {}) }
+            : (res || {})
+          job._completed = true
+          job.returnvalue = payload
+          emitter.emit('global:completed', job.id, JSON.stringify(payload))
+          const keepSec = job.opts?.removeOnComplete === true
+            ? 5
+            : (Number(job.opts?.removeOnComplete?.age) || 300)
+          const t = setTimeout(() => jobs.delete(job.id), keepSec * 1000)
+          if (t.unref) t.unref()
+          pump()
+        })
+        .catch((err) => {
+          active.delete(job.id)
+          failedCount++
+          const reason = err?.message || String(err)
+          job._failed = true
+          job.failedReason = reason
+          emitter.emit('global:failed', job.id, reason)
+          if (job.opts?.removeOnFail === true) {
+            jobs.delete(job.id)
+          } else {
+            const ageSec = Number(job.opts?.removeOnFail?.age) || 3600
+            const t = setTimeout(() => jobs.delete(job.id), ageSec * 1000)
+            if (t.unref) t.unref()
+          }
+          pump()
+        })
+    }
+  }
+
+  const queue = Object.assign(emitter, {
+    name,
+    local: true,
+    disabled: false,
+    client,
+    async add (data, opts = {}) {
+      if (closed) throw new Error(`queue[${name}] is closed`)
+      const id = String(nextId++)
+      const job = {
+        id,
+        data,
+        opts,
+        queue,
+        timestamp: Date.now(),
+        processedOn: null,
+        returnvalue: null,
+        failedReason: null,
+        _completed: false,
+        _failed: false,
+        isCompleted: async () => job._completed,
+        isFailed: async () => job._failed,
+        remove: async () => { jobs.delete(id) }
+      }
+      jobs.set(id, job)
+
+      const prio = Number(opts.priority) || Number.MAX_SAFE_INTEGER
+      const insertAt = waiting.findIndex((j) => (Number(j.opts?.priority) || Number.MAX_SAFE_INTEGER) > prio)
+      if (insertAt === -1) waiting.push(job)
+      else waiting.splice(insertAt, 0, job)
+
+      setImmediate(pump)
+      return job
+    },
+    async getJob (id) {
+      return jobs.get(String(id)) || null
+    },
+    async getWaiting (start = 0, end = -1) {
+      const sliceEnd = end < 0 ? undefined : end + 1
+      return waiting.slice(start, sliceEnd)
+    },
+    async getWaitingCount () {
+      return waiting.length
+    },
+    async getRanges (_types, start = 0, end = -1) {
+      const sliceEnd = end < 0 ? undefined : end + 1
+      return waiting.slice(start, sliceEnd).map((j) => j.id)
+    },
+    async getJobCounts () {
+      return {
+        waiting: waiting.length,
+        active: active.size,
+        completed: completedCount,
+        failed: failedCount,
+        delayed: 0
+      }
+    },
+    async close () {
+      closed = true
+      waiting.length = 0
+    }
+  })
+
+  return queue
+}
+
 const MAX_LISTENERS = 50
 
 function makeRealQueue (name) {
@@ -58,15 +193,21 @@ function makeRealQueue (name) {
   return queue
 }
 
-const make = REDIS_ENABLED ? makeRealQueue : makeStubQueue
-
 if (!REDIS_ENABLED) {
-  console.log('[queues] REDIS_HOST not set — queues disabled (video/removebg features unavailable)')
+  console.log('[queues] REDIS_HOST not set — using local FFmpeg queue for video conversion (removebg unavailable)')
 }
 
-const convertQueue = make('convert')
-const removebgQueue = make('removebg')
-const videoNoteQueue = make('videoNote')
+const convertQueue = REDIS_ENABLED
+  ? makeRealQueue('convert')
+  : makeLocalQueue('convert', (data) => convertVideoToSticker(data), { concurrency: 2 })
+
+const removebgQueue = REDIS_ENABLED
+  ? makeRealQueue('removebg')
+  : makeStubQueue('removebg')
+
+const videoNoteQueue = REDIS_ENABLED
+  ? makeRealQueue('videoNote')
+  : makeLocalQueue('videoNote', (data) => convertVideoToNote(data), { concurrency: 2 })
 
 module.exports = {
   convertQueue,

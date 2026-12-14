@@ -48,7 +48,8 @@ function withConflictWait (getUpdates, {
   quietMs = CONFLICT_QUIET_MS,
   now = () => Date.now(),
   wait = sleep,
-  logger = log
+  logger = log,
+  onConflictExceeded = null
 } = {}) {
   let conflictSince = null
   let lastConflict = null
@@ -65,7 +66,13 @@ function withConflictWait (getUpdates, {
       if (error?.code !== 409 || isShuttingDown()) throw error
       if (conflictSince === null) conflictSince = now()
       lastConflict = now()
-      if (now() - conflictSince > maxMs) throw error
+      if (now() - conflictSince > maxMs) {
+        if (typeof onConflictExceeded === 'function') {
+          await onConflictExceeded(error)
+          return []
+        }
+        throw error
+      }
       logger.warn(`409 on getUpdates: another instance is polling (deploy overlap?) — waiting ${retryMs / 1000}s`)
       await wait(retryMs)
       return []

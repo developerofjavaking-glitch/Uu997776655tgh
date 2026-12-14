@@ -82,6 +82,10 @@ let httpServer = null
   })
 
   if (hasPrimaryToken && preflight.telegramOk) {
+    if (preflight.botInfo) {
+      bot.options.username = preflight.botInfo.username
+      bot.context.botInfo = preflight.botInfo
+    }
     if (process.env.BOT_DOMAIN) {
       let domain = process.env.BOT_DOMAIN
       if (domain.startsWith('https://') || domain.startsWith('http://')) {

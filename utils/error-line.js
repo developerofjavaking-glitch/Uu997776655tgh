@@ -10,6 +10,7 @@
 // errors: nothing in our code to fix.
 const { scrub, fingerprint } = require('./fingerprint')
 const { isExpectedNoise } = require('./expected-noise')
+const realtimeLog = require('./realtime-log')
 
 const USER_CAUSED = /message is not modified|query is too old|query ID is invalid|message to edit not found|message to delete not found|message can't be (?:edited|deleted)|MESSAGE_ID_INVALID/i
 
@@ -83,8 +84,17 @@ function errorLine (error, { kind = 'bot_error', where, level, context, fields }
 
 function logError (error, options) {
   const line = errorLine(error, options)
-  if (line.startsWith('{"level":"warn"')) console.warn(line)
+  const isWarn = line.startsWith('{"level":"warn"')
+  if (isWarn) console.warn(line)
   else console.error(line)
+  try {
+    const parsed = JSON.parse(line)
+    realtimeLog.pushLog(
+      isWarn ? 'warn' : 'error',
+      parsed.where || 'bot',
+      parsed.tgDescription || parsed.message || line
+    )
+  } catch (_) {}
 }
 
 // Something that went as it should, as one line: `message` reads as the

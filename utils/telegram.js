@@ -6,8 +6,25 @@ const { AsyncLocalStorage } = require('async_hooks')
 const Telegram = require('telegraf/telegram')
 
 const instances = new Map()
+const byBotId = new Map()
 const telegramContext = new AsyncLocalStorage()
 let warnedMissingToken = false
+
+function extractBotId (token) {
+  const match = String(token || '').match(/^(\d+):/)
+  if (!match || match[1] === '0') return null
+  return match[1]
+}
+
+function registerBotClient (botId, client) {
+  if (!botId || !client) return
+  byBotId.set(String(botId), client)
+}
+
+function getByBotId (botId) {
+  if (!botId) return null
+  return byBotId.get(String(botId)) || null
+}
 
 /**
  * Get (or lazily create) a shared Telegram client for a given bot token.
@@ -25,6 +42,8 @@ function getTelegram (token = process.env.BOT_TOKEN) {
     client = new Telegram(effectiveToken)
     instances.set(effectiveToken, client)
   }
+  const botId = extractBotId(effectiveToken)
+  if (botId) registerBotClient(botId, client)
   return client
 }
 
@@ -41,6 +60,8 @@ const defaultProxy = new Proxy({}, {
     if (prop === 'get') return getTelegram
     if (prop === 'Telegram') return Telegram
     if (prop === 'withTelegramContext') return withTelegramContext
+    if (prop === 'registerBotClient') return registerBotClient
+    if (prop === 'getByBotId') return getByBotId
     const target = activeTelegram()
     const value = target[prop]
     return typeof value === 'function' ? value.bind(target) : value
@@ -51,3 +72,5 @@ module.exports = defaultProxy
 module.exports.get = getTelegram
 module.exports.Telegram = Telegram
 module.exports.withTelegramContext = withTelegramContext
+module.exports.registerBotClient = registerBotClient
+module.exports.getByBotId = getByBotId

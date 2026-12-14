@@ -5,7 +5,7 @@ const Composer = require('telegraf/composer')
 const { perfStage, perfRecord, perfTick, ENABLED: PERF_TIMING_ENABLED } = require('../utils/perf-timing')
 const { touchLastSeen } = require('../utils/last-seen')
 const { wrapAnswerCbQuery } = require('../utils/callback-text')
-const { withTelegramContext } = require('../utils/telegram')
+const { withTelegramContext, registerBotClient } = require('../utils/telegram')
 const log = require('../utils/logger').scope('middleware')
 
 const MAX_CHAIN_ACTIONS = 15
@@ -22,6 +22,9 @@ module.exports = (bot, {
 }) => {
   // Bind active Telegram client for modules that import utils/telegram directly.
   bot.use((ctx, next) => {
+    if (ctx.botInfo?.id && ctx.telegram) {
+      registerBotClient(ctx.botInfo.id, ctx.telegram)
+    }
     if (typeof onUpdate === 'function') onUpdate(ctx)
     return withTelegramContext(ctx.telegram, () => next())
   })

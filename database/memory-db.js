@@ -442,6 +442,12 @@ function createMemoryModels (collections) {
         get () { return this._id != null ? idKey(this._id) : undefined }
       })
 
+      Object.defineProperty(clone, 'constructor', {
+        enumerable: false,
+        configurable: true,
+        value: MemoryModel
+      })
+
       Object.defineProperty(clone, 'isSelected', {
         enumerable: false,
         configurable: true,
@@ -719,9 +725,9 @@ function createMemoryModels (collections) {
 
     MemoryModel.updateOne = async (filter = {}, update = {}, opts = {}) => {
       const existed = await MemoryModel.exists(filter)
-      if (!existed && !opts.upsert) return { matchedCount: 0, modifiedCount: 0 }
+      if (!existed && !opts.upsert) return { acknowledged: true, matchedCount: 0, modifiedCount: 0 }
       await MemoryModel.findOneAndUpdate(filter, update, { ...opts, new: true })
-      return { matchedCount: existed ? 1 : 0, modifiedCount: 1, upsertedCount: existed ? 0 : 1 }
+      return { acknowledged: true, matchedCount: existed ? 1 : 0, modifiedCount: 1, upsertedCount: existed ? 0 : 1 }
     }
 
     MemoryModel.updateMany = async (filter = {}, update = {}) => {
@@ -734,7 +740,7 @@ function createMemoryModels (collections) {
         }
       }
       if (modified > 0) notifyChange(modelName)
-      return { matchedCount: modified, modifiedCount: modified }
+      return { acknowledged: true, matchedCount: modified, modifiedCount: modified }
     }
 
     MemoryModel.deleteOne = async (filter = {}) => {
