@@ -67,6 +67,7 @@ session
 
 .DS_Store
 config.json
+.data/
 .superpowers/
 scripts/.prune-stickers-*-state.json
 docs/superpowers/

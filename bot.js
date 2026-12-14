@@ -106,7 +106,13 @@ let httpServer = null
     const monitorInterval = setInterval(() => updateMonitor(), MONITOR_INTERVAL_MS)
     if (monitorInterval.unref) monitorInterval.unref()
   } else {
-    log.info('Primary BOT_TOKEN not active — launch bots anytime from the Web Builder on port 3000')
+    const restored = await manager.restoreSavedBot().catch((err) => {
+      log.warn('Failed to restore saved bot:', err.message)
+      return null
+    })
+    if (!restored) {
+      log.info('Primary BOT_TOKEN not active — host a bot anytime from the Web Control on port 3000')
+    }
   }
 
   if (preflight.mongoOk) {

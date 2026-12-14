@@ -87,10 +87,11 @@ module.exports = (bot, {
   bot.use(perfStage('updateUser', async (ctx, next) => {
     await updateUser(ctx)
     const user = ctx.session?.userInfo
-    if (user && !user.localeChosen && defaultLocale && !user._defaultLocaleApplied) {
+    const resolvedDefaultLocale = typeof defaultLocale === 'function' ? defaultLocale() : defaultLocale
+    if (user && !user.localeChosen && resolvedDefaultLocale && !user._defaultLocaleApplied) {
       user._defaultLocaleApplied = true
-      user.locale = defaultLocale
-      ctx.i18n.locale(defaultLocale)
+      user.locale = resolvedDefaultLocale
+      ctx.i18n.locale(resolvedDefaultLocale)
     }
     return next()
   }))

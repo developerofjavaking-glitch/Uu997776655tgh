@@ -2,74 +2,89 @@
 
 const STRINGS = {
   en: {
-    'nav.create': 'Create Bot',
-    'nav.bots': 'Active Bots',
+    'nav.control': 'Bot Control',
+    'nav.logs': 'Live Logs',
     'nav.commands': 'Commands',
     'nav.privacy': 'Privacy',
-    'nav.cta': 'Launch Bot',
+    'nav.cta': 'Connect Bot',
+    'nav.ctaSwitch': 'Switch Bot',
     'sidebar.workspace': 'Workspace',
     'sidebar.language': 'Interface Language',
     'sidebar.runtime': 'Runtime',
+    'runtime.mode': 'Host Mode',
     'runtime.storage': 'Storage',
     'runtime.locales': 'Locales',
     'runtime.image': 'Image Engine',
-    'runtime.queues': 'Queues',
-    'create.title': 'Launch a Telegram Sticker Bot from Your Token',
-    'create.subtitle': 'Paste a BotFather HTTP API token to verify it with Telegram and immediately run a complete sticker, custom emoji, mosaic, and media editing bot.',
+    'connect.title': 'Host Your Telegram Sticker Bot',
+    'connect.subtitle': 'Enter one @BotFather token to host and run your Boom-Stik-Bot instance continuously with auto-reconnect, live web control, and real-time logs.',
+    'common.backToControl': 'Back to Bot Control',
     'form.tokenLabel': 'Telegram Bot Token',
     'form.show': 'Show',
     'form.hide': 'Hide',
     'form.verify': 'Verify',
     'form.verifying': 'Verifying...',
     'form.verified': 'Verified',
-    'form.tokenHint': 'Tokens stay on the server and are never exposed back in dashboard responses.',
+    'form.tokenHint': 'Only one bot is hosted at a time. Connecting a new token automatically replaces any previous bot.',
     'form.localeLabel': 'Default Bot Language',
     'form.adminLabel': 'Admin Telegram ID (Optional)',
+    'form.autoRestartLabel': 'Auto-reconnect watchdog (never close on network hiccups or restarts)',
     'form.syncLabel': 'Register Telegram command menu (/start, /new, /packs, /clear) on launch',
-    'form.launch': 'Create & Launch Bot',
+    'form.launch': 'Host & Launch Bot',
     'form.launching': 'Launching Bot...',
-    'success.open': 'Open in Telegram',
-    'success.manage': 'Manage Active Bots',
     'guide.title': 'How to Get a Bot Token',
     'guide.step1Title': '01. Open @BotFather in Telegram',
     'guide.step1Desc': 'Start a chat with @BotFather and send the /newbot command.',
     'guide.step2Title': '02. Choose a Name and Username',
     'guide.step2Desc': 'Pick any display name and a username ending in "bot" (for example, my_sticker_bot).',
-    'guide.step3Title': '03. Paste the Token Here',
-    'guide.step3Desc': 'Copy the HTTP API token provided by BotFather, verify it, and click Create & Launch Bot.',
-    'guide.includedTitle': 'Included Automatically',
-    'guide.cap1': 'Create static, animated, video & custom emoji packs',
-    'guide.cap2': 'Copy or restore existing Telegram sticker packs',
-    'guide.cap3': 'Photo border framing, mosaic splitting & background tools',
-    'guide.cap4': 'Co-editing links and 17 built-in user interface languages',
-    'bots.title': 'Active Bot Instances',
-    'bots.subtitle': 'Monitor live polling bots, sync their Telegram command menus, or stop and remove instances.',
-    'bots.refresh': 'Refresh',
-    'bots.emptyTitle': 'No Bots Launched Yet',
-    'bots.emptyDesc': 'Enter a @BotFather token in the Create Bot workspace to start your first live Telegram sticker bot.',
-    'bots.emptyAction': 'Create First Bot',
-    'filter.all': 'All',
-    'filter.running': 'Running',
-    'filter.stopped': 'Stopped',
-    'table.bot': 'Bot',
-    'table.id': 'Bot ID',
-    'table.token': 'Token',
-    'table.locale': 'Locale',
-    'table.updates': 'Updates',
-    'table.status': 'Status',
-    'table.actions': 'Actions',
+    'guide.step3Title': '03. Paste & Host Here',
+    'guide.step3Desc': 'Verify your HTTP API token and click Host & Launch Bot to open live Web Control and logs.',
     'status.running': 'Running',
+    'status.reconnecting': 'Reconnecting',
     'status.stopped': 'Stopped',
     'status.error': 'Error',
-    'action.open': 'Open',
-    'action.sync': 'Sync',
+    'status.idle': 'No Bot',
+    'action.openTg': 'Open in Telegram',
     'action.stop': 'Stop',
     'action.start': 'Start',
-    'action.log': 'Activity',
-    'action.remove': 'Remove',
-    'common.close': 'Close',
+    'action.restart': 'Restart',
+    'action.sync': 'Sync Commands',
+    'action.switch': 'Switch Token',
+    'action.disconnect': 'Disconnect',
+    'confirm.disconnect': 'Stop hosting this bot and remove its saved token from the server?',
+    'confirm.yes': 'Yes, Disconnect',
+    'confirm.cancel': 'Cancel',
+    'metric.updates': 'Updates Handled',
+    'metric.packs': 'Created Packs',
+    'metric.stickers': 'Stickers Saved',
+    'metric.users': 'Telegram Users',
+    'settings.title': 'Live Bot Settings',
+    'settings.subtitle': 'Applies immediately without downtime',
+    'settings.save': 'Save Settings',
+    'settings.saved': 'Bot settings saved and applied live.',
+    'data.packs': 'Packs',
+    'data.users': 'Users',
+    'data.colTitle': 'Pack Title',
+    'data.colType': 'Type',
+    'data.colStickers': 'Stickers',
+    'data.colLink': 'Link',
+    'data.colUser': 'User',
+    'data.colTgId': 'Telegram ID',
+    'data.colLang': 'Language',
+    'bots.refresh': 'Refresh',
+    'logs.title': 'Real-Time Bot Logs',
+    'logs.fullTitle': 'Real-Time Server & Bot Log Stream',
+    'logs.fullSubtitle': 'Live updates, sticker conversions, polling reconnects, and handler diagnostics streamed directly from the server.',
+    'logs.filterUpdates': 'Updates',
+    'logs.filterErrors': 'Warn/Err',
+    'logs.pause': 'Pause',
+    'logs.resume': 'Resume',
+    'logs.clear': 'Clear',
+    'logs.autoScroll': 'Auto-scroll to latest',
+    'logs.expand': 'Open full log view',
+    'logs.empty': 'Waiting for bot logs and Telegram updates...',
+    'filter.all': 'All',
     'commands.title': 'Built-in Bot Commands & Studio Tools',
-    'commands.subtitle': 'Every bot created here automatically runs the full Boom-Stik-Bot handler pipeline and localized menus.',
+    'commands.subtitle': 'Your hosted bot automatically runs the full Boom-Stik-Bot handler pipeline and localized menus.',
     'cmd.new': 'Guided wizard to create regular sticker, custom emoji, or inline packs.',
     'cmd.packs': 'Switch active packs, rename, hide, boost, share co-edit links, or restore packs.',
     'cmd.mosaic': 'Split any image into a multi-tile sticker or emoji mosaic grid.',
@@ -85,74 +100,89 @@ const STRINGS = {
     'commands.ssDesc': 'Quote-reply any image or sticker in a group to save it directly into the group pack.'
   },
   bn: {
-    'nav.create': 'বট তৈরি করুন',
-    'nav.bots': 'চলমান বটসমূহ',
+    'nav.control': 'বট কন্ট্রোল',
+    'nav.logs': 'লাইভ লগ',
     'nav.commands': 'কমান্ড ও টুলস',
     'nav.privacy': 'প্রাইভেসি',
-    'nav.cta': 'বট চালু করুন',
+    'nav.cta': 'বট যুক্ত করুন',
+    'nav.ctaSwitch': 'বট পরিবর্তন',
     'sidebar.workspace': 'ওয়ার্কস্পেস',
     'sidebar.language': 'ভাষা নির্বাচন',
     'sidebar.runtime': 'সার্ভার তথ্য',
+    'runtime.mode': 'হোস্টিং মোড',
     'runtime.storage': 'ডেটা স্টোরেজ',
     'runtime.locales': 'বটের ভাষা',
     'runtime.image': 'ইমেজ ইঞ্জিন',
-    'runtime.queues': 'কিউ সার্ভিস',
-    'create.title': 'শুধু বট টোকেন দিয়েই আপনার টেলিগ্রাম স্টিকার বট তৈরি করুন',
-    'create.subtitle': '@BotFather থেকে পাওয়া HTTP API টোকেন এখানে দিন — যাচাই করেই সাথে সাথে স্টিকার, কাস্টম ইমোজি, মোজাইক ও মিডিয়া এডিটিং বট লাইভ হয়ে যাবে।',
+    'connect.title': 'একটি টেলিগ্রাম স্টিকার বট হোস্ট করুন',
+    'connect.subtitle': 'আপনার @BotFather টোকেন দিন — স্বয়ংক্রিয় রিকানেক্ট, ওয়েব কন্ট্রোল এবং লাইভ লগ সহ আপনার Boom-Stik-Bot সার্বক্ষণিক চালু থাকবে।',
+    'common.backToControl': 'বট কন্ট্রোলে ফিরুন',
     'form.tokenLabel': 'টেলিগ্রাম বট টোকেন (Bot Token)',
     'form.show': 'দেখুন',
     'form.hide': 'লুকান',
     'form.verify': 'যাচাই করুন',
     'form.verifying': 'যাচাই হচ্ছে...',
     'form.verified': 'যাচাই সম্পন্ন',
-    'form.tokenHint': 'টোকেন শুধুমাত্র সার্ভারে নিরাপদ থাকে, কখনো ব্রাউজারে ফেরত পাঠানো হয় না।',
+    'form.tokenHint': 'একবারে শুধুমাত্র একটি বট হোস্ট করা যাবে। নতুন টোকেন দিলে আগের বট স্বয়ংক্রিয়ভাবে বদলে যাবে।',
     'form.localeLabel': 'বটের ডিফল্ট ভাষা',
     'form.adminLabel': 'অ্যাডমিন টেলিগ্রাম আইডি (ঐচ্ছিক)',
+    'form.autoRestartLabel': 'অটো-রিকানেক্ট ওয়াচডগ (নেটওয়ার্ক সমস্যা বা রিস্টার্টে বট বন্ধ হবে না)',
     'form.syncLabel': 'চালু হওয়ার সাথে সাথে টেলিগ্রাম কমান্ড মেনু (/start, /new, /packs, /clear) সেট করুন',
-    'form.launch': 'বট তৈরি ও চালু করুন',
+    'form.launch': 'বট হোস্ট ও চালু করুন',
     'form.launching': 'বট চালু হচ্ছে...',
-    'success.open': 'টেলিগ্রামে খুলুন',
-    'success.manage': 'বট তালিকা দেখুন',
     'guide.title': 'কীভাবে বট টোকেন পাবেন',
     'guide.step1Title': '০১. টেলিগ্রামে @BotFather খুলুন',
     'guide.step1Desc': '@BotFather-এ গিয়ে /newbot কমান্ড পাঠান।',
     'guide.step2Title': '০২. নাম ও ইউজারনেম দিন',
-    'guide.step2Desc': 'বটের একটি নাম দিন এবং শেষে "bot" যুক্ত একটি ইউজারনেম দিন (যেমন: my_sticker_bot)।',
-    'guide.step3Title': '০৩. টোকেন এখানে পেস্ট করুন',
-    'guide.step3Desc': 'BotFather-এর দেওয়া HTTP API টোকেন কপি করে এখানে পেস্ট করুন এবং চালু করুন।',
-    'guide.includedTitle': 'বটে যা যা থাকছে',
-    'guide.cap1': 'স্ট্যাটিক, অ্যানিমেটেড, ভিডিও ও কাস্টম ইমোজি প্যাক তৈরি',
-    'guide.cap2': 'অন্যের স্টিকার প্যাক কপি ও নিজের প্যাক রিস্টোর সুবিধা',
-    'guide.cap3': 'ছবির ফ্রেম, মোজাইক গ্রিড ও ব্যাকগ্রাউন্ড টুলস',
-    'guide.cap4': 'একসাথে এডিট (Co-edit) লিংক ও ১৭টি ভাষার সাপোর্ট',
-    'bots.title': 'চালুকৃত বটসমূহ',
-    'bots.subtitle': 'সব সচল বট দেখুন, কমান্ড মেনু সিঙ্ক করুন, অথবা প্রয়োজনে বট বন্ধ/রিমুভ করুন।',
-    'bots.refresh': 'রিফ্রেশ',
-    'bots.emptyTitle': 'এখনো কোনো বট চালু করা হয়নি',
-    'bots.emptyDesc': 'প্রথম টেলিগ্রাম স্টিকার বট চালু করতে Create Bot পাতায় আপনার @BotFather টোকেন দিন।',
-    'bots.emptyAction': 'প্রথম বট তৈরি করুন',
-    'filter.all': 'সব',
-    'filter.running': 'চালু',
-    'filter.stopped': 'বন্ধ',
-    'table.bot': 'বট',
-    'table.id': 'বট আইডি',
-    'table.token': 'টোকেন',
-    'table.locale': 'ভাষা',
-    'table.updates': 'আপডেট',
-    'table.status': 'অবস্থা',
-    'table.actions': 'অ্যাকশন',
+    'guide.step2Desc': 'বটের একটি নাম দিন এবং শেষে "bot" যুক্ত একটি ইউজারনেম দিন।',
+    'guide.step3Title': '০৩. এখানে পেস্ট করে হোস্ট করুন',
+    'guide.step3Desc': 'টোকেন যাচাই করে "বট হোস্ট ও চালু করুন" ক্লিক করলেই কন্ট্রোল ও লাইভ লগ চালু হবে।',
     'status.running': 'চালু আছে',
+    'status.reconnecting': 'রিকানেক্ট হচ্ছে',
     'status.stopped': 'বন্ধ',
     'status.error': 'ত্রুটি',
-    'action.open': 'খুলুন',
-    'action.sync': 'সিঙ্ক',
+    'status.idle': 'বট নেই',
+    'action.openTg': 'টেলিগ্রামে খুলুন',
     'action.stop': 'বন্ধ করুন',
     'action.start': 'চালু করুন',
-    'action.log': 'লগ',
-    'action.remove': 'মুছুন',
-    'common.close': 'বন্ধ',
+    'action.restart': 'রিস্টার্ট',
+    'action.sync': 'কমান্ড সিঙ্ক',
+    'action.switch': 'টোকেন পরিবর্তন',
+    'action.disconnect': 'সংযোগ বিচ্ছিন্ন',
+    'confirm.disconnect': 'এই বটটি বন্ধ করে সার্ভার থেকে সংরক্ষিত টোকেন মুছে ফেলবেন?',
+    'confirm.yes': 'হ্যাঁ, মুছুন',
+    'confirm.cancel': 'বাতিল',
+    'metric.updates': 'মোট আপডেট',
+    'metric.packs': 'তৈরি প্যাক',
+    'metric.stickers': 'সংরক্ষিত স্টিকার',
+    'metric.users': 'ব্যবহারকারী',
+    'settings.title': 'লাইভ বট সেটিংস',
+    'settings.subtitle': 'বট রিস্টার্ট ছাড়াই সাথে সাথে কার্যকর হয়',
+    'settings.save': 'সেটিংস সেভ করুন',
+    'settings.saved': 'বটের সেটিংস সফলভাবে আপডেট হয়েছে।',
+    'data.packs': 'স্টিকার প্যাক',
+    'data.users': 'ব্যবহারকারী',
+    'data.colTitle': 'প্যাকের নাম',
+    'data.colType': 'ধরন',
+    'data.colStickers': 'স্টিকার',
+    'data.colLink': 'লিংক',
+    'data.colUser': 'নাম',
+    'data.colTgId': 'টেলিগ্রাম আইডি',
+    'data.colLang': 'ভাষা',
+    'bots.refresh': 'রিফ্রেশ',
+    'logs.title': 'রিয়েল-টাইম বট লগ',
+    'logs.fullTitle': 'রিয়েল-টাইম সার্ভার ও বট লগ স্ট্রিম',
+    'logs.fullSubtitle': 'সার্ভার থেকে সরাসরি আসা টেলিগ্রাম আপডেট, স্টিকার প্রক্রিয়াকরণ, রিকানেক্ট ও ত্রুটির লাইভ বিবরণ।',
+    'logs.filterUpdates': 'আপডেট',
+    'logs.filterErrors': 'সতর্কতা/ত্রুটি',
+    'logs.pause': 'বিরতি',
+    'logs.resume': 'চালু করুন',
+    'logs.clear': 'মুছুন',
+    'logs.autoScroll': 'স্বয়ংক্রিয় স্ক্রল',
+    'logs.expand': 'বড় স্ক্রিনে দেখুন',
+    'logs.empty': 'বটের লগ ও টেলিগ্রাম আপডেটের জন্য অপেক্ষা করা হচ্ছে...',
+    'filter.all': 'সব',
     'commands.title': 'বিল্ট-ইন বট কমান্ড ও স্টুডিও টুলস',
-    'commands.subtitle': 'এখান থেকে তৈরি প্রতিটি বটেই সম্পূর্ণ Boom-Stik-Bot ফিচার ও কমান্ড সিস্টেম সক্রিয় থাকে।',
+    'commands.subtitle': 'এখানে হোস্ট করা বটে সম্পূর্ণ Boom-Stik-Bot ফিচার ও কমান্ড সিস্টেম সক্রিয় থাকে।',
     'cmd.new': 'নতুন স্টিকার প্যাক, কাস্টম ইমোজি বা ইনলাইন প্যাক তৈরির ধাপে ধাপে গাইড।',
     'cmd.packs': 'সক্রিয় প্যাক পরিবর্তন, নাম বদলানো, কো-এডিট লিংক ও রিস্টোর সুবিধা।',
     'cmd.mosaic': 'যেকোনো ছবিকে একাধিক স্টিকার বা ইমোজির মোজাইক গ্রিডে ভাগ করুন।',
@@ -191,16 +221,21 @@ const LOCALE_NAMES = {
 
 const state = {
   lang: (localStorage.getItem('boom_stik_builder_lang') || localStorage.getItem('fstik_builder_lang')) === 'bn' ? 'bn' : 'en',
-  view: 'create',
-  filter: 'all',
-  search: '',
-  bots: [],
+  view: 'control',
+  switchMode: false,
+  bot: null,
+  data: { counts: { users: 0, packs: 0, stickers: 0 }, recentPacks: [], recentUsers: [] },
+  dataTab: 'packs',
   capabilities: null,
-  selectedBotId: null
+  logs: [],
+  logFilter: 'all',
+  logSearch: '',
+  logsPaused: false,
+  sseConnected: false,
+  eventSource: null
 }
 
 const t = (key) => (STRINGS[state.lang] && STRINGS[state.lang][key]) || STRINGS.en[key] || key
-
 const qs = (sel) => document.querySelector(sel)
 const qsa = (sel) => Array.from(document.querySelectorAll(sel))
 
@@ -216,6 +251,37 @@ async function apiJson (url, options = {}) {
   return data
 }
 
+function setFeedback (sel, message, isError = false) {
+  const el = qs(sel)
+  if (!el) return
+  if (!message) {
+    el.className = 'feedback hidden'
+    el.textContent = ''
+    return
+  }
+  el.className = `feedback ${isError ? 'is-error' : 'is-ok'}`
+  el.textContent = message
+}
+
+function populateLocaleSelect (selectId, selectedValue) {
+  const select = qs(selectId)
+  if (!select) return
+  const locales = state.capabilities?.locales?.length ? state.capabilities.locales : ['en']
+  if (select.options.length === 0) {
+    for (const code of locales) {
+      const opt = document.createElement('option')
+      opt.value = code
+      opt.textContent = LOCALE_NAMES[code] || code
+      select.appendChild(opt)
+    }
+  }
+  if (selectedValue && locales.includes(selectedValue)) {
+    select.value = selectedValue
+  } else if (!select.value) {
+    select.value = 'en'
+  }
+}
+
 function applyTranslations () {
   document.documentElement.lang = state.lang
   qsa('[data-i18n]').forEach((el) => {
@@ -225,19 +291,27 @@ function applyTranslations () {
   qsa('.lang-btn').forEach((btn) => {
     btn.classList.toggle('is-active', btn.getAttribute('data-lang') === state.lang)
   })
+
   const tokenInput = qs('#tokenInput')
   const toggleBtn = qs('#toggleTokenBtn')
   if (tokenInput && toggleBtn) {
     toggleBtn.textContent = tokenInput.type === 'password' ? t('form.show') : t('form.hide')
   }
+
+  const pauseLabel = state.logsPaused ? t('logs.resume') : t('logs.pause')
+  if (qs('#pauseLogsBtn')) qs('#pauseLogsBtn').textContent = pauseLabel
+  if (qs('#fullPauseLogsBtn')) qs('#fullPauseLogsBtn').textContent = pauseLabel
+
   updateBreadcrumb()
-  renderBotsTable()
+  renderBotControl()
+  renderDataTables()
+  renderLogs()
 }
 
 function updateBreadcrumb () {
   const map = {
-    create: t('nav.create'),
-    bots: t('nav.bots'),
+    control: t('nav.control'),
+    logs: t('nav.logs'),
     commands: t('nav.commands')
   }
   const trail = qs('#breadcrumbText')
@@ -255,19 +329,8 @@ function switchView (nextView) {
     el.classList.toggle('is-active', el.getAttribute('data-nav') === nextView)
   })
   updateBreadcrumb()
-  if (nextView === 'bots') loadBots()
-}
-
-function setFeedback (message, isError = false) {
-  const el = qs('#formFeedback')
-  if (!el) return
-  if (!message) {
-    el.className = 'feedback hidden'
-    el.textContent = ''
-    return
-  }
-  el.className = `feedback ${isError ? 'is-error' : 'is-ok'}`
-  el.textContent = message
+  if (nextView === 'control') refreshBotState()
+  if (nextView === 'logs') renderLogs()
 }
 
 function renderCapabilities () {
@@ -276,20 +339,10 @@ function renderCapabilities () {
   qs('#capStorage').textContent = cap.storage === 'mongodb' ? 'MongoDB' : 'In-Memory'
   qs('#capLocales').textContent = String((cap.locales || []).length)
   qs('#capSharp').textContent = cap.sharp ? 'Sharp' : 'Unavailable'
-  qs('#capQueues').textContent = cap.redisQueues ? 'Redis Bull' : 'Standby'
-  qs('#runtimeSummary').textContent = `Polling · ${(cap.locales || []).length} locales · ${cap.storage === 'mongodb' ? 'MongoDB' : 'In-Memory'}`
+  qs('#runtimeSummary').textContent = `Single-Bot Host · ${(cap.locales || []).length} locales · ${cap.storage === 'mongodb' ? 'MongoDB' : 'In-Memory'}`
 
-  const select = qs('#localeSelect')
-  if (select && select.options.length === 0) {
-    const locales = cap.locales && cap.locales.length ? cap.locales : ['en']
-    for (const code of locales) {
-      const opt = document.createElement('option')
-      opt.value = code
-      opt.textContent = LOCALE_NAMES[code] || code
-      if (code === 'en') opt.selected = true
-      select.appendChild(opt)
-    }
-  }
+  populateLocaleSelect('#localeSelect', 'en')
+  populateLocaleSelect('#ctrlLocaleSelect', state.bot?.defaultLocale || 'en')
 }
 
 async function loadCapabilities () {
@@ -299,6 +352,345 @@ async function loadCapabilities () {
   } catch (err) {
     console.warn('Failed to load capabilities:', err.message)
   }
+}
+
+function statusMeta (status) {
+  if (status === 'running') return { cls: 'state-running', label: t('status.running') }
+  if (status === 'reconnecting') return { cls: 'state-reconnecting', label: t('status.reconnecting') }
+  if (status === 'error') return { cls: 'state-error', label: t('status.error') }
+  return { cls: 'state-stopped', label: t('status.stopped') }
+}
+
+function formatStarted (iso) {
+  if (!iso) return 'Not active'
+  const d = new Date(iso)
+  return `Since ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+}
+
+function renderBotControl () {
+  const bot = state.bot
+  const showConnect = !bot || state.switchMode
+
+  const connectSection = qs('#connectSection')
+  const controlSection = qs('#controlSection')
+  const cancelSwitchBtn = qs('#cancelSwitchBtn')
+  if (connectSection) connectSection.classList.toggle('hidden', !showConnect)
+  if (controlSection) controlSection.classList.toggle('hidden', showConnect)
+  if (cancelSwitchBtn) cancelSwitchBtn.classList.toggle('hidden', !bot)
+
+  const topActionBtn = qs('#topActionBtn')
+  const topBotBadge = qs('#topBotBadge')
+  const sideBotState = qs('#sideBotState')
+
+  if (!bot) {
+    if (topBotBadge) topBotBadge.textContent = t('status.idle')
+    if (sideBotState) sideBotState.textContent = t('status.idle')
+    if (topActionBtn) topActionBtn.textContent = t('nav.cta')
+    return
+  }
+
+  const st = statusMeta(bot.status)
+  if (topBotBadge) topBotBadge.textContent = `@${bot.username} · ${st.label}`
+  if (sideBotState) sideBotState.textContent = st.label
+  if (topActionBtn) topActionBtn.textContent = t('nav.ctaSwitch')
+
+  qs('#ctrlBotName').textContent = bot.firstName
+  const tag = qs('#ctrlStatusTag')
+  tag.className = `state-tag ${st.cls}`
+  tag.textContent = st.label
+
+  const tgLink = qs('#ctrlBotLink')
+  tgLink.href = bot.telegramUrl
+  tgLink.textContent = `@${bot.username}`
+  qs('#ctrlOpenTg').href = bot.telegramUrl
+  qs('#ctrlBotId').textContent = `ID: ${bot.id}`
+  qs('#ctrlMaskedToken').textContent = bot.maskedToken
+  qs('#ctrlUptime').textContent = formatStarted(bot.startedAt)
+
+  const errEl = qs('#ctrlErrorBanner')
+  if (bot.lastError && bot.status !== 'running') {
+    errEl.textContent = bot.lastError
+    errEl.classList.remove('hidden')
+  } else {
+    errEl.classList.add('hidden')
+    errEl.textContent = ''
+  }
+
+  const toggleBtn = qs('#ctrlToggleRunBtn')
+  toggleBtn.textContent = bot.status === 'running' || bot.status === 'reconnecting'
+    ? t('action.stop')
+    : t('action.start')
+
+  qs('#metricUpdates').textContent = String(bot.updatesCount || 0)
+  qs('#metricPacks').textContent = String(state.data?.counts?.packs || 0)
+  qs('#metricStickers').textContent = String(state.data?.counts?.stickers || 0)
+  qs('#metricUsers').textContent = String(state.data?.counts?.users || 0)
+
+  populateLocaleSelect('#ctrlLocaleSelect', bot.defaultLocale)
+  const adminInput = qs('#ctrlAdminInput')
+  if (adminInput && document.activeElement !== adminInput) {
+    adminInput.value = bot.adminId ? String(bot.adminId) : ''
+  }
+  const autoRestartBox = qs('#ctrlAutoRestart')
+  if (autoRestartBox) autoRestartBox.checked = bot.autoRestart !== false
+}
+
+function renderDataTables () {
+  const packsBody = qs('#packsTableBody')
+  const usersBody = qs('#usersTableBody')
+  const packsWrap = qs('#packsDataWrap')
+  const usersWrap = qs('#usersDataWrap')
+  if (!packsBody || !usersBody) return
+
+  packsWrap.classList.toggle('hidden', state.dataTab !== 'packs')
+  usersWrap.classList.toggle('hidden', state.dataTab !== 'users')
+
+  packsBody.textContent = ''
+  const packs = state.data?.recentPacks || []
+  if (packs.length === 0) {
+    const tr = document.createElement('tr')
+    const td = document.createElement('td')
+    td.colSpan = 4
+    td.textContent = state.lang === 'bn' ? 'এখনো কোনো প্যাক তৈরি হয়নি।' : 'No packs created yet. Send /new to your bot in Telegram.'
+    tr.appendChild(td)
+    packsBody.appendChild(tr)
+  } else {
+    for (const pack of packs) {
+      const tr = document.createElement('tr')
+      const tdTitle = document.createElement('td')
+      tdTitle.textContent = pack.title || pack.name
+
+      const tdType = document.createElement('td')
+      tdType.className = 'font-mono'
+      tdType.textContent = pack.packType === 'custom_emoji' ? 'emoji' : pack.packType
+
+      const tdCount = document.createElement('td')
+      tdCount.className = 'num font-mono tabular-nums'
+      tdCount.textContent = String(pack.stickersCount || 0)
+
+      const tdLink = document.createElement('td')
+      tdLink.className = 'actions-col'
+      if (pack.url) {
+        const a = document.createElement('a')
+        a.href = pack.url
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+        a.className = 'text-btn'
+        a.textContent = 'Telegram'
+        tdLink.appendChild(a)
+      } else {
+        tdLink.textContent = 'Inline'
+      }
+
+      tr.append(tdTitle, tdType, tdCount, tdLink)
+      packsBody.appendChild(tr)
+    }
+  }
+
+  usersBody.textContent = ''
+  const users = state.data?.recentUsers || []
+  if (users.length === 0) {
+    const tr = document.createElement('tr')
+    const td = document.createElement('td')
+    td.colSpan = 3
+    td.textContent = state.lang === 'bn' ? 'এখনো কোনো ব্যবহারকারী পাওয়া যায়নি।' : 'No Telegram users recorded yet.'
+    tr.appendChild(td)
+    usersBody.appendChild(tr)
+  } else {
+    for (const user of users) {
+      const tr = document.createElement('tr')
+      const tdName = document.createElement('td')
+      tdName.textContent = user.username ? `${user.name} (@${user.username})` : user.name
+
+      const tdId = document.createElement('td')
+      tdId.className = 'font-mono tabular-nums'
+      tdId.textContent = String(user.telegramId)
+
+      const tdLang = document.createElement('td')
+      tdLang.className = 'font-mono'
+      tdLang.textContent = user.locale || 'en'
+
+      tr.append(tdName, tdId, tdLang)
+      usersBody.appendChild(tr)
+    }
+  }
+}
+
+function matchesLogFilter (entry) {
+  if (state.logFilter === 'update' && entry.level !== 'update') return false
+  if (state.logFilter === 'warn' && entry.level !== 'warn' && entry.level !== 'error') return false
+  const q = state.logSearch.trim().toLowerCase()
+  if (q) {
+    const hay = `${entry.scope || ''} ${entry.message || ''} ${entry.level || ''}`.toLowerCase()
+    if (!hay.includes(q)) return false
+  }
+  return true
+}
+
+function buildLogRow (entry) {
+  const row = document.createElement('div')
+  row.className = 'log-line'
+
+  const ts = document.createElement('span')
+  ts.className = 'log-ts tabular-nums'
+  ts.textContent = entry.ts ? new Date(entry.ts).toLocaleTimeString([], { hour12: false }) : ''
+
+  const lvl = document.createElement('span')
+  const levelName = (entry.level || 'info').toLowerCase()
+  lvl.className = `log-lvl lvl-${levelName}`
+  lvl.textContent = levelName.toUpperCase()
+
+  const scope = document.createElement('span')
+  scope.className = 'log-scope'
+  scope.textContent = `[${entry.scope || 'app'}]`
+
+  const msg = document.createElement('span')
+  msg.className = 'log-msg'
+  msg.textContent = entry.message || ''
+
+  row.append(ts, lvl, scope, msg)
+  return row
+}
+
+function renderLogContainer (container, entries) {
+  if (!container) return
+  container.textContent = ''
+  if (entries.length === 0) {
+    const empty = document.createElement('div')
+    empty.className = 'log-empty'
+    empty.textContent = t('logs.empty')
+    container.appendChild(empty)
+    return
+  }
+  const frag = document.createDocumentFragment()
+  for (const entry of entries) {
+    frag.appendChild(buildLogRow(entry))
+  }
+  container.appendChild(frag)
+  if (qs('#autoScrollCheck')?.checked !== false) {
+    container.scrollTop = container.scrollHeight
+  }
+}
+
+function renderLogs () {
+  const countEl = qs('#sideLogsCount')
+  if (countEl) countEl.textContent = String(state.logs.length)
+
+  const filtered = state.logs.filter(matchesLogFilter)
+  renderLogContainer(qs('#inlineLogConsole'), filtered.slice(-150))
+  if (state.view === 'logs') {
+    renderLogContainer(qs('#fullLogConsole'), filtered)
+  }
+}
+
+function appendLogEntry (entry) {
+  state.logs.push(entry)
+  if (state.logs.length > 350) {
+    state.logs.splice(0, state.logs.length - 350)
+  }
+  if (state.logsPaused) return
+
+  const countEl = qs('#sideLogsCount')
+  if (countEl) countEl.textContent = String(state.logs.length)
+
+  if (!matchesLogFilter(entry)) return
+  const shouldScroll = qs('#autoScrollCheck')?.checked !== false
+
+  const targets = [qs('#inlineLogConsole')]
+  if (state.view === 'logs') targets.push(qs('#fullLogConsole'))
+
+  for (const el of targets) {
+    if (!el) continue
+    const empty = el.querySelector('.log-empty')
+    if (empty) empty.remove()
+    el.appendChild(buildLogRow(entry))
+    while (el.children.length > 200) el.firstChild.remove()
+    if (shouldScroll) el.scrollTop = el.scrollHeight
+  }
+}
+
+function setSseIndicator (connected) {
+  state.sseConnected = connected
+  const dot = qs('#sseStatusDot')
+  if (!dot) return
+  dot.textContent = connected ? 'Live SSE' : 'Reconnecting...'
+  dot.classList.toggle('is-offline', !connected)
+}
+
+function connectLogStream () {
+  if (state.eventSource) {
+    state.eventSource.close()
+  }
+  const es = new EventSource('/api/logs/stream')
+  state.eventSource = es
+
+  es.addEventListener('open', () => setSseIndicator(true))
+
+  es.addEventListener('init', (e) => {
+    setSseIndicator(true)
+    try {
+      const payload = JSON.parse(e.data)
+      if (Array.isArray(payload.logs)) {
+        state.logs = payload.logs
+        renderLogs()
+      }
+      if (payload.bot !== undefined) {
+        state.bot = payload.bot
+        renderBotControl()
+      }
+    } catch (_) {}
+  })
+
+  es.addEventListener('log', (e) => {
+    try {
+      const entry = JSON.parse(e.data)
+      appendLogEntry(entry)
+      if (entry.level === 'update') {
+        refreshBotDataOnly()
+      }
+    } catch (_) {}
+  })
+
+  es.addEventListener('cleared', () => {
+    state.logs = []
+    renderLogs()
+  })
+
+  es.addEventListener('status', (e) => {
+    try {
+      state.bot = JSON.parse(e.data)
+      renderBotControl()
+    } catch (_) {}
+  })
+
+  es.addEventListener('error', () => {
+    setSseIndicator(false)
+  })
+}
+
+async function refreshBotState () {
+  try {
+    const res = await apiJson('/api/bot')
+    state.bot = res.bot || null
+    if (res.data) state.data = res.data
+    renderBotControl()
+    renderDataTables()
+  } catch (err) {
+    console.warn('Failed to fetch bot status:', err.message)
+  }
+}
+
+let dataRefreshTimer = null
+function refreshBotDataOnly () {
+  if (dataRefreshTimer) return
+  dataRefreshTimer = setTimeout(async () => {
+    dataRefreshTimer = null
+    try {
+      state.data = await apiJson('/api/bot/data')
+      renderBotControl()
+      renderDataTables()
+    } catch (_) {}
+  }, 800)
 }
 
 function showVerifyPreview (bot) {
@@ -319,24 +711,24 @@ function showVerifyPreview (bot) {
 async function handleVerify () {
   const token = qs('#tokenInput').value.trim()
   const btn = qs('#verifyBtn')
-  setFeedback('')
+  setFeedback('#formFeedback', '')
   qs('#verifyPreview').classList.add('hidden')
 
   if (!token) {
-    setFeedback(state.lang === 'bn' ? 'দয়া করে প্রথমে একটি বট টোকেন দিন।' : 'Please enter a bot token first.', true)
+    setFeedback('#formFeedback', state.lang === 'bn' ? 'দয়া করে প্রথমে একটি বট টোকেন দিন।' : 'Please enter a bot token first.', true)
     return
   }
 
   btn.disabled = true
   btn.textContent = t('form.verifying')
   try {
-    const res = await apiJson('/api/bots/verify', {
+    const res = await apiJson('/api/bot/verify', {
       method: 'POST',
       body: JSON.stringify({ token })
     })
     showVerifyPreview(res.bot)
   } catch (err) {
-    setFeedback(err.message, true)
+    setFeedback('#formFeedback', err.message, true)
   } finally {
     btn.disabled = false
     btn.textContent = t('form.verify')
@@ -349,13 +741,13 @@ async function handleCreateSubmit (e) {
   const defaultLocale = qs('#localeSelect').value || 'en'
   const adminId = qs('#adminIdInput').value.trim()
   const syncCommands = qs('#syncCommandsInput').checked
+  const autoRestart = qs('#autoRestartInput').checked
   const submitBtn = qs('#launchSubmitBtn')
 
-  setFeedback('')
-  qs('#launchSuccess').classList.add('hidden')
+  setFeedback('#formFeedback', '')
 
   if (!token) {
-    setFeedback(state.lang === 'bn' ? 'বট চালু করতে একটি বৈধ টোকেন দিন।' : 'Enter a valid BotFather token to launch.', true)
+    setFeedback('#formFeedback', state.lang === 'bn' ? 'বট চালু করতে একটি বৈধ টোকেন দিন।' : 'Enter a valid BotFather token to launch.', true)
     return
   }
 
@@ -363,241 +755,76 @@ async function handleCreateSubmit (e) {
   submitBtn.textContent = t('form.launching')
 
   try {
-    const res = await apiJson('/api/bots', {
+    const res = await apiJson('/api/bot', {
       method: 'POST',
-      body: JSON.stringify({ token, defaultLocale, adminId, syncCommands })
+      body: JSON.stringify({ token, defaultLocale, adminId, syncCommands, autoRestart })
     })
-    const bot = res.bot
-    showVerifyPreview({
-      id: bot.id,
-      username: bot.username,
-      first_name: bot.firstName,
-      supports_inline_queries: bot.supportsInlineQueries,
-      can_join_groups: bot.canJoinGroups
-    })
-
-    qs('#launchedBotTitle').textContent = `${bot.firstName} (@${bot.username})`
-    qs('#launchedBotDesc').textContent = state.lang === 'bn'
-      ? 'বট সফলভাবে চালু হয়েছে এবং টেলিগ্রাম আপডেট গ্রহণ করছে। এখনই টেলিগ্রামে গিয়ে /start পাঠিয়ে পরীক্ষা করুন।'
-      : `Bot is live and polling Telegram updates. Open @${bot.username} in Telegram and send /start to create your first sticker pack.`
-    qs('#openTelegramLink').href = bot.telegramUrl
-    qs('#launchSuccess').classList.remove('hidden')
+    state.bot = res.bot
+    state.switchMode = false
     qs('#tokenInput').value = ''
-
-    await loadBots()
+    qs('#verifyPreview').classList.add('hidden')
+    await refreshBotState()
   } catch (err) {
-    setFeedback(err.message, true)
+    setFeedback('#formFeedback', err.message, true)
   } finally {
     submitBtn.disabled = false
     submitBtn.textContent = t('form.launch')
   }
 }
 
-function statusMeta (status) {
-  if (status === 'running') return { cls: 'state-running', label: t('status.running') }
-  if (status === 'error') return { cls: 'state-error', label: t('status.error') }
-  return { cls: 'state-stopped', label: t('status.stopped') }
-}
-
-function renderBotsTable () {
-  const countEl = qs('#sideBotsCount')
-  if (countEl) {
-    const runningCount = state.bots.filter((b) => b.status === 'running').length
-    countEl.textContent = String(runningCount)
-  }
-
-  const tbody = qs('#botsTableBody')
-  const emptyEl = qs('#botsEmpty')
-  const wrapEl = qs('#botsTableWrap')
-  if (!tbody || !emptyEl || !wrapEl) return
-
-  const q = state.search.trim().toLowerCase()
-  const filtered = state.bots.filter((b) => {
-    if (state.filter === 'running' && b.status !== 'running') return false
-    if (state.filter === 'stopped' && b.status === 'running') return false
-    if (q && !(`${b.username} ${b.firstName} ${b.id}`.toLowerCase().includes(q))) return false
-    return true
-  })
-
-  tbody.textContent = ''
-
-  if (state.bots.length === 0) {
-    emptyEl.classList.remove('hidden')
-    wrapEl.classList.add('hidden')
-    return
-  }
-
-  emptyEl.classList.add('hidden')
-  wrapEl.classList.remove('hidden')
-
-  if (filtered.length === 0) {
-    const tr = document.createElement('tr')
-    const td = document.createElement('td')
-    td.colSpan = 7
-    td.textContent = state.lang === 'bn' ? 'কোনো মিল পাওয়া যায়নি।' : 'No matching bot instances found.'
-    tr.appendChild(td)
-    tbody.appendChild(tr)
-    return
-  }
-
-  for (const bot of filtered) {
-    const tr = document.createElement('tr')
-
-    // Bot cell
-    const tdBot = document.createElement('td')
-    const cellBox = document.createElement('div')
-    cellBox.className = 'bot-cell'
-    const nameSpan = document.createElement('span')
-    nameSpan.className = 'bot-cell-name'
-    nameSpan.textContent = bot.firstName
-    const userLink = document.createElement('a')
-    userLink.className = 'bot-cell-user font-mono'
-    userLink.href = bot.telegramUrl
-    userLink.target = '_blank'
-    userLink.rel = 'noopener noreferrer'
-    userLink.textContent = `@${bot.username}`
-    cellBox.append(nameSpan, userLink)
-    tdBot.appendChild(cellBox)
-
-    // ID
-    const tdId = document.createElement('td')
-    tdId.className = 'font-mono tabular-nums'
-    tdId.textContent = bot.id
-
-    // Masked Token
-    const tdTok = document.createElement('td')
-    tdTok.className = 'font-mono'
-    tdTok.textContent = bot.maskedToken
-
-    // Locale
-    const tdLocale = document.createElement('td')
-    tdLocale.className = 'font-mono'
-    tdLocale.textContent = bot.defaultLocale
-
-    // Updates
-    const tdUpdates = document.createElement('td')
-    tdUpdates.className = 'num font-mono tabular-nums'
-    tdUpdates.textContent = String(bot.updatesCount || 0)
-
-    // Status
-    const tdStatus = document.createElement('td')
-    const st = statusMeta(bot.status)
-    const stSpan = document.createElement('span')
-    stSpan.className = `state-tag ${st.cls}`
-    stSpan.textContent = st.label
-    if (bot.lastError) stSpan.title = bot.lastError
-    tdStatus.appendChild(stSpan)
-
-    // Actions
-    const tdActions = document.createElement('td')
-    tdActions.className = 'actions-col'
-    const actionsBox = document.createElement('div')
-    actionsBox.className = 'row-actions'
-
-    const openLink = document.createElement('a')
-    openLink.className = 'btn btn-secondary btn-sm'
-    openLink.href = bot.telegramUrl
-    openLink.target = '_blank'
-    openLink.rel = 'noopener noreferrer'
-    openLink.textContent = t('action.open')
-
-    const syncBtn = document.createElement('button')
-    syncBtn.type = 'button'
-    syncBtn.className = 'btn btn-secondary btn-sm'
-    syncBtn.textContent = t('action.sync')
-    syncBtn.addEventListener('click', () => handleBotAction(bot.id, 'sync-commands', syncBtn))
-
-    const toggleBtn = document.createElement('button')
-    toggleBtn.type = 'button'
-    toggleBtn.className = 'btn btn-secondary btn-sm'
-    toggleBtn.textContent = bot.status === 'running' ? t('action.stop') : t('action.start')
-    toggleBtn.addEventListener('click', () => handleBotAction(bot.id, bot.status === 'running' ? 'stop' : 'start', toggleBtn))
-
-    const logBtn = document.createElement('button')
-    logBtn.type = 'button'
-    logBtn.className = 'btn btn-secondary btn-sm'
-    logBtn.textContent = t('action.log')
-    logBtn.addEventListener('click', () => showBotActivity(bot.id))
-
-    const removeBtn = document.createElement('button')
-    removeBtn.type = 'button'
-    removeBtn.className = 'btn btn-danger-ghost btn-sm'
-    removeBtn.textContent = t('action.remove')
-    removeBtn.addEventListener('click', () => handleDeleteBot(bot.id, removeBtn))
-
-    actionsBox.append(openLink, syncBtn, toggleBtn, logBtn, removeBtn)
-    tdActions.appendChild(actionsBox)
-
-    tr.append(tdBot, tdId, tdTok, tdLocale, tdUpdates, tdStatus, tdActions)
-    tbody.appendChild(tr)
-  }
-
-  if (state.selectedBotId) {
-    showBotActivity(state.selectedBotId)
-  }
-}
-
-function showBotActivity (botId) {
-  const bot = state.bots.find((b) => b.id === botId)
-  const panel = qs('#activityPanel')
-  const list = qs('#activityList')
-  const title = qs('#activityTitle')
-  if (!bot || !panel || !list || !title) return
-
-  state.selectedBotId = botId
-  title.textContent = `@${bot.username} — ${t('action.log')}`
-  list.textContent = ''
-
-  const entries = bot.activity && bot.activity.length ? bot.activity : [{ at: bot.createdAt, text: 'No updates processed yet.' }]
-  for (const item of entries) {
-    const li = document.createElement('li')
-    const ts = document.createElement('span')
-    ts.className = 'tabular-nums'
-    ts.textContent = item.at ? new Date(item.at).toLocaleTimeString() : ''
-    const msg = document.createElement('span')
-    msg.textContent = item.text
-    li.append(ts, msg)
-    list.appendChild(li)
-  }
-  panel.classList.remove('hidden')
-}
-
-async function handleBotAction (id, action, btn) {
-  btn.disabled = true
+async function handleControlAction (endpoint, btn, successMsg = '') {
+  if (btn) btn.disabled = true
+  setFeedback('#ctrlFeedback', '')
   try {
-    await apiJson(`/api/bots/${id}/${action}`, { method: 'POST' })
-    await loadBots()
+    const res = await apiJson(endpoint, { method: 'POST' })
+    if (res.bot) state.bot = res.bot
+    await refreshBotState()
+    if (successMsg) setFeedback('#ctrlFeedback', successMsg, false)
   } catch (err) {
-    console.error(err)
+    setFeedback('#ctrlFeedback', err.message, true)
+  } finally {
+    if (btn) btn.disabled = false
+  }
+}
+
+async function handleSaveSettings (e) {
+  e.preventDefault()
+  const btn = qs('#saveSettingsBtn')
+  const defaultLocale = qs('#ctrlLocaleSelect').value
+  const adminId = qs('#ctrlAdminInput').value.trim()
+  const autoRestart = qs('#ctrlAutoRestart').checked
+
+  btn.disabled = true
+  setFeedback('#settingsFeedback', '')
+  try {
+    const res = await apiJson('/api/bot', {
+      method: 'PATCH',
+      body: JSON.stringify({ defaultLocale, adminId, autoRestart })
+    })
+    state.bot = res.bot
+    renderBotControl()
+    setFeedback('#settingsFeedback', t('settings.saved'), false)
+  } catch (err) {
+    setFeedback('#settingsFeedback', err.message, true)
   } finally {
     btn.disabled = false
   }
 }
 
-async function handleDeleteBot (id, btn) {
-  btn.disabled = true
+async function handleClearLogs () {
   try {
-    await apiJson(`/api/bots/${id}`, { method: 'DELETE' })
-    if (state.selectedBotId === id) {
-      state.selectedBotId = null
-      qs('#activityPanel').classList.add('hidden')
-    }
-    await loadBots()
+    await apiJson('/api/logs', { method: 'DELETE' })
+    state.logs = []
+    renderLogs()
   } catch (err) {
     console.error(err)
-  } finally {
-    btn.disabled = false
   }
 }
 
-async function loadBots () {
-  try {
-    const res = await apiJson('/api/bots')
-    state.bots = res.bots || []
-    renderBotsTable()
-  } catch (err) {
-    console.warn('Failed to fetch bots:', err.message)
-  }
+function togglePauseLogs () {
+  state.logsPaused = !state.logsPaused
+  applyTranslations()
+  if (!state.logsPaused) renderLogs()
 }
 
 function bindEvents () {
@@ -610,21 +837,24 @@ function bindEvents () {
     })
   })
 
-  qs('#topLaunchBtn').addEventListener('click', () => {
-    switchView('create')
-    qs('#tokenInput').focus()
+  qs('#topActionBtn').addEventListener('click', () => {
+    switchView('control')
+    if (state.bot) {
+      state.switchMode = true
+      renderBotControl()
+    }
+    qs('#tokenInput')?.focus()
   })
 
-  qs('#emptyCreateBtn').addEventListener('click', () => {
-    switchView('create')
-    qs('#tokenInput').focus()
+  qs('#cancelSwitchBtn').addEventListener('click', () => {
+    state.switchMode = false
+    renderBotControl()
   })
 
-  qs('#goToFleetBtn').addEventListener('click', () => switchView('bots'))
-  qs('#refreshBotsBtn').addEventListener('click', loadBots)
-  qs('#closeActivityBtn').addEventListener('click', () => {
-    state.selectedBotId = null
-    qs('#activityPanel').classList.add('hidden')
+  qs('#ctrlSwitchBtn').addEventListener('click', () => {
+    state.switchMode = true
+    renderBotControl()
+    qs('#tokenInput')?.focus()
   })
 
   qsa('.lang-btn').forEach((btn) => {
@@ -643,25 +873,81 @@ function bindEvents () {
 
   qs('#verifyBtn').addEventListener('click', handleVerify)
   qs('#createBotForm').addEventListener('submit', handleCreateSubmit)
+  qs('#settingsForm').addEventListener('submit', handleSaveSettings)
 
-  qsa('.seg-btn').forEach((btn) => {
+  qs('#ctrlToggleRunBtn').addEventListener('click', () => {
+    const isActive = state.bot && (state.bot.status === 'running' || state.bot.status === 'reconnecting')
+    handleControlAction(isActive ? '/api/bot/stop' : '/api/bot/start', qs('#ctrlToggleRunBtn'))
+  })
+
+  qs('#ctrlRestartBtn').addEventListener('click', () => {
+    handleControlAction('/api/bot/restart', qs('#ctrlRestartBtn'))
+  })
+
+  qs('#ctrlSyncBtn').addEventListener('click', () => {
+    const msg = state.lang === 'bn' ? 'টেলিগ্রাম কমান্ড মেনু সিঙ্ক সম্পন্ন হয়েছে।' : 'Telegram bot command menu synced.'
+    handleControlAction('/api/bot/sync-commands', qs('#ctrlSyncBtn'), msg)
+  })
+
+  qs('#ctrlDisconnectBtn').addEventListener('click', () => {
+    qs('#disconnectConfirmBar').classList.remove('hidden')
+  })
+  qs('#confirmDisconnectNo').addEventListener('click', () => {
+    qs('#disconnectConfirmBar').classList.add('hidden')
+  })
+  qs('#confirmDisconnectYes').addEventListener('click', async () => {
+    const yesBtn = qs('#confirmDisconnectYes')
+    yesBtn.disabled = true
+    try {
+      await apiJson('/api/bot', { method: 'DELETE' })
+      qs('#disconnectConfirmBar').classList.add('hidden')
+      state.bot = null
+      state.switchMode = false
+      await refreshBotState()
+    } catch (err) {
+      setFeedback('#ctrlFeedback', err.message, true)
+    } finally {
+      yesBtn.disabled = false
+    }
+  })
+
+  qsa('[data-datatab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.filter = btn.getAttribute('data-filter') || 'all'
-      qsa('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn))
-      renderBotsTable()
+      state.dataTab = btn.getAttribute('data-datatab') || 'packs'
+      qsa('[data-datatab]').forEach((b) => b.classList.toggle('is-active', b === btn))
+      renderDataTables()
     })
   })
 
-  qs('#botSearchInput').addEventListener('input', (e) => {
-    state.search = e.target.value || ''
-    renderBotsTable()
+  qs('#refreshDataBtn').addEventListener('click', refreshBotState)
+
+  qsa('[data-logfilter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.logFilter = btn.getAttribute('data-logfilter') || 'all'
+      qsa('[data-logfilter]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-logfilter') === state.logFilter)
+      })
+      renderLogs()
+    })
   })
+
+  qs('#logSearchInput').addEventListener('input', (e) => {
+    state.logSearch = e.target.value || ''
+    renderLogs()
+  })
+
+  qs('#pauseLogsBtn').addEventListener('click', togglePauseLogs)
+  qs('#fullPauseLogsBtn').addEventListener('click', togglePauseLogs)
+  qs('#clearLogsBtn').addEventListener('click', handleClearLogs)
+  qs('#fullClearLogsBtn').addEventListener('click', handleClearLogs)
+  qs('#openFullLogsBtn').addEventListener('click', () => switchView('logs'))
 }
 
 async function init () {
   bindEvents()
   applyTranslations()
-  await Promise.all([loadCapabilities(), loadBots()])
+  connectLogStream()
+  await Promise.all([loadCapabilities(), refreshBotState()])
 }
 
 init()

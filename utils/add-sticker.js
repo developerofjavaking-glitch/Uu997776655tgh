@@ -117,7 +117,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   }
 
   if (emojis.length === 0) {
-    emojis.push(stickerSet.emojiSuffix)
+    emojis.push(stickerSet.emojiSuffix || '🌟')
   }
 
   // Bot API allows 1–20 emoji per sticker. A caption with 25 of them used to

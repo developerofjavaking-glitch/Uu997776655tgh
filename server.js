@@ -3,6 +3,7 @@ const fs = require('fs')
 const path = require('path')
 const { isMongoConnected } = require('./database/connection')
 const { redactBotToken } = require('./utils/telegram-error')
+const realtimeLog = require('./utils/realtime-log')
 const log = require('./utils/logger').scope('server')
 
 const WEB_DIR = path.resolve(__dirname, 'web')
@@ -88,6 +89,43 @@ function serveSafeFile (res, baseDir, relPath) {
   })
 }
 
+function handleLogStream (req, res, manager) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no'
+  })
+
+  const writeEvent = (event, data) => {
+    if (res.writableEnded) return
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+  }
+
+  writeEvent('init', {
+    logs: realtimeLog.getRecent(150),
+    bot: manager.getBot()
+  })
+
+  const onEntry = (entry) => writeEvent('log', entry)
+  const onCleared = () => writeEvent('cleared', {})
+  const onStatus = (bot) => writeEvent('status', bot)
+
+  const unsubLog = realtimeLog.subscribe(onEntry, onCleared)
+  manager.on('status', onStatus)
+
+  const heartbeat = setInterval(() => {
+    if (!res.writableEnded) res.write(': ping\n\n')
+  }, 20000)
+  if (heartbeat.unref) heartbeat.unref()
+
+  req.on('close', () => {
+    clearInterval(heartbeat)
+    unsubLog()
+    manager.off('status', onStatus)
+  })
+}
+
 function createAppServer ({ manager, webhookHandler = null, webhookPath = null }) {
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url || '/', 'http://localhost')
@@ -99,11 +137,14 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
 
     try {
       if (pathname === '/api/health' && req.method === 'GET') {
+        const bot = manager.getBot()
         return sendJson(res, 200, {
           ok: true,
           storage: isMongoConnected() ? 'mongodb' : 'memory',
           redisEnabled: Boolean(process.env.REDIS_HOST),
-          activeBots: manager.listBots().filter((b) => b.status === 'running').length
+          singleBot: true,
+          activeBots: bot && bot.status === 'running' ? 1 : 0,
+          botStatus: bot ? bot.status : 'none'
         })
       }
 
@@ -112,6 +153,7 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
           ? fs.readdirSync(BANNERS_DIR).filter((f) => f.endsWith('.png')).length
           : 0
         return sendJson(res, 200, {
+          singleBot: true,
           storage: isMongoConnected() ? 'mongodb' : 'memory',
           redisQueues: Boolean(process.env.REDIS_HOST),
           mtproto: Boolean(process.env.TELEGRAM_API_ID && process.env.TELEGRAM_API_HASH),
@@ -122,48 +164,116 @@ function createAppServer ({ manager, webhookHandler = null, webhookPath = null }
         })
       }
 
-      if (pathname === '/api/bots' && req.method === 'GET') {
-        return sendJson(res, 200, { bots: manager.listBots() })
+      // Single-bot host & web control endpoints
+      if (pathname === '/api/bot' && req.method === 'GET') {
+        const bot = manager.getBot()
+        const data = await manager.getLiveData()
+        return sendJson(res, 200, { bot, data })
       }
 
-      if (pathname === '/api/bots/verify' && req.method === 'POST') {
+      if (pathname === '/api/bot/data' && req.method === 'GET') {
+        const data = await manager.getLiveData()
+        return sendJson(res, 200, data)
+      }
+
+      if ((pathname === '/api/bot/verify' || pathname === '/api/bots/verify') && req.method === 'POST') {
         const body = await readJsonBody(req)
         const botInfo = await manager.verifyToken(body.token)
         return sendJson(res, 200, { ok: true, bot: botInfo })
       }
 
-      if (pathname === '/api/bots' && req.method === 'POST') {
+      if ((pathname === '/api/bot' || pathname === '/api/bots') && req.method === 'POST') {
         const body = await readJsonBody(req)
         const bot = await manager.createAndStart({
           token: body.token,
           adminId: body.adminId,
           defaultLocale: body.defaultLocale,
           syncCommands: body.syncCommands !== false,
+          autoRestart: body.autoRestart !== false,
           source: 'web'
         })
         return sendJson(res, 201, { ok: true, bot })
       }
 
-      const actionMatch = pathname.match(/^\/api\/bots\/(\d+)\/(start|stop|sync-commands)$/)
+      if (pathname === '/api/bot' && req.method === 'PATCH') {
+        const body = await readJsonBody(req)
+        const bot = await manager.updateSettings({
+          defaultLocale: body.defaultLocale,
+          adminId: body.adminId,
+          autoRestart: body.autoRestart
+        })
+        return sendJson(res, 200, { ok: true, bot })
+      }
+
+      if (pathname === '/api/bot/start' && req.method === 'POST') {
+        const bot = await manager.startBot()
+        return sendJson(res, 200, { ok: true, bot })
+      }
+
+      if (pathname === '/api/bot/stop' && req.method === 'POST') {
+        const bot = await manager.stopBot()
+        return sendJson(res, 200, { ok: true, bot })
+      }
+
+      if (pathname === '/api/bot/restart' && req.method === 'POST') {
+        const bot = await manager.restartBot()
+        return sendJson(res, 200, { ok: true, bot })
+      }
+
+      if (pathname === '/api/bot/sync-commands' && req.method === 'POST') {
+        const result = await manager.syncCommands()
+        return sendJson(res, 200, { ok: true, ...result })
+      }
+
+      if (pathname === '/api/bot' && req.method === 'DELETE') {
+        const result = await manager.removeBot()
+        return sendJson(res, 200, { ok: true, ...result })
+      }
+
+      // Real-time log endpoints
+      if (pathname === '/api/logs/stream' && req.method === 'GET') {
+        return handleLogStream(req, res, manager)
+      }
+
+      if (pathname === '/api/logs' && req.method === 'GET') {
+        const limit = reqUrl.searchParams.get('limit') || 150
+        return sendJson(res, 200, { logs: realtimeLog.getRecent(limit) })
+      }
+
+      if (pathname === '/api/logs' && req.method === 'DELETE') {
+        realtimeLog.clear()
+        return sendJson(res, 200, { ok: true })
+      }
+
+      // Legacy /api/bots compatibility endpoints (mapped to single active bot)
+      if (pathname === '/api/bots' && req.method === 'GET') {
+        return sendJson(res, 200, { bots: manager.listBots() })
+      }
+
+      const actionMatch = pathname.match(/^\/api\/bots\/(\d+)\/(start|stop|restart|sync-commands)$/)
       if (actionMatch && req.method === 'POST') {
-        const [, id, action] = actionMatch
+        const [, , action] = actionMatch
         if (action === 'start') {
-          const bot = await manager.startBot(id)
+          const bot = await manager.startBot()
           return sendJson(res, 200, { ok: true, bot })
         }
         if (action === 'stop') {
-          const bot = await manager.stopBot(id)
+          const bot = await manager.stopBot()
+          return sendJson(res, 200, { ok: true, bot })
+        }
+        if (action === 'restart') {
+          const bot = await manager.restartBot()
           return sendJson(res, 200, { ok: true, bot })
         }
         if (action === 'sync-commands') {
-          const result = await manager.syncCommands(id)
+          const result = await manager.syncCommands()
           return sendJson(res, 200, { ok: true, ...result })
         }
       }
 
       const deleteMatch = pathname.match(/^\/api\/bots\/(\d+)$/)
       if (deleteMatch && req.method === 'DELETE') {
-        const result = await manager.removeBot(deleteMatch[1])
+        const result = await manager.removeBot()
         return sendJson(res, 200, { ok: true, ...result })
       }
 
@@ -208,7 +318,7 @@ function startServer ({ manager, port = parseInt(process.env.APP_PORT, 10) || 30
   return new Promise((resolve, reject) => {
     server.once('error', reject)
     server.listen(port, host, () => {
-      log.info(`Bot Builder server listening on http://${host}:${port}`)
+      log.info(`Boom-Stik-Bot Control server listening on http://${host}:${port}`)
       resolve(server)
     })
   })

@@ -3,12 +3,8 @@
 //   - ISO timestamp on every line
 //   - explicit level (ERROR/WARN/INFO/DEBUG)
 //   - optional scope prefix per call site
-//
-// Why no winston/pino: single-process bot, log volume is moderate,
-// PM2 collects stdout/stderr already. Keeping zero deps means no
-// surprise behavior at startup. Migration to a heavier lib later is
-// a one-import-swap because we expose the same .error/.warn/.info/.debug
-// shape.
+//   - mirrors entries to utils/realtime-log.js for live web streaming
+const realtimeLog = require('./realtime-log')
 
 const LEVELS = ['error', 'warn', 'info', 'debug']
 
@@ -38,7 +34,10 @@ const make = (scope) => {
       : level === 'warn'
         ? console.warn
         : console.log
-    out[level] = (...args) => sink(formatPrefix(level, scope), ...args)
+    out[level] = (...args) => {
+      sink(formatPrefix(level, scope), ...args)
+      realtimeLog.pushLog(level, scope || 'app', ...args)
+    }
   })
   // Allow caller to derive a sub-logger with a more specific scope.
   out.scope = (childScope) => make(scope ? `${scope}:${childScope}` : childScope)

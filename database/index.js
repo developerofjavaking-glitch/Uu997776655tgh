@@ -161,12 +161,13 @@ Object.keys(collections).forEach((collectionName) => {
 
 function createBotDb () {
   if (connection.readyState === 1) return mongoDb
-  return attachDbHelpers(createMemoryModels(collections))
+  return defaultMemoryDb
 }
 
 module.exports = {
   db,
   mongoDb,
+  defaultMemoryDb,
   createBotDb,
   attachDbHelpers
 }

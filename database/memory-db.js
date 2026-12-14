@@ -1,5 +1,100 @@
 const mongoose = require('mongoose')
 
+const HEX24_RE = /^[a-f0-9]{24}$/i
+
+const isObjectIdLike = (v) => {
+  if (!v || typeof v !== 'object') return false
+  if (v instanceof mongoose.Types.ObjectId) return true
+  if (v._bsontype === 'ObjectId' || v._bsontype === 'ObjectID') return true
+  if (v.buffer && (v.buffer instanceof Uint8Array || Buffer.isBuffer(v.buffer)) && v.buffer.length === 12) return true
+  return false
+}
+
+const idKey = (v) => {
+  if (v == null) return ''
+  if (typeof v === 'string') return v
+  if (v instanceof mongoose.Types.ObjectId) return v.toHexString()
+  if (isObjectIdLike(v)) {
+    if (typeof v.toHexString === 'function') return v.toHexString()
+    if (v.buffer) return Buffer.from(v.buffer).toString('hex')
+  }
+  if (typeof v === 'object' && v._id !== undefined && v._id !== v) {
+    return idKey(v._id)
+  }
+  return String(v)
+}
+
+const toObjectId = (v) => {
+  if (v == null) return v
+  if (v instanceof mongoose.Types.ObjectId) return new mongoose.Types.ObjectId(v.toHexString())
+  const hex = idKey(v)
+  if (HEX24_RE.test(hex)) return new mongoose.Types.ObjectId(hex)
+  return v
+}
+
+const cloneValue = (v, seen = new WeakMap()) => {
+  if (v == null || typeof v !== 'object') return v
+  if (isObjectIdLike(v)) return toObjectId(v)
+  if (v instanceof Date) return new Date(v.getTime())
+  if (v instanceof RegExp) return new RegExp(v.source, v.flags)
+  if (Buffer.isBuffer(v)) return Buffer.from(v)
+  if (v instanceof Uint8Array) return Buffer.from(v)
+
+  if (seen.has(v)) return seen.get(v)
+
+  if (Array.isArray(v)) {
+    const arr = []
+    seen.set(v, arr)
+    for (let i = 0; i < v.length; i++) {
+      arr.push(cloneValue(v[i], seen))
+    }
+    return arr
+  }
+
+  const out = {}
+  seen.set(v, out)
+  for (const [k, val] of Object.entries(v)) {
+    if (typeof val === 'function') continue
+    out[k] = cloneValue(val, seen)
+  }
+  return out
+}
+
+const snapshotEncode = (v) => {
+  if (v == null || typeof v !== 'object') return v
+  if (isObjectIdLike(v)) return { __memType: 'ObjectId', value: idKey(v) }
+  if (v instanceof Date) return { __memType: 'Date', value: v.toISOString() }
+  if (Buffer.isBuffer(v) || v instanceof Uint8Array) {
+    return { __memType: 'Buffer', value: Buffer.from(v).toString('base64') }
+  }
+  if (Array.isArray(v)) return v.map(snapshotEncode)
+  const out = {}
+  for (const [k, val] of Object.entries(v)) {
+    if (typeof val === 'function' || val === undefined) continue
+    out[k] = snapshotEncode(val)
+  }
+  return out
+}
+
+const snapshotDecode = (v) => {
+  if (v == null || typeof v !== 'object') return v
+  if (v.__memType === 'ObjectId' && typeof v.value === 'string') {
+    return toObjectId(v.value)
+  }
+  if (v.__memType === 'Date' && typeof v.value === 'string') {
+    return new Date(v.value)
+  }
+  if (v.__memType === 'Buffer' && typeof v.value === 'string') {
+    return Buffer.from(v.value, 'base64')
+  }
+  if (Array.isArray(v)) return v.map(snapshotDecode)
+  const out = {}
+  for (const [k, val] of Object.entries(v)) {
+    out[k] = snapshotDecode(val)
+  }
+  return out
+}
+
 const getByPath = (obj, path) => {
   if (!obj || !path) return undefined
   const parts = String(path).split('.')
@@ -16,10 +111,17 @@ const setByPath = (obj, path, value) => {
   let cur = obj
   for (let i = 0; i < parts.length - 1; i++) {
     const p = parts[i]
-    if (cur[p] == null || typeof cur[p] !== 'object') cur[p] = {}
+    if (cur[p] == null || typeof cur[p] !== 'object' || isObjectIdLike(cur[p]) || cur[p] instanceof Date) {
+      cur[p] = {}
+    }
     cur = cur[p]
   }
-  cur[parts[parts.length - 1]] = value
+  const last = parts[parts.length - 1]
+  if (value === undefined) {
+    delete cur[last]
+  } else {
+    cur[last] = value
+  }
 }
 
 const deleteByPath = (obj, path) => {
@@ -34,8 +136,10 @@ const deleteByPath = (obj, path) => {
 }
 
 const normalizeVal = (v) => {
-  if (v instanceof mongoose.Types.ObjectId) return String(v)
-  if (v && typeof v === 'object' && v._id && !(v instanceof Date)) return String(v._id)
+  if (isObjectIdLike(v)) return idKey(v)
+  if (v && typeof v === 'object' && v._id !== undefined && !(v instanceof Date) && !(v instanceof RegExp)) {
+    return idKey(v._id)
+  }
   return v
 }
 
@@ -43,11 +147,25 @@ const valuesEqual = (a, b) => {
   const na = normalizeVal(a)
   const nb = normalizeVal(b)
   if (na instanceof Date && nb instanceof Date) return na.getTime() === nb.getTime()
+  if (na instanceof Date && typeof nb === 'number') return na.getTime() === nb
+  if (typeof na === 'number' && nb instanceof Date) return na === nb.getTime()
   return na === nb
 }
 
+const comparableVal = (v) => {
+  if (v instanceof Date) return v.getTime()
+  if (isObjectIdLike(v)) return idKey(v)
+  return v
+}
+
 const matchesCondition = (actual, cond) => {
-  if (cond && typeof cond === 'object' && !(cond instanceof Date) && !(cond instanceof RegExp) && !(cond instanceof mongoose.Types.ObjectId)) {
+  if (
+    cond &&
+    typeof cond === 'object' &&
+    !(cond instanceof Date) &&
+    !(cond instanceof RegExp) &&
+    !isObjectIdLike(cond)
+  ) {
     const ops = Object.keys(cond)
     const isOperatorObj = ops.some((k) => k.startsWith('$'))
     if (isOperatorObj) {
@@ -68,13 +186,13 @@ const matchesCondition = (actual, cond) => {
             if (actual.some((item) => list.some((e) => valuesEqual(item, e)))) return false
           } else if (list.some((e) => valuesEqual(actual, e))) return false
         } else if (op === '$gt') {
-          if (!(actual > expected)) return false
+          if (actual == null || !(comparableVal(actual) > comparableVal(expected))) return false
         } else if (op === '$gte') {
-          if (!(actual >= expected)) return false
+          if (actual == null || !(comparableVal(actual) >= comparableVal(expected))) return false
         } else if (op === '$lt') {
-          if (!(actual < expected)) return false
+          if (actual == null || !(comparableVal(actual) < comparableVal(expected))) return false
         } else if (op === '$lte') {
-          if (!(actual <= expected)) return false
+          if (actual == null || !(comparableVal(actual) <= comparableVal(expected))) return false
         } else if (op === '$exists') {
           const exists = actual !== undefined
           if (Boolean(expected) !== exists) return false
@@ -111,6 +229,18 @@ const matchesFilter = (doc, filter = {}) => {
       if (!Array.isArray(val) || !val.every((sub) => matchesFilter(doc, sub))) return false
     } else {
       const actual = getByPath(doc, key)
+      // Support Mongo-style array element dot-path matching, e.g. { 'editors.user': userId }
+      if (actual === undefined && key.includes('.')) {
+        const [head, ...rest] = key.split('.')
+        const arr = doc[head]
+        if (Array.isArray(arr)) {
+          const subPath = rest.join('.')
+          if (arr.some((item) => matchesCondition(getByPath(item, subPath), val))) {
+            continue
+          }
+          return false
+        }
+      }
       if (!matchesCondition(actual, val)) return false
     }
   }
@@ -124,14 +254,27 @@ const applyDefaultsFromSchema = (schema, target) => {
     if (getByPath(target, pathKey) === undefined && typeof schemaType.defaultValue !== 'undefined') {
       const def = typeof schemaType.defaultValue === 'function'
         ? schemaType.defaultValue.call(target)
-        : structuredClone(schemaType.defaultValue)
+        : cloneValue(schemaType.defaultValue)
       if (def !== undefined) setByPath(target, pathKey, def)
     }
   }
   return target
 }
 
-const applyUpdate = (doc, update, isInsert = false) => {
+const sanitizeInputValue = (schema, key, val) => {
+  if (val === undefined) return undefined
+  if (val === null) return null
+  const schemaPath = schema?.paths?.[key]
+  if (schemaPath?.options?.ref && typeof val === 'object' && !isObjectIdLike(val) && val._id) {
+    return toObjectId(val._id)
+  }
+  if ((schemaPath?.instance === 'ObjectId' || schemaPath?.instance === 'ObjectID') && (typeof val === 'string' || isObjectIdLike(val))) {
+    return toObjectId(val)
+  }
+  return cloneValue(val)
+}
+
+const applyUpdate = (doc, update, isInsert = false, schema = null) => {
   if (Array.isArray(update)) {
     for (const stage of update) {
       if (stage && stage.$set) {
@@ -140,9 +283,9 @@ const applyUpdate = (doc, update, isInsert = false) => {
             const [fieldRef, fallback] = v.$ifNull
             const fieldName = typeof fieldRef === 'string' && fieldRef.startsWith('$') ? fieldRef.slice(1) : fieldRef
             const current = getByPath(doc, fieldName)
-            setByPath(doc, k, current != null ? current : fallback)
+            setByPath(doc, k, current != null ? current : sanitizeInputValue(schema, k, fallback))
           } else {
-            setByPath(doc, k, v)
+            setByPath(doc, k, sanitizeInputValue(schema, k, v))
           }
         }
       }
@@ -154,7 +297,7 @@ const applyUpdate = (doc, update, isInsert = false) => {
   const hasOps = Object.keys(update || {}).some((k) => k.startsWith('$'))
   if (!hasOps) {
     for (const [k, v] of Object.entries(update || {})) {
-      setByPath(doc, k, v)
+      setByPath(doc, k, sanitizeInputValue(schema, k, v))
     }
     doc.updatedAt = new Date()
     return
@@ -162,12 +305,12 @@ const applyUpdate = (doc, update, isInsert = false) => {
 
   if (update.$set) {
     for (const [k, v] of Object.entries(update.$set)) {
-      setByPath(doc, k, v)
+      setByPath(doc, k, sanitizeInputValue(schema, k, v))
     }
   }
   if (isInsert && update.$setOnInsert) {
     for (const [k, v] of Object.entries(update.$setOnInsert)) {
-      setByPath(doc, k, v)
+      setByPath(doc, k, sanitizeInputValue(schema, k, v))
     }
   }
   if (update.$inc) {
@@ -185,9 +328,9 @@ const applyUpdate = (doc, update, isInsert = false) => {
     for (const [k, v] of Object.entries(update.$push)) {
       const arr = Array.isArray(getByPath(doc, k)) ? [...getByPath(doc, k)] : []
       if (v && typeof v === 'object' && Array.isArray(v.$each)) {
-        arr.push(...v.$each)
+        arr.push(...v.$each.map((item) => cloneValue(item)))
       } else {
-        arr.push(v)
+        arr.push(cloneValue(v))
       }
       setByPath(doc, k, arr)
     }
@@ -197,7 +340,7 @@ const applyUpdate = (doc, update, isInsert = false) => {
       const arr = Array.isArray(getByPath(doc, k)) ? [...getByPath(doc, k)] : []
       const items = v && typeof v === 'object' && Array.isArray(v.$each) ? v.$each : [v]
       for (const item of items) {
-        if (!arr.some((x) => valuesEqual(x, item))) arr.push(item)
+        if (!arr.some((x) => valuesEqual(x, item))) arr.push(cloneValue(item))
       }
       setByPath(doc, k, arr)
     }
@@ -212,22 +355,24 @@ const applyUpdate = (doc, update, isInsert = false) => {
 }
 
 const projectDoc = (doc, selectStr) => {
-  if (!selectStr || !doc) return doc
+  if (!selectStr || !doc) return { doc: cloneValue(doc), selectedFields: null }
   const fields = String(selectStr).trim().split(/\s+/).filter(Boolean)
-  if (!fields.length) return doc
+  if (!fields.length) return { doc: cloneValue(doc), selectedFields: null }
   const excludeMode = fields.every((f) => f.startsWith('-'))
   if (excludeMode) {
-    const out = { ...doc }
+    const out = cloneValue(doc)
     for (const f of fields) deleteByPath(out, f.slice(1))
-    return out
+    return { doc: out, selectedFields: null }
   }
-  const out = { _id: doc._id }
+  const out = { _id: toObjectId(doc._id) }
+  const selectedFields = new Set(['_id'])
   for (const f of fields) {
     const clean = f.replace(/^[+-]/, '')
+    selectedFields.add(clean)
     const val = getByPath(doc, clean)
-    if (val !== undefined) setByPath(out, clean, val)
+    if (val !== undefined) setByPath(out, clean, cloneValue(val))
   }
-  return out
+  return { doc: out, selectedFields }
 }
 
 const sortDocs = (docs, sortSpec) => {
@@ -238,8 +383,8 @@ const sortDocs = (docs, sortSpec) => {
 
   return [...docs].sort((a, b) => {
     for (const [field, dir] of entries) {
-      const av = getByPath(a, field)
-      const bv = getByPath(b, field)
+      const av = comparableVal(getByPath(a, field))
+      const bv = comparableVal(getByPath(b, field))
       if (av === bv) continue
       if (av == null) return dir === 1 || dir === 'asc' ? -1 : 1
       if (bv == null) return dir === 1 || dir === 'asc' ? 1 : -1
@@ -250,31 +395,67 @@ const sortDocs = (docs, sortSpec) => {
   })
 }
 
+const serializeForDiff = (val) => {
+  try {
+    return JSON.stringify(snapshotEncode(val))
+  } catch (_) {
+    return ''
+  }
+}
+
 function createMemoryModels (collections) {
   const stores = new Map()
   const models = {}
+  const changeListeners = new Set()
+
+  const notifyChange = (modelName) => {
+    for (const fn of changeListeners) {
+      try {
+        fn(modelName)
+      } catch (_) {}
+    }
+  }
 
   for (const [modelName, schema] of Object.entries(collections)) {
     const store = new Map()
     stores.set(modelName, store)
 
-    const wrapDoc = (raw) => {
+    const wrapDoc = (raw, selectedFields = null) => {
       if (!raw) return null
-      const clone = structuredClone(raw)
+      const clone = cloneValue(raw)
       if (!clone._id) clone._id = new mongoose.Types.ObjectId()
-      let baseline = JSON.stringify(clone)
+      else clone._id = toObjectId(clone._id)
+
+      let baseline = serializeForDiff(clone)
+
+      Object.defineProperty(clone, '_refreshBaseline', {
+        enumerable: false,
+        configurable: true,
+        value () {
+          baseline = serializeForDiff(this)
+        }
+      })
 
       Object.defineProperty(clone, 'id', {
         enumerable: false,
         configurable: true,
-        get () { return this._id != null ? String(this._id) : undefined }
+        get () { return this._id != null ? idKey(this._id) : undefined }
+      })
+
+      Object.defineProperty(clone, 'isSelected', {
+        enumerable: false,
+        configurable: true,
+        value (field) {
+          if (!selectedFields) return true
+          return selectedFields.has(field)
+        }
       })
 
       Object.defineProperty(clone, 'isModified', {
         enumerable: false,
         configurable: true,
         value () {
-          return JSON.stringify(this) !== baseline
+          return serializeForDiff(this) !== baseline
         }
       })
 
@@ -282,7 +463,7 @@ function createMemoryModels (collections) {
         enumerable: false,
         configurable: true,
         value () {
-          return structuredClone(this)
+          return cloneValue(this)
         }
       })
 
@@ -290,7 +471,7 @@ function createMemoryModels (collections) {
         enumerable: false,
         configurable: true,
         value () {
-          return structuredClone(this)
+          return cloneValue(this)
         }
       })
 
@@ -299,24 +480,52 @@ function createMemoryModels (collections) {
         configurable: true,
         value: async function () {
           const now = new Date()
-          if (!this.createdAt) this.createdAt = now
+          const key = idKey(this._id || new mongoose.Types.ObjectId())
+          const existingRecord = selectedFields ? store.get(key) : null
+          const plain = existingRecord ? cloneValue(existingRecord) : {}
+
+          if (!this.createdAt && !plain.createdAt) this.createdAt = now
           this.updatedAt = now
-          const plain = {}
+          plain._id = toObjectId(key)
+
           for (const [k, v] of Object.entries(this)) {
-            if (typeof v !== 'function') {
-              if (k === 'stickerSet' || k === 'inlineStickerSet' || k === 'owner') {
-                plain[k] = v && typeof v === 'object' && v._id && !(v instanceof mongoose.Types.ObjectId)
-                  ? v._id
-                  : v
-              } else {
-                plain[k] = structuredClone(v)
-              }
+            if (typeof v === 'function') continue
+            // Skip internal transient runtime markers like _defaultLocaleApplied
+            if (k.startsWith('_') && k !== '_id') continue
+            if (v === undefined) {
+              delete plain[k]
+              continue
+            }
+            const schemaPath = schema?.paths?.[k]
+            if (
+              schemaPath?.options?.ref ||
+              k === 'stickerSet' ||
+              k === 'inlineStickerSet' ||
+              k === 'owner'
+            ) {
+              plain[k] = v && typeof v === 'object' && v._id !== undefined && !isObjectIdLike(v)
+                ? toObjectId(v._id)
+                : toObjectId(v)
+            } else {
+              plain[k] = cloneValue(v)
             }
           }
-          if (!plain._id) plain._id = new mongoose.Types.ObjectId()
+
+          // When a projected doc clears a selected field with `undefined`, delete from stored copy too
+          if (selectedFields) {
+            for (const f of selectedFields) {
+              if (getByPath(this, f) === undefined) {
+                deleteByPath(plain, f)
+              }
+            }
+            if (this.createdAt) plain.createdAt = cloneValue(this.createdAt)
+            if (this.updatedAt) plain.updatedAt = cloneValue(this.updatedAt)
+          }
+
           this._id = plain._id
-          store.set(String(plain._id), plain)
-          baseline = JSON.stringify(this)
+          store.set(key, plain)
+          baseline = serializeForDiff(this)
+          notifyChange(modelName)
           return this
         }
       })
@@ -335,13 +544,17 @@ function createMemoryModels (collections) {
     }
 
     function MemoryModel (data = {}) {
-      const initial = structuredClone(data || {})
+      const initial = cloneValue(data || {})
+      for (const [k, v] of Object.entries(initial)) {
+        initial[k] = sanitizeInputValue(schema, k, v)
+      }
       if (!initial._id) initial._id = new mongoose.Types.ObjectId()
+      else initial._id = toObjectId(initial._id)
       applyDefaultsFromSchema(schema, initial)
       return wrapDoc(initial)
     }
 
-    const resolvePopulate = (doc, popSpec) => {
+    const resolvePopulate = (doc, popSpec, isLean = false) => {
       if (!doc || !popSpec) return doc
       const list = Array.isArray(popSpec) ? popSpec : [popSpec]
       for (const spec of list) {
@@ -353,10 +566,16 @@ function createMemoryModels (collections) {
         const refStore = stores.get(refModelName)
         const refId = getByPath(doc, pathName)
         if (!refId) continue
-        const target = refStore.get(String(refId._id || refId))
+        const target = refStore.get(idKey(refId))
         if (target) {
-          const projected = selectStr ? projectDoc(target, selectStr) : target
-          setByPath(doc, pathName, models[refModelName].hydrate(projected))
+          const { doc: projected, selectedFields } = projectDoc(target, selectStr)
+          setByPath(
+            doc,
+            pathName,
+            isLean ? projected : models[refModelName].hydrate(projected, selectedFields)
+          )
+        } else {
+          setByPath(doc, pathName, null)
         }
       }
       return doc
@@ -372,35 +591,37 @@ function createMemoryModels (collections) {
         isLean: false
       }
 
+      const materialize = (rawDoc) => {
+        const { doc: projected, selectedFields } = projectDoc(rawDoc, state.selectStr)
+        if (state.isLean) {
+          return resolvePopulate(projected, state.populates, true)
+        }
+        const wrapped = wrapDoc(projected, selectedFields)
+        if (state.populates.length > 0) {
+          resolvePopulate(wrapped, state.populates, false)
+          wrapped._refreshBaseline()
+        }
+        return wrapped
+      }
+
       const execute = async () => {
-        let rows = Array.from(store.values())
         if (mode === 'byId') {
-          const targetId = String(filterOrId?._id || filterOrId || '')
-          const found = store.get(targetId) || null
-          if (!found) return null
-          let doc = state.selectStr ? projectDoc(found, state.selectStr) : structuredClone(found)
-          for (const pop of state.populates) doc = resolvePopulate(doc, pop)
-          return state.isLean ? doc : wrapDoc(doc)
+          const targetId = idKey(filterOrId)
+          const found = targetId ? (store.get(targetId) || null) : null
+          return found ? materialize(found) : null
         }
 
-        rows = rows.filter((r) => matchesFilter(r, filterOrId || {}))
+        let rows = Array.from(store.values()).filter((r) => matchesFilter(r, filterOrId || {}))
         if (state.sortSpec) rows = sortDocs(rows, state.sortSpec)
         if (state.skipNum) rows = rows.slice(state.skipNum)
         if (state.limitNum != null) rows = rows.slice(0, state.limitNum)
 
         if (mode === 'one') {
           const found = rows[0] || null
-          if (!found) return null
-          let doc = state.selectStr ? projectDoc(found, state.selectStr) : structuredClone(found)
-          for (const pop of state.populates) doc = resolvePopulate(doc, pop)
-          return state.isLean ? doc : wrapDoc(doc)
+          return found ? materialize(found) : null
         }
 
-        return rows.map((r) => {
-          let doc = state.selectStr ? projectDoc(r, state.selectStr) : structuredClone(r)
-          for (const pop of state.populates) doc = resolvePopulate(doc, pop)
-          return state.isLean ? doc : wrapDoc(doc)
-        })
+        return rows.map((r) => materialize(r))
       }
 
       const q = {
@@ -417,14 +638,14 @@ function createMemoryModels (collections) {
       return q
     }
 
-    MemoryModel.hydrate = (raw) => wrapDoc(raw)
+    MemoryModel.hydrate = (raw, selectedFields = null) => wrapDoc(raw, selectedFields)
     MemoryModel.find = (filter = {}) => makeQuery('many', filter)
     MemoryModel.findOne = (filter = {}) => makeQuery('one', filter)
     MemoryModel.findById = (id) => makeQuery('byId', id)
 
     MemoryModel.exists = async (filter = {}) => {
       for (const r of store.values()) {
-        if (matchesFilter(r, filter)) return { _id: r._id }
+        if (matchesFilter(r, filter)) return { _id: toObjectId(r._id) }
       }
       return null
     }
@@ -461,23 +682,25 @@ function createMemoryModels (collections) {
         if (!opts.upsert) return null
         const seed = {}
         for (const [k, v] of Object.entries(filter || {})) {
-          if (!k.startsWith('$') && (typeof v !== 'object' || v instanceof mongoose.Types.ObjectId || v instanceof Date)) {
-            setByPath(seed, k, v)
+          if (!k.startsWith('$') && (typeof v !== 'object' || isObjectIdLike(v) || v instanceof Date)) {
+            setByPath(seed, k, sanitizeInputValue(schema, k, v))
           }
         }
-        seed._id = seed._id || new mongoose.Types.ObjectId()
+        seed._id = seed._id ? toObjectId(seed._id) : new mongoose.Types.ObjectId()
         if (opts.setDefaultsOnInsert !== false) applyDefaultsFromSchema(schema, seed)
-        seed.createdAt = new Date()
-        applyUpdate(seed, update, true)
-        store.set(String(seed._id), seed)
-        return opts.lean ? structuredClone(seed) : wrapDoc(seed)
+        seed.createdAt = seed.createdAt || new Date()
+        applyUpdate(seed, update, true, schema)
+        store.set(idKey(seed._id), seed)
+        notifyChange(modelName)
+        return opts.lean ? cloneValue(seed) : wrapDoc(seed)
       }
 
-      const before = structuredClone(target)
-      applyUpdate(target, update, false)
-      store.set(String(target._id), target)
+      const before = cloneValue(target)
+      applyUpdate(target, update, false, schema)
+      store.set(idKey(target._id), target)
+      notifyChange(modelName)
       const returned = opts.new ? target : before
-      return opts.lean ? structuredClone(returned) : wrapDoc(returned)
+      return opts.lean ? cloneValue(returned) : wrapDoc(returned)
     }
 
     MemoryModel.findByIdAndUpdate = (id, update = {}, opts = {}) =>
@@ -487,6 +710,7 @@ function createMemoryModels (collections) {
       for (const [id, r] of store.entries()) {
         if (matchesFilter(r, filter)) {
           store.delete(id)
+          notifyChange(modelName)
           return wrapDoc(r)
         }
       }
@@ -504,11 +728,12 @@ function createMemoryModels (collections) {
       let modified = 0
       for (const [id, r] of store.entries()) {
         if (matchesFilter(r, filter)) {
-          applyUpdate(r, update, false)
+          applyUpdate(r, update, false, schema)
           store.set(id, r)
           modified++
         }
       }
+      if (modified > 0) notifyChange(modelName)
       return { matchedCount: modified, modifiedCount: modified }
     }
 
@@ -516,6 +741,7 @@ function createMemoryModels (collections) {
       for (const [id, r] of store.entries()) {
         if (matchesFilter(r, filter)) {
           store.delete(id)
+          notifyChange(modelName)
           return { deletedCount: 1 }
         }
       }
@@ -530,6 +756,7 @@ function createMemoryModels (collections) {
           deletedCount++
         }
       }
+      if (deletedCount > 0) notifyChange(modelName)
       return { deletedCount }
     }
 
@@ -556,7 +783,44 @@ function createMemoryModels (collections) {
     })
   }
 
+  models._memory = {
+    stores,
+    onChange (fn) {
+      changeListeners.add(fn)
+      return () => changeListeners.delete(fn)
+    },
+    clearAll () {
+      for (const store of stores.values()) store.clear()
+      notifyChange('*')
+    },
+    exportSnapshot () {
+      const out = {}
+      for (const [name, store] of stores.entries()) {
+        const rows = []
+        for (const doc of store.values()) {
+          rows.push(snapshotEncode(doc))
+        }
+        if (rows.length > 0) out[name] = rows
+      }
+      return out
+    },
+    loadSnapshot (snapshot) {
+      for (const store of stores.values()) store.clear()
+      if (!snapshot || typeof snapshot !== 'object') return
+      for (const [name, rows] of Object.entries(snapshot)) {
+        const store = stores.get(name)
+        if (!store || !Array.isArray(rows)) continue
+        for (const raw of rows) {
+          const decoded = snapshotDecode(raw)
+          if (!decoded || !decoded._id) continue
+          decoded._id = toObjectId(decoded._id)
+          store.set(idKey(decoded._id), decoded)
+        }
+      }
+    }
+  }
+
   return models
 }
 
-module.exports = { createMemoryModels }
+module.exports = { createMemoryModels, idKey, toObjectId }
